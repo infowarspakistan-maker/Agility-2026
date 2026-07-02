@@ -20,14 +20,14 @@ export default function Footer() {
               Premium travel agency specializing in spiritual journeys, visa assistance, and scenic tours across Pakistan. Experience the world with Agility.
             </p>
             <div className="flex space-x-4">
-              <a href="#" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
-                <Facebook size={18} />
+              <a href="#" aria-label="Visit our Facebook page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
+                <Facebook size={18} aria-hidden="true" />
               </a>
-              <a href="#" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
-                <Instagram size={18} />
+              <a href="#" aria-label="Visit our Instagram page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
+                <Instagram size={18} aria-hidden="true" />
               </a>
-              <a href="#" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
-                <Twitter size={18} />
+              <a href="#" aria-label="Visit our Twitter page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
+                <Twitter size={18} aria-hidden="true" />
               </a>
             </div>
           </div>

@@ -137,8 +137,9 @@ export default function Contact() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+                  <label htmlFor="name" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
                   <input
+                    id="name"
                     required
                     type="text"
                     value={formData.name}
@@ -148,8 +149,9 @@ export default function Contact() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                  <label htmlFor="email" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
                   <input
+                    id="email"
                     required
                     type="email"
                     value={formData.email}
@@ -162,8 +164,9 @@ export default function Contact() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Phone Number</label>
+                  <label htmlFor="phone" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Phone Number</label>
                   <input
+                    id="phone"
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({...formData, phone: e.target.value})}
@@ -172,8 +175,9 @@ export default function Contact() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Subject</label>
+                  <label htmlFor="subject" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Subject</label>
                   <select
+                    id="subject"
                     value={formData.subject}
                     onChange={(e) => setFormData({...formData, subject: e.target.value})}
                     className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 font-semibold text-slate-800 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all appearance-none"
@@ -189,8 +193,9 @@ export default function Contact() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Message</label>
+                <label htmlFor="message" className="text-xs font-bold text-slate-400 uppercase tracking-widest ml-1">Message</label>
                 <textarea
+                  id="message"
                   required
                   rows={5}
                   value={formData.message}

@@ -9,6 +9,7 @@ import {
   ChevronDown, Check, X, ArrowUpDown, Tag
 } from 'lucide-react';
 import { cn, optimizeImageUrl } from '@/src/lib/utils';
+import { PackageSkeletonCard } from '@/src/components/SkeletonLoaders';
 
 const CATEGORY_TABS = [
   { id: 'all', name: 'All Services', path: '/packages/all', icon: Globe },
@@ -373,8 +374,8 @@ export default function Packages() {
 
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-               {[1, 2, 3].map(i => (
-                 <div key={i} className="h-96 bg-slate-100 animate-pulse rounded-3xl" />
+               {[1, 2, 3, 4, 5, 6].map(i => (
+                 <PackageSkeletonCard key={i} />
                ))}
             </div>
           ) : filteredPackages.length > 0 ? (
@@ -479,9 +480,9 @@ export default function Packages() {
 
                         {/* Title block with hover color transition */}
                         <Link to={`/package/${pkg.id}`} className="block group-hover:text-orange-500 transition-colors">
-                          <h3 className="text-xl font-extrabold mb-3 leading-snug tracking-tight text-slate-950 line-clamp-1">
+                          <h2 className="text-xl font-extrabold mb-3 leading-snug tracking-tight text-slate-950 line-clamp-1">
                             {pkg.title}
-                          </h3>
+                          </h2>
                         </Link>
 
                         {/* Description Paragraph */}

@@ -264,10 +264,11 @@ export default function Auth() {
           <form onSubmit={handleEmailAuth} className="space-y-4">
             {authMode === 'register' && (
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Full Name</label>
+                <label htmlFor="displayName" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Full Name</label>
                 <div className="relative">
                   <User size={16} className="absolute left-4 top-3.5 text-slate-400" />
                   <input
+                    id="displayName"
                     type="text"
                     required
                     placeholder="John Doe"
@@ -280,10 +281,11 @@ export default function Auth() {
             )}
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Email Address</label>
+              <label htmlFor="email" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Email Address</label>
               <div className="relative">
                 <Mail size={16} className="absolute left-4 top-3.5 text-slate-400" />
                 <input
+                  id="email"
                   type="email"
                   required
                   placeholder="yourname@domain.com"
@@ -295,10 +297,11 @@ export default function Auth() {
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Password</label>
+              <label htmlFor="password" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Password</label>
               <div className="relative">
                 <Lock size={16} className="absolute left-4 top-3.5 text-slate-400" />
                 <input
+                  id="password"
                   type="password"
                   required
                   placeholder="••••••••"

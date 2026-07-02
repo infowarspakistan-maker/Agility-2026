@@ -55,6 +55,7 @@ export default function Navbar() {
 
   return (
     <nav 
+      aria-label="Main Navigation"
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         showTransparent ? "bg-transparent py-5" : "bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-100 py-3"
@@ -62,7 +63,7 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
-          <Link to="/" className="flex items-center space-x-2">
+          <Link to="/" className="flex items-center space-x-2" aria-label="Agility Travels Home">
             <div className="bg-orange-500 p-2 rounded-lg">
               <Plane className="text-white w-6 h-6" />
             </div>

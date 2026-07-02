@@ -17,6 +17,8 @@ import { jsPDF } from 'jspdf';
 import Markdown from 'react-markdown';
 import TourPackageSchema from '@/src/components/TourPackageSchema';
 
+import { PackageDetailsSkeleton } from '@/src/components/SkeletonLoaders';
+
 export default function PackageDetails() {
   const toast = useToast();
   const { id } = useParams<{ id: string }>();
@@ -633,7 +635,7 @@ export default function PackageDetails() {
     }
   };
 
-  if (loading) return <div className="pt-32 text-center">Loading package...</div>;
+  if (loading) return <PackageDetailsSkeleton />;
   if (!pkg) return <div className="pt-32 text-center text-red-500 font-bold">Package not found.</div>;
 
   const totalAmount = (pkg.price + (pkg.type === 'expo' && selectedExpoPass ? selectedExpoPass.price : 0)) * passengers.length;
@@ -764,7 +766,7 @@ export default function PackageDetails() {
                              activeImageIdx === idx ? "border-orange-500 scale-[1.03] ring-4 ring-orange-500/10" : "border-slate-100 hover:border-slate-300"
                            )}
                          >
-                           <img src={optimizeImageUrl(img, 150, 100)} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                           <img src={optimizeImageUrl(img, 150, 100)} alt={`${pkg.title || 'Package'} thumbnail ${idx + 1}`} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                          </button>
                        ))}
                      </div>

@@ -32,6 +32,14 @@ import { useToast } from '@/src/components/layout/ToastContext';
 
 import SEOContentGenerator from '@/src/components/SEOContentGenerator';
 
+const STANDARD_TIERS: ExpoPass[] = [
+  { id: 't1', title: 'Standard / Economy', price: 50000, currency: 'PKR', description: 'Basic entry ticket with access to main halls and public areas.', badgeColor: 'slate', features: ['Main Hall Access', 'Digital Brochure', 'Basic Seating'] },
+  { id: 't2', title: 'Premium Delegate / VIP', price: 150000, currency: 'PKR', description: 'VIP pass granting full access to VIP lounges, exclusive panels, and dedicated concierge services.', badgeColor: 'amber', features: ['VIP Lounge Access', 'Priority Boarding', 'All Meals Included', 'Dedicated Guide'] },
+  { id: 't3', title: 'Exhibitor / Partner Booth', price: 500000, currency: 'PKR', description: 'Full booth access for exhibiting companies, including standard raw space and power setups.', badgeColor: 'emerald', features: ['3x3m Booth Space', '2 Exhibitor Badges', 'Power Drop', 'Directory Listing'] },
+  { id: 't4', title: 'Corporate Sponsor', price: 1500000, currency: 'PKR', description: 'Top-level corporate sponsor entry. Premium branding, prime booth location, and keynote speaker slots.', badgeColor: 'purple', features: ['6x6m Premium Booth', 'Keynote Slot', 'Logo on Lanyards', 'Lead Scanner'] },
+  { id: 't5', title: 'Student / Educational', price: 15000, currency: 'PKR', description: 'Discounted entry for verified students or educational institution delegates.', badgeColor: 'sky', features: ['Main Hall Access', 'Educational Workshops', 'Digital Certificate'] },
+];
+
 type TabType = 'overview' | 'bookings' | 'packages' | 'users' | 'visas' | 'reviews' | 'chat' | 'sheets' | 'sliders' | 'seo' | 'blogs';
 
 export default function Admin() {
@@ -3412,26 +3420,50 @@ export default function Admin() {
                               </label>
                               <p className="text-xs text-slate-400 font-medium">Create distinct options or tiers (e.g. Economy Pack, VIP Access) with their own cost.</p>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const newPasses = [...(currentPackage.expoPasses || [])];
-                                newPasses.push({
-                                  id: Math.random().toString(36).substring(2, 9),
-                                  title: '',
-                                  price: 0,
-                                  currency: currentPackage.currency || 'PKR',
-                                  description: '',
-                                  badgeColor: 'orange',
-                                  features: []
-                                });
-                                setCurrentPackage({ ...currentPackage, expoPasses: newPasses });
-                              }}
-                              className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-orange-500 transition-all flex items-center gap-1.5 shadow-sm shrink-0 self-start sm:self-center cursor-pointer"
-                            >
-                              <Plus size={12} />
-                              <span>Create Tier Option</span>
-                            </button>
+                            <div className="flex flex-col sm:flex-row items-center gap-2 self-start sm:self-center">
+                              <select 
+                                className="bg-slate-50 border border-slate-100/80 rounded-xl px-4 py-2 text-[10px] uppercase font-black tracking-wider outline-none focus:border-orange-500 transition-all text-slate-600 h-10 w-full sm:w-auto cursor-pointer"
+                                onChange={(e) => {
+                                  if (!e.target.value) return;
+                                  const preset = STANDARD_TIERS.find(t => t.id === e.target.value);
+                                  if (preset) {
+                                    const newPasses = [...(currentPackage.expoPasses || [])];
+                                    newPasses.push({
+                                      ...preset,
+                                      id: Math.random().toString(36).substring(2, 9),
+                                      currency: currentPackage.currency || 'PKR'
+                                    });
+                                    setCurrentPackage({ ...currentPackage, expoPasses: newPasses });
+                                  }
+                                  e.target.value = ''; // reset
+                                }}
+                              >
+                                <option value="">+ Pre-defined Tier...</option>
+                                {STANDARD_TIERS.map(tier => (
+                                  <option key={tier.id} value={tier.id}>{tier.title}</option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newPasses = [...(currentPackage.expoPasses || [])];
+                                  newPasses.push({
+                                    id: Math.random().toString(36).substring(2, 9),
+                                    title: '',
+                                    price: 0,
+                                    currency: currentPackage.currency || 'PKR',
+                                    description: '',
+                                    badgeColor: 'orange',
+                                    features: []
+                                  });
+                                  setCurrentPackage({ ...currentPackage, expoPasses: newPasses });
+                                }}
+                                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-orange-500 transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 w-full sm:w-auto h-10 cursor-pointer"
+                              >
+                                <Plus size={12} />
+                                <span>Custom Tier</span>
+                              </button>
+                            </div>
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -3601,30 +3633,13 @@ export default function Admin() {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const newPasses = [
-                                    {
-                                      id: Math.random().toString(36).substring(2, 9),
-                                      title: 'Standard Visitor Pass',
-                                      price: 0,
-                                      currency: currentPackage.currency || 'PKR',
-                                      description: 'Grants access to main halls, keynote presentations, and exhibition zones.',
-                                      badgeColor: 'sky' as const,
-                                      features: ['Access to all 4 halls', 'Keynote audio headsets', 'Standard booklet guide'],
-                                      slotsTotal: 100,
-                                      slotsAvailable: 100
-                                    },
-                                    {
-                                      id: Math.random().toString(36).substring(2, 9),
-                                      title: 'Exhibitor Gold Card',
-                                      price: 15000,
-                                      currency: currentPackage.currency || 'PKR',
-                                      description: 'For corporate delegates representing companies. Includes raw booth space benefits and custom presentation slots.',
-                                      badgeColor: 'orange' as const,
-                                      features: ['Standard 3x3 booth space', '2 x Delegated gold badges', 'Company feature in catalog', 'Exclusive VIP lounge lunches'],
-                                      slotsTotal: 25,
-                                      slotsAvailable: 25
-                                    }
-                                  ];
+                                  const newPasses = STANDARD_TIERS.map(tier => ({
+                                    ...tier,
+                                    id: Math.random().toString(36).substring(2, 9),
+                                    currency: currentPackage.currency || 'PKR',
+                                    slotsTotal: 100,
+                                    slotsAvailable: 100
+                                  }));
                                   setCurrentPackage({ ...currentPackage, expoPasses: newPasses });
                                 }}
                                 className="px-5 py-2.5 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-orange-500 transition-all shadow-md shadow-slate-900/10 cursor-pointer"

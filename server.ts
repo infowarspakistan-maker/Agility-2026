@@ -1,5 +1,6 @@
 import express from "express";
 import compression from "compression";
+import helmet from "helmet";
 import { createServer as createViteServer } from "vite";
 import path from "path";
 import { Resend } from 'resend';
@@ -58,6 +59,10 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 async function startServer() {
   const app = express();
   const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+
+  app.use(helmet({
+    contentSecurityPolicy: false,
+  }));
 
   // Compress all responses for GTmetrix / speed optimization
   app.use(compression());

@@ -35,78 +35,13 @@ import Testimonials from "@/src/components/Testimonials";
 import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
 
 const CATEGORIES = [
-  {
-    id: "umrah",
-    title: "Umrah",
-    icon: Landmark,
-    color: "bg-emerald-500",
-    gradient: "from-emerald-600 via-emerald-800 to-slate-900",
-    img: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80",
-    href: "/packages/umrah",
-  },
-  {
-    id: "haj",
-    title: "Haj 2026",
-    icon: Landmark,
-    color: "bg-amber-500",
-    gradient: "from-amber-500 via-amber-700 to-slate-900",
-    img: "https://images.unsplash.com/photo-1592326871020-04f58c1a52f3?q=80&w=765&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    href: "/packages/haj",
-  },
-  {
-    id: "domestic",
-    title: "Northern Pakistan",
-    icon: Compass,
-    color: "bg-sky-500",
-    gradient: "from-sky-500 via-sky-700 to-slate-900",
-    img: "https://plus.unsplash.com/premium_photo-1697730426664-f04d9916f700?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    href: "/packages/domestic-group",
-  },
-  {
-    id: "visas",
-    title: "Visa Services",
-    icon: ShieldCheck,
-    color: "bg-orange-500",
-    gradient: "from-orange-500 via-orange-700 to-slate-900",
-    img: "https://images.unsplash.com/photo-1569336415962-a4bd9f69cd83?auto=format&fit=crop&w=800&q=80",
-    href: "/packages/visa",
-  },
-  {
-    id: "expo",
-    title: "Global EXPO Deals",
-    icon: Briefcase,
-    color: "bg-purple-600",
-    gradient: "from-purple-600 via-indigo-900 to-slate-900",
-    img: "https://images.unsplash.com/photo-1711390811443-ae5a33144f7d?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    href: "/packages/expo",
-  },
-  {
-    id: "study-abroad",
-    title: "Study Abroad Services",
-    icon: GraduationCap,
-    color: "bg-rose-500",
-    gradient: "from-rose-500 via-rose-700 to-slate-900",
-    img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
-    href: "/packages/study-abroad",
-  },
-  {
-    id: "faq",
-    title: "FAQ & Requirements",
-    icon: HelpCircle,
-    color: "bg-slate-500",
-    gradient: "from-slate-600 via-slate-800 to-slate-900",
-    img: "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=800&q=80",
-    href: "/faq",
-  },
-  {
-    id: "contact",
-    title: "Contact Us",
-    icon: FileText,
-    color: "bg-teal-500",
-    gradient: "from-teal-600 via-teal-800 to-slate-900",
-    img: "https://images.unsplash.com/photo-1423666639041-f56000c27a9a?auto=format&fit=crop&w=800&q=80",
-    href: "/contact",
-  },
+  { id: "umrah", title: "Umrah", icon: Landmark, href: "/packages/umrah" },
+  { id: "haj", title: "Haj 2026", icon: Landmark, href: "/packages/haj" },
+  { id: "domestic", title: "Northern Pakistan", icon: Compass, href: "/packages/domestic-group" },
+  { id: "visas", title: "Visa Services", icon: ShieldCheck, href: "/packages/visa" },
+  { id: "expo", title: "Global EXPO Deals", icon: Briefcase, href: "/packages/expo" },
+  { id: "study-abroad", title: "Study Abroad Services", icon: GraduationCap, href: "/packages/study-abroad" },
+  { id: "faq", title: "FAQ & Requirements", icon: HelpCircle, href: "/faq" },
 ];
 
 const HERO_SLIDES = [
@@ -285,7 +220,7 @@ export default function Home() {
       <section
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative min-h-[500px] md:h-[600px] lg:h-[80vh] flex flex-col items-center justify-center overflow-hidden pt-28 pb-16 md:py-32 select-none"
+        className="relative min-h-[500px] md:h-[600px] lg:h-[80vh] flex flex-col items-center justify-center overflow-hidden py-16 md:py-32 select-none"
       >
         {/* Slide Carousel Backgrounds */}
         <div className="absolute inset-0 z-0">
@@ -562,16 +497,14 @@ export default function Home() {
         </div>
       </section>
       {/* Dedicated Search Section Below Hero */}
-      <div className="relative z-40 -mt-10 lg:-mt-16 max-w-7xl mx-auto px-4 mb-16">
-        {/* Search Bar (Desktop) */}
-        <div className="hidden md:block max-w-4xl mx-auto bg-white shadow-2xl rounded-2xl p-4 border-white/30 backdrop-blur-md relative z-40">
-          <div className="flex bg-white/10 rounded-xl overflow-hidden mb-4 p-1">
-            {["Packages", "Visas", "Hotels"].map((tab) => (
+      <div className="relative z-40 -mt-10 max-w-4xl mx-auto px-4 mb-16">
+        <div className="bg-white shadow-2xl rounded-[2rem] md:rounded-full p-2 border-white/30 backdrop-blur-md relative z-40 flex flex-col md:flex-row items-center gap-2 md:gap-0 justify-between">
+          <div className="flex bg-slate-100 rounded-full overflow-hidden p-1 w-full md:w-auto flex-shrink-0 md:mr-2">
+            {["Packages", "Visas"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => {
                   setActiveTab(tab.toLowerCase());
-                  // Pre-fill or clear search query based on selection
                   if (tab === "Visas") {
                     setDestinationInput("Visa");
                   } else {
@@ -579,10 +512,10 @@ export default function Home() {
                   }
                 }}
                 className={cn(
-                  "flex-1 py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer",
+                  "flex-1 md:flex-none px-4 py-2 text-[11px] font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer text-center",
                   activeTab === tab.toLowerCase()
-                    ? "bg-slate-900 text-white shadow-md"
-                    : "text-slate-500 hover:bg-slate-100",
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-500 hover:bg-slate-200",
                 )}
               >
                 {tab}
@@ -590,392 +523,127 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="grid grid-cols-4 gap-4 items-center relative">
-            {/* Destination Search Column */}
-            <div className="bg-slate-50 border border-slate-100 hover:bg-slate-100 focus-within:bg-slate-100 rounded-xl p-3 flex items-center space-x-3 text-left relative transition-all">
-              <MapPin className="text-orange-400 w-5 h-5 flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-slate-400 font-bold uppercase">
-                  Destination / Keyword
-                </p>
-                <input
-                  type="text"
-                  className="bg-transparent text-slate-800 border-none outline-none text-sm placeholder:text-slate-800/40 w-full font-medium"
-                  placeholder={
-                    activeTab === "packages"
-                      ? "Where to go?"
-                      : activeTab === "visas"
-                        ? "Enter visa country"
-                        : "Search luxury stays"
-                  }
-                  value={destinationInput}
-                  onChange={(e) => {
-                    setDestinationInput(e.target.value);
-                    setShowSuggestions(true);
-                  }}
-                  onFocus={() => setShowSuggestions(true)}
-                />
-              </div>
-            </div>
-
-            {/* Departure Month Selector Column */}
-            <div className="bg-slate-50 border border-slate-100 hover:bg-slate-100 rounded-xl p-3 flex items-center space-x-3 text-left relative cursor-pointer transition-all">
-              <Calendar className="text-orange-400 w-5 h-5 flex-shrink-0" />
-              <button
-                onClick={() => {
-                  setShowMonthSelect(!showMonthSelect);
-                  setShowPassengerSelect(false);
-                  setShowSuggestions(false);
-                }}
-                className="text-left w-full focus:outline-none"
-              >
-                <p className="text-[10px] text-slate-400 font-bold uppercase">
-                  Departure
-                </p>
-                <p className="text-slate-800 text-sm font-semibold truncate">
-                  {selectedMonth || "Select Month"}
-                </p>
-              </button>
-
-              {/* Month Selector Dropdown */}
-              {showMonthSelect && (
-                <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 p-2 z-50 text-slate-800 space-y-1">
-                  <p className="text-[9px] font-bold uppercase text-slate-400 px-3 py-1 border-b border-slate-100">
-                    Available Calendar Months
-                  </p>
-                  {[
-                    "Any Month",
-                    "June 2026",
-                    "July 2026",
-                    "August 2026",
-                    "September 2026",
-                    "October 2026",
-                  ].map((m) => (
-                    <button
-                      key={m}
-                      onClick={() => {
-                        setSelectedMonth(m === "Any Month" ? "" : m);
-                        setShowMonthSelect(false);
-                      }}
-                      className="w-full text-left px-3 py-2 text-xs font-semibold rounded-lg hover:bg-slate-50 transition-colors"
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Passengers Count Selector Column */}
-            <div className="bg-slate-50 border border-slate-100 hover:bg-slate-100 rounded-xl p-3 flex items-center space-x-3 text-left relative cursor-pointer transition-all">
-              <Users className="text-orange-400 w-5 h-5 flex-shrink-0" />
-              <button
-                onClick={() => {
-                  setShowPassengerSelect(!showPassengerSelect);
-                  setShowMonthSelect(false);
-                  setShowSuggestions(false);
-                }}
-                className="text-left w-full focus:outline-none"
-              >
-                <p className="text-[10px] text-slate-400 font-bold uppercase">
-                  Passengers
-                </p>
-                <p className="text-slate-800 text-sm font-semibold">
-                  {passengersCount}{" "}
-                  {passengersCount === 1 ? "Person" : "People"}
-                </p>
-              </button>
-
-              {/* Passengers count selector dropdown */}
-              {showPassengerSelect && (
-                <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-xl shadow-xl border border-slate-100 p-3 z-50 text-slate-800">
-                  <p className="text-[9px] font-bold uppercase text-slate-400 mb-2 border-b border-slate-100 pb-1">
-                    Select Passengers
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <button
-                      disabled={passengersCount <= 1}
-                      onClick={() =>
-                        setPassengersCount((p) => Math.max(1, p - 1))
-                      }
-                      className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center font-bold hover:bg-slate-50 disabled:opacity-50 text-sm"
-                    >
-                      -
-                    </button>
-                    <span className="font-extrabold text-sm">
-                      {passengersCount}
-                    </span>
-                    <button
-                      disabled={passengersCount >= 10}
-                      onClick={() =>
-                        setPassengersCount((p) => Math.min(10, p + 1))
-                      }
-                      className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center font-bold hover:bg-slate-50 disabled:opacity-50 text-sm"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <button
-                    onClick={() => setShowPassengerSelect(false)}
-                    className="w-full bg-slate-900 text-slate-800 text-[10px] font-bold uppercase tracking-wider py-1.5 rounded-lg mt-3 hover:bg-orange-500 transition-colors"
-                  >
-                    Confirm
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Submit Search Button */}
-            <button
-              onClick={() => {
-                setShowSuggestions(false);
-                setShowMonthSelect(false);
-                setShowPassengerSelect(false);
-                navigate(
-                  `/packages/all?search=${encodeURIComponent(destinationInput)}&month=${encodeURIComponent(selectedMonth)}&passengers=${passengersCount}&tab=${activeTab}`,
-                );
-              }}
-              className="h-full bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold flex items-center justify-center space-x-2 py-4 shadow-lg transition-all cursor-pointer"
-            >
-              <Search size={20} />
-              <span>Search</span>
-            </button>
-          </div>
-
-          {/* Real-time Search Suggestions List */}
-          {showSuggestions && destinationInput.trim().length > 0 && (
-            <div className="absolute left-2 right-2 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 z-50 text-slate-800 text-left">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-100 mb-3">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Matching live packages ({activeTab})
-                </span>
-                <button
-                  onClick={() => setShowSuggestions(false)}
-                  className="text-[10px] text-slate-400 hover:text-slate-600 font-bold"
-                >
-                  Close
-                </button>
-              </div>
-
-              <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
-                {allPackages
-                  .filter((pkg) => {
-                    const matchStr = destinationInput.toLowerCase();
-                    const basicMatch =
-                      pkg.title.toLowerCase().includes(matchStr) ||
-                      (pkg.locations?.toLowerCase().includes(matchStr) ??
-                        false) ||
-                      pkg.category.toLowerCase().includes(matchStr);
-
-                    if (activeTab === "visas") {
-                      return (
-                        basicMatch &&
-                        (pkg.type === "visa" ||
-                          pkg.category.toLowerCase().includes("visa"))
-                      );
-                    }
-                    if (activeTab === "hotels") {
-                      return (
-                        basicMatch &&
-                        (pkg.description?.toLowerCase().includes("hotel") ||
-                          pkg.description?.toLowerCase().includes("stay") ||
-                          pkg.description?.toLowerCase().includes("resort"))
-                      );
-                    }
-                    return basicMatch;
-                  })
-                  .slice(0, 5)
-                  .map((pkg) => (
-                    <div
-                      key={pkg.id}
-                      onClick={() => {
-                        setShowSuggestions(false);
-                        navigate(`/package/${pkg.id}`);
-                      }}
-                      className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors border border-transparent hover:border-slate-100"
-                    >
-                      <img
-                        src={optimizeImageUrl(
-                          pkg.images?.[0] ||
-                            "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa",
-                          100,
-                          70,
-                        )}
-                        alt={pkg.title}
-                        className="w-12 h-12 object-cover rounded-lg flex-shrink-0"
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-0.5">
-                          <span className="text-[8px] bg-slate-900 text-slate-800 font-black uppercase px-1.5 py-0.5 rounded tracking-wider">
-                            {pkg.category}
-                          </span>
-                          <span className="text-[9px] text-orange-500 font-bold uppercase tracking-wider">
-                            {pkg.duration}
-                          </span>
-                        </div>
-                        <h4 className="text-xs font-bold text-slate-900 truncate">
-                          {pkg.title}
-                        </h4>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="text-[9px] text-slate-400 font-bold uppercase">
-                          Base Price
-                        </p>
-                        <p className="text-xs font-black text-slate-900">
-                          Rs. {pkg.price.toLocaleString()}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                {allPackages.filter((pkg) => {
-                  const matchStr = destinationInput.toLowerCase();
-                  const basicMatch =
-                    pkg.title.toLowerCase().includes(matchStr) ||
-                    (pkg.locations?.toLowerCase().includes(matchStr) ??
-                      false) ||
-                    pkg.category.toLowerCase().includes(matchStr);
-
-                  if (activeTab === "visas") {
-                    return (
-                      basicMatch &&
-                      (pkg.type === "visa" ||
-                        pkg.category.toLowerCase().includes("visa"))
-                    );
-                  }
-                  if (activeTab === "hotels") {
-                    return (
-                      basicMatch &&
-                      (pkg.description?.toLowerCase().includes("hotel") ||
-                        pkg.description?.toLowerCase().includes("stay") ||
-                        pkg.description?.toLowerCase().includes("resort"))
-                    );
-                  }
-                  return basicMatch;
-                }).length === 0 && (
-                  <div className="text-center py-4 text-xs text-slate-400 font-semibold">
-                    No matching services found. Click 'Search' to view all
-                    available.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Search Bar (Mobile Compact) */}
-        <div className="md:hidden max-w-full mx-auto bg-white shadow-xl border border-slate-200 rounded-full p-1.5 flex items-center relative z-40 mt-4 shadow-lg">
-          <div className="flex-1 flex items-center pl-3">
-            <MapPin className="text-orange-400 w-4 h-4 flex-shrink-0 mr-2" />
+          <div className="flex-1 flex items-center bg-transparent px-4 relative w-full h-10 md:h-auto border-b md:border-none border-slate-100">
+            <Search className="text-slate-400 w-4 h-4 mr-3 shrink-0" />
             <input
               type="text"
-              className="bg-transparent text-slate-800 border-none outline-none text-sm placeholder:text-slate-400 w-full font-medium h-10"
-              placeholder="Where to go?"
+              className="bg-transparent text-slate-800 border-none outline-none text-sm placeholder:text-slate-400 w-full font-medium"
+              placeholder={
+                activeTab === "packages"
+                  ? "Where do you want to go?"
+                  : "Search visa countries..."
+              }
               value={destinationInput}
-              onChange={(e) => setDestinationInput(e.target.value)}
+              onChange={(e) => {
+                setDestinationInput(e.target.value);
+                setShowSuggestions(true);
+              }}
+              onFocus={() => setShowSuggestions(true)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                  navigate(
-                    `/packages/all?search=${encodeURIComponent(destinationInput)}`,
-                  );
+                  setShowSuggestions(false);
+                  navigate(`/packages/all?search=${encodeURIComponent(destinationInput)}&tab=${activeTab}`);
                 }
               }}
             />
+            {/* Real-time Search Suggestions List */}
+            {showSuggestions && destinationInput.trim().length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-4 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 z-50 text-slate-800 text-left">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-100 mb-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Suggestions ({activeTab})
+                  </span>
+                  <button
+                    onClick={() => setShowSuggestions(false)}
+                    className="text-[10px] text-slate-400 hover:text-slate-600 font-bold"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div className="space-y-1 max-h-64 overflow-y-auto no-scrollbar">
+                  {allPackages
+                    .filter((pkg) => {
+                      const matchStr = destinationInput.toLowerCase();
+                      const basicMatch =
+                        pkg.title.toLowerCase().includes(matchStr) ||
+                        (pkg.locations?.toLowerCase().includes(matchStr) ?? false) ||
+                        pkg.category.toLowerCase().includes(matchStr);
+                      if (activeTab === "visas") {
+                        return basicMatch && (pkg.type === "visa" || pkg.category.toLowerCase().includes("visa"));
+                      }
+                      return basicMatch;
+                    })
+                    .slice(0, 5)
+                    .map((pkg) => (
+                      <div
+                        key={pkg.id}
+                        onClick={() => {
+                          setShowSuggestions(false);
+                          navigate(`/package/${pkg.id}`);
+                        }}
+                        className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-xs font-bold text-slate-900 truncate">
+                            {pkg.title}
+                          </h4>
+                          <p className="text-[10px] text-slate-400 font-medium">
+                            {pkg.category} • {pkg.duration}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
+          
           <button
-            onClick={() =>
+            onClick={() => {
+              setShowSuggestions(false);
               navigate(
-                `/packages/all?search=${encodeURIComponent(destinationInput)}`,
-              )
-            }
-            className="bg-orange-500 hover:bg-orange-600 text-white rounded-full w-10 h-10 flex items-center justify-center flex-shrink-0 transition-colors shadow-md"
+                `/packages/all?search=${encodeURIComponent(destinationInput)}&tab=${activeTab}`,
+              );
+            }}
+            className="w-full md:w-auto bg-slate-900 hover:bg-orange-500 text-white rounded-full px-6 py-3 md:py-2.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex-shrink-0 mt-2 md:mt-0"
           >
-            <Search size={16} />
+            Search
           </button>
         </div>
-        {/* Search Box has been moved outside the hero overlay */}
       </div>
 
-      {/* Categories Grid */}
-      <section className="py-24 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex justify-between items-end mb-12">
-            <div>
-              <span className="text-orange-500 font-bold text-sm uppercase tracking-widest">
-                Our Services
-              </span>
-              <h2 className="text-4xl font-bold mt-2">
-                Explore Our{" "}
-                <span className="text-slate-400 italic">Specialties</span>
-              </h2>
-            </div>
-            <Link
-              to="/packages/all"
-              className="hidden md:flex items-center text-sm font-bold text-slate-600 hover:text-orange-500 transition-all border-b-2 border-slate-200 pb-1"
-            >
-              View All Services <ArrowRight className="ml-2 w-4 h-4" />
-            </Link>
+      {/* Marquee Categories */}
+      <section className="py-12 bg-white overflow-hidden border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 mb-6">
+           <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest text-center">
+             Explore Our Specialties
+           </h2>
+        </div>
+        <div className="relative flex overflow-x-hidden group">
+          <div className="py-4 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
+            {CATEGORIES.map((cat, idx) => (
+              <div
+                key={`${cat.id}-${idx}`}
+                onClick={() => navigate(cat.href)}
+                className="mx-4 flex items-center space-x-3 px-6 py-3 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
+              >
+                <cat.icon className="w-5 h-5 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
+                <span className="text-sm font-bold text-slate-900">{cat.title}</span>
+              </div>
+            ))}
           </div>
-
-          <div className="grid grid-cols-4 gap-3 sm:gap-6">
-            {CATEGORIES.map((cat, idx) => {
-              const hasError = imageErrors[cat.id];
-              return (
-                <motion.div
-                  key={cat.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.05 }}
-                  onClick={() => navigate(cat.href)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Explore ${cat.title}`}
-                  className={cn(
-                    "group relative overflow-hidden rounded-[1.5rem] h-40 cursor-pointer shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-gradient-to-br",
-                    cat.gradient,
-                  )}
-                >
-                  {!hasError && (
-                    <img
-                      src={optimizeImageUrl(cat.img, 400, 75)}
-                      onError={() =>
-                        setImageErrors((prev) => ({ ...prev, [cat.id]: true }))
-                      }
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      referrerPolicy="no-referrer"
-                      alt={cat.title}
-                      loading="lazy"
-                      width="400"
-                      height="160"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/30 to-transparent group-hover:via-slate-950/20 transition-all duration-300" />
-
-                  <div
-                    className="absolute bottom-4 left-4 right-4"
-                    aria-hidden="true"
-                  >
-                    <div
-                      className={cn(
-                        "inline-flex p-2.5 rounded-xl text-white mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300",
-                        cat.color,
-                      )}
-                    >
-                      <cat.icon size={16} />
-                    </div>
-                    <h3 className="text-sm md:text-base font-bold text-white leading-tight group-hover:translate-x-1 transition-transform duration-300 flex items-center gap-1.5">
-                      <span className="truncate">{cat.title}</span>
-                      <ArrowRight
-                        size={14}
-                        className="opacity-0 group-hover:opacity-100 transition-all duration-300 text-orange-400 shrink-0 hidden md:block"
-                      />
-                    </h3>
-                  </div>
-                </motion.div>
-              );
-            })}
+          <div className="absolute top-0 py-4 animate-marquee2 whitespace-nowrap flex items-center min-w-full justify-around">
+            {CATEGORIES.map((cat, idx) => (
+              <div
+                key={`${cat.id}-clone-${idx}`}
+                onClick={() => navigate(cat.href)}
+                className="mx-4 flex items-center space-x-3 px-6 py-3 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
+              >
+                <cat.icon className="w-5 h-5 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
+                <span className="text-sm font-bold text-slate-900">{cat.title}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

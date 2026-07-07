@@ -156,5 +156,8 @@ export interface BlogPost {
   category: string;
   imageUrl?: string;
   type: 'blog' | 'news';
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
 }
 

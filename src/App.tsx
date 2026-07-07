@@ -96,7 +96,7 @@ export default function App() {
         <SEOHandler />
         <div className="min-h-screen flex flex-col bg-white font-sans selection:bg-orange-100 selection:text-orange-900">
           <Navbar />
-          <main className="flex-grow">
+          <main className="flex-grow pb-24 md:pb-0">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/packages/:type" element={<Packages />} />

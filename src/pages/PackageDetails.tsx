@@ -335,17 +335,42 @@ export default function PackageDetails() {
       
       const description = `Discover our premium ${pkg.title} package. Duration: ${pkg.duration}. Starting at ${pkg.price} ${pkg.currency}. View daily itineraries and book your spot today!`;
       
-      const descMeta = document.querySelector('meta[name="description"]');
-      if (descMeta) {
-        descMeta.setAttribute('content', description);
+      const setMeta = (name: string, content: string, isProperty = false) => {
+        const attr = isProperty ? 'property' : 'name';
+        let meta = document.querySelector(`meta[${attr}="${name}"]`);
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.setAttribute(attr, name);
+          document.head.appendChild(meta);
+        }
+        meta.setAttribute('content', content);
+      };
+
+      setMeta('description', description);
+      
+      const keywords = `${pkg.category}, ${pkg.title}, ${pkg.type}, ${pkg.locations || ''}, agility travels`.split(',').map(k => k.trim()).filter(Boolean).join(', ');
+      setMeta('keywords', keywords);
+      
+      setMeta('og:title', `${pkg.title} | Agility Travels`, true);
+      setMeta('og:description', description, true);
+      setMeta('og:type', 'product', true);
+      
+      const imageUrl = pkg.images && pkg.images.length > 0 ? pkg.images[0] : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200';
+      setMeta('og:image', imageUrl, true);
+      
+      setMeta('twitter:card', 'summary_large_image');
+      setMeta('twitter:title', `${pkg.title} | Agility Travels`);
+      setMeta('twitter:description', description);
+      setMeta('twitter:image', imageUrl);
+      
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
       }
-      
-      const ogTitle = document.querySelector('meta[property="og:title"]');
-      if (ogTitle) ogTitle.setAttribute('content', `${pkg.title} | Agility Travels`);
-      
-      const ogDesc = document.querySelector('meta[property="og:description"]');
-      if (ogDesc) ogDesc.setAttribute('content', description);
-      
+      canonical.setAttribute('href', window.location.href);
+
       // Inject Product / Offer Structured Data Schema for Google Rich Snippets
       const oldJsonLd = document.getElementById('seo-structured-data-package');
       if (oldJsonLd) oldJsonLd.remove();
@@ -354,20 +379,24 @@ export default function PackageDetails() {
       script.id = 'seo-structured-data-package';
       script.type = 'application/ld+json';
       
+      // Generate Product Schema
       const productSchema = {
         '@context': 'https://schema.org',
         '@type': 'Product',
         'name': pkg.title,
-        'image': pkg.images && pkg.images.length > 0 ? pkg.images[0] : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800',
+        'image': pkg.images && pkg.images.length > 0 ? pkg.images : [imageUrl],
         'description': description,
+        'category': pkg.category,
         'offers': {
           '@type': 'Offer',
+          'url': window.location.href,
           'price': pkg.price,
           'priceCurrency': pkg.currency || 'PKR',
           'availability': 'https://schema.org/InStock',
           'seller': {
             '@type': 'TravelAgency',
-            'name': 'Agility Travels'
+            'name': 'Agility Travels',
+            'url': window.location.origin
           }
         },
         'additionalProperty': [
@@ -383,8 +412,35 @@ export default function PackageDetails() {
           }
         ]
       };
+
+      // Generate Breadcrumb Schema
+      const breadcrumbSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          {
+            '@type': 'ListItem',
+            'position': 1,
+            'name': 'Home',
+            'item': window.location.origin
+          },
+          {
+            '@type': 'ListItem',
+            'position': 2,
+            'name': 'Packages',
+            'item': `${window.location.origin}/packages/all`
+          },
+          {
+            '@type': 'ListItem',
+            'position': 3,
+            'name': pkg.title,
+            'item': window.location.href
+          }
+        ]
+      };
       
-      script.text = JSON.stringify(productSchema);
+      // Combine schemas in an array for Google
+      script.text = JSON.stringify([productSchema, breadcrumbSchema]);
       document.head.appendChild(script);
     }
     

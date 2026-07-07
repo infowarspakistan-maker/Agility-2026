@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Agility Travels | Premium Umrah, Haj, and Corporate Tour Packages</title>
-    <meta name="description" content="Agility Travels offers customized, premium Umrah, Haj, Corporate Expo, and Adventure tour packages with fully integrated booking, reliable accommodations, and exceptional guidance." />
+    <title>Agility Travels | Premium Umrah, Haj, Corporate Expo & Northern Pakistan Tours</title>
+    <meta name="description" content="Agility Travels offers customized, premium Umrah, Haj, Corporate Expo, and Northern Pakistan Adventure tour packages with fully integrated booking, reliable accommodations, and exceptional guidance." />
     <meta name="keywords" content="Umrah packages, Haj tour, Corporate Expo, adventure travel Pakistan, Agility Travels, premium pilgrimage, luxury travels Makkah Madinah" />
     <meta name="author" content="Agility Travels" />
     <meta name="robots" content="index, follow" />
@@ -12,19 +12,20 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://agilitytravels.com/" />
-    <meta property="og:title" content="Agility Travels | Premium Umrah, Haj, and Corporate Tour Packages" />
-    <meta property="og:description" content="Book personalized, premium travel packages with Agility Travels. Specializing in Umrah, Haj, Corporate Expo tours, and adventure trips with exceptional quality and service." />
+    <meta property="og:title" content="Agility Travels | Premium Umrah, Haj, Corporate Expo & Northern Pakistan Tours" />
+    <meta property="og:description" content="Book personalized, premium travel packages with Agility Travels. Specializing in Umrah, Haj, Corporate Expo tours, and Northern Pakistan adventure trips with exceptional quality and service." />
     <meta property="og:image" content="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content="https://agilitytravels.com/" />
-    <meta property="twitter:title" content="Agility Travels | Premium Umrah, Haj, and Corporate Tour Packages" />
-    <meta property="twitter:description" content="Book personalized, premium travel packages with Agility Travels. Specializing in Umrah, Haj, Corporate Expo tours, and adventure trips with exceptional quality and service." />
+    <meta property="twitter:title" content="Agility Travels | Premium Umrah, Haj, Corporate Expo & Northern Pakistan Tours" />
+    <meta property="twitter:description" content="Book personalized, premium travel packages with Agility Travels. Specializing in Umrah, Haj, Corporate Expo tours, and Northern Pakistan adventure trips with exceptional quality and service." />
     <meta property="twitter:image" content="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200" />
     
     <!-- Canonical Link -->
     <link rel="canonical" href="https://agilitytravels.com/" />
+    <link rel="icon" type="image/jpeg" href="/icon-512.jpg" />
     
     <!-- Preconnect to Google Fonts and load concurrently -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,6 +61,19 @@
     </script>
   </head>
   <body>
+    <div id="error-overlay" style="position: fixed; top: 0; left: 0; z-index: 999999; background: white; color: red; font-family: monospace; white-space: pre-wrap; padding: 20px; display: none;"></div>
+    <script>
+      window.addEventListener('error', function(e) {
+        var overlay = document.getElementById('error-overlay');
+        overlay.style.display = 'block';
+        overlay.innerText += 'Error: ' + e.message + '\n' + e.filename + ':' + e.lineno + '\n' + (e.error ? e.error.stack : '') + '\n\n';
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        var overlay = document.getElementById('error-overlay');
+        overlay.style.display = 'block';
+        overlay.innerText += 'Unhandled Promise Rejection: ' + e.reason + '\n' + (e.reason ? e.reason.stack : '') + '\n\n';
+      });
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

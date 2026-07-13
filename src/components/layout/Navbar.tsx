@@ -22,10 +22,12 @@ export default function Navbar() {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
+        const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
+        const isCurrentAdmin = u.email ? ADMIN_EMAILS.includes(u.email) : false;
         const docSnap = await getDoc(doc(db, 'users', u.uid));
         if (docSnap.exists()) {
           setRole(docSnap.data().role || 'user');
-        } else if (u.email === 'almalikaewan@gmail.com') {
+        } else if (isCurrentAdmin) {
           setRole('admin');
         }
       } else {

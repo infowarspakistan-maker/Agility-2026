@@ -13,7 +13,8 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'almalikaewan@gmail.com'
+        request.auth.token.email == 'almalikaewan@gmail.com' ||
+        request.auth.token.email == 'agilitytravels29@gmail.com'
       );
     }
     
@@ -42,7 +43,10 @@ service cloud.firestore {
     // Admin Markers (Read only by system/admins)
     match /admins/{userId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && isOwner(userId) && request.auth.token.email == 'almalikaewan@gmail.com';
+      allow create, update: if isSignedIn() && isOwner(userId) && (
+        request.auth.token.email == 'almalikaewan@gmail.com' ||
+        request.auth.token.email == 'agilitytravels29@gmail.com'
+      );
     }
 
     // Travel Packages
@@ -97,12 +101,27 @@ service cloud.firestore {
     }
 
     // Blog Posts
-    match /blogs {
+    match /blogs/{blogId} {
       allow read: if true;
-      match /{blogId} {
-        allow read: if true;
-        allow write: if isAdmin();
-      }
+      allow write: if isAdmin();
+    }
+
+    // Universities
+    match /universities/{universityId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Study Programs
+    match /studyPrograms/{programId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Media
+    match /media/{mediaId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Slides

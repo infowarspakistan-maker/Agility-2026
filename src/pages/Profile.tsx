@@ -227,8 +227,10 @@ export default function Profile() {
         const userSnap = await getDoc(userRef);
         if (userSnap.exists()) {
           const data = userSnap.data() as UserProfile;
-          // Force admin role if it's the specific email
-          if (auth.currentUser.email === 'almalikaewan@gmail.com' && data.role !== 'admin') {
+          // Force admin role if it's a specific admin email
+          const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
+          const isCurrentAdmin = auth.currentUser.email ? ADMIN_EMAILS.includes(auth.currentUser.email) : false;
+          if (isCurrentAdmin && data.role !== 'admin') {
             data.role = 'admin';
             updateDoc(userRef, { role: 'admin' }).catch(console.error);
           }

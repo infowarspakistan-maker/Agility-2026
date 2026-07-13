@@ -37,7 +37,8 @@ export default function Auth() {
       const userRef = doc(db, 'users', result.user.uid);
       const userSnap = await getDoc(userRef);
       
-      const isAdmin = result.user.email === 'almalikaewan@gmail.com';
+      const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
+      const isAdmin = result.user.email ? ADMIN_EMAILS.includes(result.user.email) : false;
       
       const profileUpdates: Partial<UserProfile> = {
         uid: result.user.uid,
@@ -108,7 +109,8 @@ export default function Auth() {
       const userRef = doc(db, 'users', user.uid);
       const userSnap = await getDoc(userRef);
       
-      const isAdmin = user.email === 'almalikaewan@gmail.com';
+      const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
+      const isAdmin = user.email ? ADMIN_EMAILS.includes(user.email) : false;
 
       const profileUpdates: Partial<UserProfile> = {
         uid: user.uid,
@@ -361,25 +363,35 @@ export default function Auth() {
                Standard popup logins may be blocked by your browser inside cross-origin preview frames. Log in instantly below:
              </p>
 
-             <div className="grid grid-cols-2 gap-3">
+             <div className="grid grid-cols-3 gap-2">
                <button
                  type="button"
                  onClick={() => handleSandboxLogin('almalikaewan@gmail.com', 'admin')}
                  disabled={loading}
-                 className="py-3 bg-white/10 hover:bg-white/20 active:scale-95 text-[10px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex items-center justify-center space-x-1.5"
+                 className="py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-[9px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex flex-col items-center justify-center text-center font-semibold"
                >
-                 <UserCheck size={12} className="text-orange-400" />
-                 <span>Admin Bypass</span>
+                 <UserCheck size={12} className="text-orange-400 mb-1" />
+                 <span>Admin 1</span>
                </button>
-               
+
+               <button
+                 type="button"
+                 onClick={() => handleSandboxLogin('agilitytravels29@gmail.com', 'admin')}
+                 disabled={loading}
+                 className="py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-[9px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex flex-col items-center justify-center text-center font-semibold"
+               >
+                 <UserCheck size={12} className="text-orange-400 mb-1" />
+                 <span>Admin 2</span>
+               </button>
+
                <button
                  type="button"
                  onClick={() => handleSandboxLogin('traveler@agility.com', 'user')}
                  disabled={loading}
-                 className="py-3 bg-white/10 hover:bg-white/20 active:scale-95 text-[10px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex items-center justify-center space-x-1.5"
+                 className="py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-[9px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex flex-col items-center justify-center text-center font-semibold"
                >
-                 <User size={12} className="text-orange-400" />
-                 <span>Customer login</span>
+                 <User size={12} className="text-orange-400 mb-1" />
+                 <span>Customer</span>
                </button>
              </div>
 

@@ -31,7 +31,9 @@ export interface TravelPackage {
   inventoryCount: number;
   locations?: string;
   isTrending?: boolean;
+  universityId?: string;
   featured?: boolean;
+  programId?: string;
 }
 
 export interface UserProfile {
@@ -161,3 +163,38 @@ export interface BlogPost {
   seoKeywords?: string;
 }
 
+
+export interface MediaItem {
+  id: string;
+  name: string;
+  url: string;
+  type: string;
+  size: number;
+  createdAt: string;
+}
+
+export interface University {
+  id: string;
+  name: string;
+  country: string;
+  city: string;
+  description: string;
+  logoUrl?: string;
+  coverUrl?: string;
+  ranking?: number;
+  website?: string;
+}
+
+export interface StudyProgram {
+  id: string;
+  universityId: string;
+  name: string;
+  level: 'Bachelors' | 'Masters' | 'PhD' | 'Diploma' | 'Certificate' | string;
+  field: string;
+  duration: string;
+  tuitionFee: number;
+  currency: string;
+  requirements: string;
+  description: string;
+  intakes: string[];
+}

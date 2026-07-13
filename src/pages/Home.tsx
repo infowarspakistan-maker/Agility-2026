@@ -614,34 +614,34 @@ export default function Home() {
       </div>
 
       {/* Marquee Categories */}
-      <section className="py-12 bg-white overflow-hidden border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 mb-6">
-           <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest text-center">
+      <section className="py-2 bg-white overflow-hidden border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 mb-1">
+           <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">
              Explore Our Specialties
            </h2>
         </div>
         <div className="relative flex overflow-x-hidden group">
-          <div className="py-4 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
+          <div className="py-1 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
               <div
                 key={`${cat.id}-${idx}`}
                 onClick={() => navigate(cat.href)}
-                className="mx-4 flex items-center space-x-3 px-6 py-3 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
+                className="mx-2 flex items-center space-x-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
               >
-                <cat.icon className="w-5 h-5 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
-                <span className="text-sm font-bold text-slate-900">{cat.title}</span>
+                <cat.icon className="w-4 h-4 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
+                <span className="text-xs font-bold text-slate-900">{cat.title}</span>
               </div>
             ))}
           </div>
-          <div className="absolute top-0 py-4 animate-marquee2 whitespace-nowrap flex items-center min-w-full justify-around">
+          <div className="absolute top-0 py-1 animate-marquee2 whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
               <div
                 key={`${cat.id}-clone-${idx}`}
                 onClick={() => navigate(cat.href)}
-                className="mx-4 flex items-center space-x-3 px-6 py-3 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
+                className="mx-2 flex items-center space-x-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
               >
-                <cat.icon className="w-5 h-5 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
-                <span className="text-sm font-bold text-slate-900">{cat.title}</span>
+                <cat.icon className="w-4 h-4 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
+                <span className="text-xs font-bold text-slate-900">{cat.title}</span>
               </div>
             ))}
           </div>

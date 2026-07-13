@@ -10,8 +10,8 @@ import {
   CheckCircle2, Clock, XCircle, BarChart3, RotateCcw, 
   Plus, Trash2, Edit3, Save, LayoutDashboard, Calendar, 
   Tag, Info, Image as ImageIcon, MapPin, Layers, ShieldCheck,
-  Upload, X, FileText, MessageSquare, Star, AlertTriangle, ChevronRight,
-  Activity, Cpu, Zap, Radio, Sparkles, BookOpen, Download
+  Upload, X, FileText, MessageSquare, Star, AlertTriangle, ChevronRight, ChevronDown,
+  Activity, Cpu, Zap, Radio, Sparkles, BookOpen, Download, GraduationCap
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { cn, formatCurrency, ensureItineraryArray } from '@/src/lib/utils';
@@ -31,6 +31,8 @@ import {
 import { useToast } from '@/src/components/layout/ToastContext';
 
 import SEOContentGenerator from '@/src/components/SEOContentGenerator';
+import MediaManager from '@/src/components/MediaManager';
+import UniversitiesManager from '@/src/components/UniversitiesManager';
 
 const STANDARD_TIERS: ExpoPass[] = [
   { id: 't1', title: 'Standard / Economy', price: 50000, currency: 'PKR', description: 'Basic entry ticket with access to main halls and public areas.', badgeColor: 'slate', features: ['Main Hall Access', 'Digital Brochure', 'Basic Seating'] },
@@ -40,7 +42,7 @@ const STANDARD_TIERS: ExpoPass[] = [
   { id: 't5', title: 'Student / Educational', price: 15000, currency: 'PKR', description: 'Discounted entry for verified students or educational institution delegates.', badgeColor: 'sky', features: ['Main Hall Access', 'Educational Workshops', 'Digital Certificate'] },
 ];
 
-type TabType = 'overview' | 'bookings' | 'packages' | 'users' | 'visas' | 'reviews' | 'chat' | 'sheets' | 'sliders' | 'seo' | 'blogs';
+type TabType = 'overview' | 'bookings' | 'packages' | 'users' | 'visas' | 'reviews' | 'chat' | 'sheets' | 'sliders' | 'seo' | 'blogs' | 'media' | 'universities';
 
 export default function Admin() {
   const toast = useToast();
@@ -61,6 +63,7 @@ export default function Admin() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [universities, setUniversities] = useState<any[]>([]);
   const [visaRequests, setVisaRequests] = useState<any[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
@@ -132,6 +135,8 @@ export default function Admin() {
   // Sorting State
   const [packageSortField, setPackageSortField] = useState<'price' | 'inventoryCount' | 'createdAt'>('createdAt');
   const [packageSortOrder, setPackageSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [packageSearch, setPackageSearch] = useState('');
+  const [packageTypeFilter, setPackageTypeFilter] = useState<string>('all');
   
   // Package Editor State
   const [isEditing, setIsEditing] = useState(false);
@@ -237,7 +242,11 @@ export default function Admin() {
     });
 
     // 10. Blogs Sync
-    const unsubBlogs = onSnapshot(collection(db, 'blogs'), (snap) => {
+    const unsubBlogs = onSnapshot(collection(db, 'universities'), (snapshot) => {
+        setUniversities(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      });
+
+      onSnapshot(collection(db, 'blogs'), (snap) => {
       setBlogs(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })) as BlogPost[]);
     }, (error) => {
       handleFirestoreError(error, OperationType.GET, 'blogs');
@@ -359,6 +368,17 @@ export default function Admin() {
       setReviews(reviews.filter(r => r.id !== id));
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleUpdateUserRole = async (userId: string, newRole: 'admin' | 'user') => {
+    if (!userId) return;
+    try {
+      await updateDoc(doc(db, 'users', userId), { role: newRole });
+      toast.success(`User role updated to ${newRole}`);
+    } catch (e: any) {
+      console.error(e);
+      toast.error(`Failed to update user role: ${e.message || e}`);
     }
   };
 
@@ -937,7 +957,21 @@ export default function Admin() {
 
   const chartData = getDynamicChartData();
 
-  const sortedPackages = [...packages].sort((a, b) => {
+  const filteredPackages = packages.filter(pkg => {
+    const keyword = packageSearch.toLowerCase();
+    const matchesSearch = !keyword ? true : (
+      pkg.title.toLowerCase().includes(keyword) ||
+      (pkg.description?.toLowerCase().includes(keyword) ?? false) ||
+      pkg.category.toLowerCase().includes(keyword) ||
+      pkg.type.toLowerCase().includes(keyword)
+    );
+
+    const matchesType = packageTypeFilter === 'all' || pkg.type === packageTypeFilter;
+
+    return matchesSearch && matchesType;
+  });
+
+  const sortedPackages = [...filteredPackages].sort((a, b) => {
     const valA = a[packageSortField];
     const valB = b[packageSortField];
 
@@ -1113,8 +1147,10 @@ export default function Admin() {
 
             {activeCategory === 'inventory' && [
               { id: 'packages', icon: Package, label: 'Services & Travel Packages' },
+              { id: 'universities', icon: GraduationCap, label: 'Universities & Programs' },
               { id: 'visas', icon: ShieldCheck, label: 'Visa Assistance Intake' },
-              { id: 'users', icon: Users, label: 'Active User Profiles Index' }
+              { id: 'users', icon: Users, label: 'Active User Profiles Index' },
+              { id: 'media', icon: ImageIcon, label: 'Media Library' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -1749,59 +1785,109 @@ export default function Admin() {
 
           {activeTab === 'packages' && (
             <div className="space-y-10">
-               <div className="flex flex-col md:flex-row justify-between items-end gap-6">
+               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-slate-100">
                   <div>
                     <h3 className="text-2xl font-bold">Catalog Architect</h3>
                     <p className="text-sm text-slate-400 font-medium">Create and refine your travel offerings.</p>
                   </div>
                   
-                  <div className="flex items-center space-x-4 w-full md:w-auto">
-                    <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-2xl">
-                      <select 
-                        value={`${packageSortField}-${packageSortOrder}`}
-                        onChange={(e) => {
-                          const [field, order] = e.target.value.split('-');
-                          setPackageSortField(field as any);
-                          setPackageSortOrder(order as any);
-                        }}
-                        className="bg-transparent border-none outline-none text-xs font-bold text-slate-600 px-3 cursor-pointer appearance-none"
-                      >
-                        <option value="createdAt-desc">Newest First</option>
-                        <option value="createdAt-asc">Oldest First</option>
-                        <option value="price-asc">Price: Low to High</option>
-                        <option value="price-desc">Price: High to Low</option>
-                        <option value="inventoryCount-desc">Inventory: High First</option>
-                        <option value="inventoryCount-asc">Inventory: Low First</option>
-                      </select>
-                      <div className="p-2 bg-white rounded-xl text-orange-500 shadow-sm shadow-orange-500/5">
-                        <BarChart3 size={14} className={cn(packageSortOrder === 'desc' ? "rotate-0" : "rotate-180 transition-transform")} />
-                      </div>
-                    </div>
+                  <button 
+                    onClick={() => {
+                      setCurrentPackage({
+                        title: '',
+                        description: '',
+                        type: 'umrah',
+                        price: 0,
+                        duration: '',
+                        category: 'Standard',
+                        currency: 'PKR',
+                        itinerary: [''],
+                        images: ['https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80'],
+                        inventoryCount: 10,
+                        featured: false,
+                        isTrending: false
+                      });
+                      setEditorTab('essential');
+                      setIsEditing(true);
+                    }}
+                    className="flex items-center space-x-2 bg-orange-500 text-white px-6 py-4 rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/20 whitespace-nowrap w-full md:w-auto justify-center"
+                  >
+                    <Plus size={18} />
+                    <span>New Listing</span>
+                  </button>
+               </div>
 
-                    <button 
-                      onClick={() => {
-                        setCurrentPackage({
-                          title: '',
-                          description: '',
-                          type: 'umrah',
-                          price: 0,
-                          duration: '',
-                          category: 'Standard',
-                          currency: 'PKR',
-                          itinerary: [''],
-                          images: ['https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80'],
-                          inventoryCount: 10,
-                          featured: false,
-                          isTrending: false
-                        });
-                        setEditorTab('essential');
-                        setIsEditing(true);
-                      }}
-                      className="flex items-center space-x-2 bg-orange-500 text-white px-6 py-4 rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/20 whitespace-nowrap"
-                    >
-                      <Plus size={18} />
-                      <span>New Listing</span>
-                    </button>
+               {/* Advanced Sorting & Filtering Panel */}
+               <div className="flex flex-col lg:flex-row gap-4 items-center justify-between bg-slate-50/50 p-4 rounded-[2rem] border border-slate-100">
+                  <div className="flex flex-col md:flex-row gap-3 w-full lg:w-auto flex-grow">
+                     {/* Search Input */}
+                     <div className="relative flex-grow max-w-md">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+                        <input 
+                           type="text" 
+                           placeholder="Search packages & services..."
+                           value={packageSearch}
+                           onChange={(e) => setPackageSearch(e.target.value)}
+                           className="w-full pl-11 pr-10 py-3 bg-white border border-slate-100 rounded-xl text-xs font-semibold focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-slate-400"
+                        />
+                        {packageSearch && (
+                           <button 
+                              onClick={() => setPackageSearch('')}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                           >
+                              <X size={12} />
+                           </button>
+                        )}
+                     </div>
+
+                     {/* Service Type Filter */}
+                     <div className="relative">
+                        <select 
+                           value={packageTypeFilter}
+                           onChange={(e) => setPackageTypeFilter(e.target.value)}
+                           className="w-full md:w-56 pl-4 pr-10 py-3 bg-white border border-slate-100 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500 appearance-none cursor-pointer"
+                        >
+                           <option value="all">All Service Types</option>
+                           <option value="umrah">Umrah Packages</option>
+                           <option value="haj">Haj Packages</option>
+                           <option value="visa">Visa Services</option>
+                           <option value="domestic-group">Northern Pakistan (Group)</option>
+                           <option value="domestic-private">Northern Pakistan (Private)</option>
+                           <option value="expo">EXPO Deals</option>
+                           <option value="study-abroad">Study Abroad</option>
+                           <option value="corporate">Corporate Travels</option>
+                        </select>
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={14} />
+                     </div>
+                  </div>
+
+                  {/* Sorting & Stats Info */}
+                  <div className="flex items-center space-x-3 w-full lg:w-auto justify-end">
+                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">
+                        Showing {sortedPackages.length} of {packages.length}
+                     </span>
+                     
+                     <div className="flex items-center space-x-2 bg-white border border-slate-100 p-1.5 rounded-xl">
+                       <select 
+                         value={`${packageSortField}-${packageSortOrder}`}
+                         onChange={(e) => {
+                           const [field, order] = e.target.value.split('-');
+                           setPackageSortField(field as any);
+                           setPackageSortOrder(order as any);
+                         }}
+                         className="bg-transparent border-none outline-none text-xs font-bold text-slate-600 px-3 pr-8 cursor-pointer appearance-none"
+                       >
+                         <option value="createdAt-desc">Newest First</option>
+                         <option value="createdAt-asc">Oldest First</option>
+                         <option value="price-asc">Price: Low to High</option>
+                         <option value="price-desc">Price: High to Low</option>
+                         <option value="inventoryCount-desc">Inventory: High First</option>
+                         <option value="inventoryCount-asc">Inventory: Low First</option>
+                       </select>
+                       <div className="p-1.5 bg-slate-50 rounded-lg text-orange-500 shadow-sm">
+                         <BarChart3 size={14} className={cn(packageSortOrder === 'desc' ? "rotate-0" : "rotate-180 transition-transform")} />
+                       </div>
+                     </div>
                   </div>
                </div>
 
@@ -1874,6 +1960,18 @@ export default function Admin() {
             </div>
           )}
 
+          {activeTab === 'media' && (
+            <div className="animate-fade-in">
+              <MediaManager />
+            </div>
+          )}
+
+          {activeTab === 'universities' && (
+            <div className="animate-fade-in">
+              <UniversitiesManager />
+            </div>
+          )}
+
           {activeTab === 'users' && (
             <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
                <div className="p-10 border-b border-slate-50">
@@ -1939,12 +2037,22 @@ export default function Admin() {
                                </div>
                             </td>
                             <td className="px-10 py-8">
-                               <span className={cn(
-                                 "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                                 user.role === 'admin' ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"
-                               )}>
-                                 {user.role}
-                               </span>
+                               <div className="relative inline-block text-left">
+                                 <select
+                                   value={user.role || 'user'}
+                                   onChange={(e) => handleUpdateUserRole(user.uid, e.target.value as 'admin' | 'user')}
+                                   className={cn(
+                                     "px-3 py-1.5 pr-8 rounded-full text-[10px] font-bold uppercase tracking-wider appearance-none cursor-pointer focus:outline-none border-none shadow-sm font-sans transition-all",
+                                     user.role === 'admin' ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                   )}
+                                 >
+                                   <option value="user">User</option>
+                                   <option value="admin">Admin</option>
+                                 </select>
+                                 <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-slate-400">
+                                   <ChevronDown size={10} />
+                                 </div>
+                               </div>
                             </td>
                             <td className="px-10 py-8 font-medium text-slate-600 italic">
                                {user.phoneNumber || 'Not provided'}
@@ -2238,6 +2346,8 @@ export default function Admin() {
             </div>
           )}
 
+          {activeTab === 'media' && <MediaManager />}
+          {activeTab === 'universities' && <UniversitiesManager />}
           {activeTab === 'blogs' && (
             <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
                <div className="p-10 border-b border-slate-50 flex justify-between items-center">
@@ -2908,6 +3018,30 @@ export default function Admin() {
                                  </div>
                                </div>
                             </div>
+
+                            {currentPackage.type === 'study-abroad' && (
+                              <div className="space-y-2 mt-4">
+                                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center">
+                                    <GraduationCap size={12} className="mr-2 text-rose-500" />
+                                    Affiliated University
+                                 </label>
+                                 <div className="relative">
+                                   <select 
+                                     className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-medium outline-none focus:border-rose-500 transition-all appearance-none"
+                                     value={currentPackage.universityId || ''}
+                                     onChange={(e) => setCurrentPackage({ ...currentPackage, universityId: e.target.value })}
+                                   >
+                                      <option value="">Select University (Optional)</option>
+                                      {universities.map(u => (
+                                        <option key={u.id} value={u.id}>{u.name} ({u.country})</option>
+                                      ))}
+                                   </select>
+                                   <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-400">
+                                     <ChevronRight size={16} className="rotate-90" />
+                                   </div>
+                                 </div>
+                              </div>
+                            )}
 
                             <div className="grid grid-cols-2 gap-4">
                                <div className="space-y-2">

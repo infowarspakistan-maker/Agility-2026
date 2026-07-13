@@ -45,17 +45,20 @@ export default function App() {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
+        const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
+        const isCurrentAdmin = u.email ? ADMIN_EMAILS.includes(u.email) : false;
+        
         const docRef = doc(db, 'users', u.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           const profileData = docSnap.data() as UserProfile;
-          if (u.email === 'almalikaewan@gmail.com' && profileData.role !== 'admin') {
+          if (isCurrentAdmin && profileData.role !== 'admin') {
             profileData.role = 'admin';
             // Also update Firestore to keep it in sync
             setDoc(docRef, { role: 'admin' }, { merge: true }).catch(console.error);
           }
           setProfile(profileData);
-        } else if (u.email === 'almalikaewan@gmail.com') {
+        } else if (isCurrentAdmin) {
           const newProfile: UserProfile = {
             uid: u.uid,
             email: u.email || '',

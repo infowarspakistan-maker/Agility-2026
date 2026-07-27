@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MessageCircle, X, Send, Headset, ArrowRight, ExternalLink } from 'lucide-react';
 
@@ -35,29 +35,18 @@ export default function SupportChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
 
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener('open-support-chat', handleOpen);
+    return () => window.removeEventListener('open-support-chat', handleOpen);
+  }, []);
+
   const getWhatsAppLink = (text: string) => {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   };
 
   return (
     <>
-      {/* Floating Action Button */}
-      <motion.button
-        id="btn-whatsapp-chat"
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-20 right-4 lg:bottom-8 lg:right-8 z-[100] p-3 bg-[#25D366] text-white rounded-full shadow-2xl border-[3px] border-white group transition-all hover:bg-[#20ba5a] cursor-pointer"
-        aria-label="Open WhatsApp support"
-      >
-        <div className="relative flex items-center justify-center">
-          {isOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-6 h-6" />}
-          {!isOpen && (
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white animate-pulse" />
-          )}
-        </div>
-      </motion.button>
-
       {/* Chat Window Container */}
       <AnimatePresence>
         {isOpen && (
@@ -77,7 +66,7 @@ export default function SupportChat() {
                      <Headset size={22} className="text-[#25D366]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm tracking-tight leading-none text-white mb-1">Agility Support Desk</h3>
+                    <h3 className="font-bold text-sm tracking-tight leading-none text-white mb-1">Agility Travels Support Desk</h3>
                     <div className="flex items-center space-x-1.5">
                        <div className="w-2 h-2 bg-[#25D366] rounded-full animate-pulse" />
                        <span className="text-[10px] uppercase font-bold tracking-wider text-teal-100">Usually replies instantly</span>

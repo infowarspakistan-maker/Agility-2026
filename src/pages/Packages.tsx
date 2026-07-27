@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { cn, optimizeImageUrl } from '@/src/lib/utils';
 import { PackageSkeletonCard } from '@/src/components/SkeletonLoaders';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobilePackagesView from '@/src/components/mobile/MobilePackagesView';
 
 const CATEGORY_TABS = [
   { id: 'all', name: 'All Services', path: '/packages/all', icon: Globe },
@@ -22,6 +24,7 @@ const CATEGORY_TABS = [
 ];
 
 export default function Packages() {
+  const { isMobileView } = useDeviceView();
   const { type } = useParams<{ type: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   
@@ -46,10 +49,14 @@ export default function Packages() {
     const query = searchParams.get('search');
     if (query !== null) {
       setSearchTerm(query);
+    } else {
+      setSearchTerm('');
     }
     const month = searchParams.get('month');
     if (month !== null) {
       setSelectedMonth(month);
+    } else {
+      setSelectedMonth('');
     }
   }, [searchParams]);
 
@@ -157,8 +164,60 @@ export default function Packages() {
     (selectedDuration !== 'all' ? 1 : 0) + 
     (selectedMonth ? 1 : 0);
 
+  const catDetails = (() => {
+    switch (type) {
+      case 'umrah':
+        return {
+          title: 'Umrah Packages & Visa Services',
+          subtitle: 'Expert Umrah packages and Saudi Arab Visa services in Lahore. 5-star lodging in Makkah & Madinah. Call 03154256263.'
+        };
+      case 'haj':
+        return {
+          title: 'Haj 2026 Pilgrimage Services',
+          subtitle: 'VIP Haj 2026 packages with premium Mina tents, private transport, and certified guidance. Call 03154256263.'
+        };
+      case 'domestic-group':
+        return {
+          title: 'Northern Pakistan & Domestic Tours',
+          subtitle: 'Scenic group tours to Skardu, Hunza, and Swat. Custom holiday itineraries with Agility Travels. Call 03154256263.'
+        };
+      case 'visa':
+        return {
+          title: 'Saudi & Dubai Visa Services',
+          subtitle: 'Fast-track Dubai Visit Visa (UAE), Saudi Tourist Visa, and Malaysia visa processing from Lahore. Call 03154256263.'
+        };
+      case 'expo':
+        return {
+          title: 'Global EXPO & Business Travel',
+          subtitle: 'Seamless business travel packages for international trade shows, expos, and corporate delegations. Call 03154256263.'
+        };
+      case 'study-abroad':
+        return {
+          title: 'Study in Finland & International Admissions',
+          subtitle: 'Expert admission counseling and student visa processing for Study in Finland, UK, USA, and Europe. Call 03154256263.'
+        };
+      default:
+        return {
+          title: 'All Travel Packages & Visa Services',
+          subtitle: 'Explore our complete catalog of Umrah packages, international holiday tours, study abroad programs, and fast-track visa services.'
+        };
+    }
+  })();
+
+  if (isMobileView) {
+    return (
+      <MobilePackagesView
+        packages={filteredPackages}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        categoryTitle={catDetails.title}
+        categorySubtitle={catDetails.subtitle}
+      />
+    );
+  }
+
   return (
-    <div className="pt-32 pb-20 px-4 max-w-7xl mx-auto">
+    <main className="pt-32 pb-20 px-4 max-w-7xl mx-auto" aria-label="Travel Packages Catalog">
       {/* Page Header */}
       <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100 pb-8">
         <div>
@@ -166,17 +225,21 @@ export default function Packages() {
              <Tag size={12} />
              <span>Active Inventory</span>
            </div>
-           <h1 className="text-4xl font-extrabold tracking-tight capitalize text-slate-900">
-             {type?.replace('-', ' ')} <span className="text-slate-400">Services</span>
+           <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
+             {catDetails.title}
            </h1>
-           <p className="text-slate-500 mt-2 text-sm">Discover and filter our world-class handpicked packages.</p>
+           <p className="text-slate-500 mt-2 text-sm font-medium">
+             {catDetails.subtitle}
+           </p>
         </div>
 
         {/* Sorting and Search TopBar */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative group flex-1 md:flex-none">
+             <label htmlFor="package-search" className="sr-only">Search packages</label>
              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
              <input 
+               id="package-search"
                type="text" 
                placeholder="Search destination, title..."
                className="pl-10 pr-4 py-2.5 bg-slate-100 border border-transparent rounded-xl text-sm focus:bg-white focus:border-slate-200 focus:ring-2 focus:ring-orange-500/20 outline-none w-full md:w-72 transition-all font-medium"
@@ -203,7 +266,9 @@ export default function Packages() {
             </button>
             
             <div className="relative inline-block text-left">
+              <label htmlFor="package-sort" className="sr-only">Sort packages by</label>
               <select
+                id="package-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="bg-transparent text-xs font-bold text-slate-600 pl-3 pr-8 py-1.5 outline-none cursor-pointer appearance-none"
@@ -221,7 +286,7 @@ export default function Packages() {
       </div>
 
       {/* Category Tabs Switcher */}
-      <div className="mb-8 overflow-x-auto pb-3 flex gap-2 border-b border-slate-100 no-scrollbar select-none">
+      <nav className="mb-8 overflow-x-auto pb-3 flex gap-2 border-b border-slate-100 no-scrollbar select-none" aria-label="Service Categories">
         {CATEGORY_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = type === tab.id || (tab.id === 'all' && (!type || type === 'all')) || (tab.id === 'domestic-group' && (type === 'domestic-group' || type === 'domestic-private'));
@@ -241,7 +306,7 @@ export default function Packages() {
             </Link>
           );
         })}
-      </div>
+      </nav>
 
       {/* Primary Layout: Filters Sidebar + Results Grid */}
       <div className="flex flex-col lg:flex-row gap-8 items-start">
@@ -438,10 +503,22 @@ export default function Packages() {
                           <img 
                             src={optimizeImageUrl(pkg.images?.[0] || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa', 600, 75)} 
                             alt={pkg.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
+                            className={cn(
+                              "w-full h-full object-cover transition-all duration-700 group-hover:scale-105",
+                              pkg.images && pkg.images.length > 1 && "group-hover:opacity-0"
+                            )} 
                             referrerPolicy="no-referrer" 
                             loading="lazy"
                           />
+                          {pkg.images && pkg.images.length > 1 && (
+                            <img 
+                              src={optimizeImageUrl(pkg.images[1], 600, 75)} 
+                              alt={`${pkg.title} alt view`}
+                              className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105" 
+                              referrerPolicy="no-referrer" 
+                              loading="lazy"
+                            />
+                          )}
                         </Link>
                         
                         {/* Floating badging line */}
@@ -657,6 +734,6 @@ export default function Packages() {
           </div>
         )}
       </AnimatePresence>
-    </div>
+    </main>
   );
 }

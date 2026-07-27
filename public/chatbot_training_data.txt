@@ -1,0 +1,503 @@
+--- AV LIVE CENTRAL / TRAVEL & VISA SERVICES CHATBOT TRAINING DATA ---
+
+COMPANY OVERVIEW & SYSTEM PROMPT
+You are the primary AI assistant for AV Live Central. You help users find information about travel packages, business exhibitions, student visas, and universities.
+Use the data provided below to answer user queries accurately.
+
+===================================
+       PACKAGES & SERVICES
+===================================
+
+Package: Finland Arrival Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $499
+Description: Post-arrival support in Finland for students. Get adapted to Finland and its job market.
+
+-----------------------------------
+
+Package: Gitex Türkiye 2026, the 9 sqm Upgraded Shell 
+Type: expo
+Duration: 3
+Price: $1455000
+Description: For your participation in Gitex Türkiye 2026, the 9 sqm Upgraded Shell Scheme provides a professional and comprehensive exhibition solution designed for enhanced visibility.
+
+
+
+-----------------------------------
+
+Package: Study in Finland  2026
+Type: study-abroad
+Duration: 180
+Price: $3700000
+Description: Destination Finland:
+Your Ultimate Higher Education Pathway
+A Comprehensive International Student Roadmap & Consulting Ecosystem
+
+Why Study in Finland?
+
+1. World-Class Education System
+Finland consistently ranks among the top education systems globally. Frameworks heavily emphasize creativity, critical thinking, and career-oriented practical skill sets with over 550+ English-taught programs.
+
+2. Safe & Happy Society
+Ranked officially as the happiest country in the world for several consecutive years. It features unparalleled social infrastructure, exceptional safety standards, and high political stability.
+
+3. Affordable Tuition & Scholarships
+Annual international fees range between €6,000–€12,000, significantly lower than the US/UK markets. Exceptional merit scholarships and institutional tuition waivers cut costs down drastically.
+
+4. Superior Quality of Life
+Students get access to excellent universal healthcare structures, a pristine clean environment, and a progressive culture anchored deeply in a strong work-life balance.
+
+
+-----------------------------------
+
+Package: Private Hunza Valley Retreat
+Type: domestic-private
+Duration: 6 Days
+Price: $185000
+Description: Customizable private tour for couples or families looking for serenity and local culture in Hunza.
+
+Private Hunza Valley Retreat
+Package Type: Domestic-Private
+Duration: 6 Days / 5 Nights
+Starting/Ending Point: Gilgit Airport
+Best Time: April to October
+Trip Overview
+A private 6-day retreat through the Hunza Valley, combining mountain scenery, ancient forts, turquoise lakes, and cultural experiences with comfortable transport and boutique stays.
+
+-----------------------------------
+
+Package: Skardu & Deosai Plains Expedition
+Type: domestic-group
+Duration: 7 Days
+Price: $75000
+Description: A breathtaking journey to the land of giants. Explore the highest plateaus and scenic Shangrila Resort.
+
+-----------------------------------
+
+Package: Stall Sharing in GITEX AI Turkiye 2026 
+Type: expo
+Duration: 3
+Price: $690000
+
+-----------------------------------
+
+Package: Premium Umrah 4 Star
+Type: umrah
+Duration: 15
+Price: $235000
+Description: 4 Star and mid-range packages for these durations typically range from PKR 350,000 to PKR 450,000+ per person (depending on double vs. quad sharing and hotel proximity to the Haram). Standard packages generally include:Return airfare from PakistanUmrah Visa processing & travel insuranceHotel accommodations in Makkah and MadinahAll ground transportation and Ziyarat tours
+
+15-Day Umrah Itinerary (Makkah & Madinah)This package is perfectly paced for first-timers, prioritizing a gradual start and focused worship.
+
+-----------------------------------
+
+Package: Gitex Türkiye 2026, the 6sqm SME Pod 
+Type: expo
+Duration: 3
+Price: $595000
+Description: For your presence at Gitex Türkiye 2026, the 6sqm SME Pod offers a streamlined and professional environment designed for efficient networking and engagement. 
+
+-----------------------------------
+
+Package: Haj 2026 Executive Registry
+Type: haj
+Duration: 40 Days
+Price: $1250000
+Description: Exclusive reservation for the upcoming Haj. Comprehensive management including Shifting/Non-Shifting options.
+
+-----------------------------------
+
+Package: Finland Visa Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $1999
+Description: Complete Visa Support for Finland study programs. We will assist you throughout from selection of the right program and university until you receive the resident permit.
+
+-----------------------------------
+
+Package: GITEX Ai Türkiye 2026  All‑Inclusive Expo Package
+Type: expo
+Duration: 3
+Price: $399000
+Description: Türkiye | 31 August – 3 September 2026
+Package Overview
+
+ Everything Included for just $2,000
+	Round‑trip flights
+	Hotel accommodation
+	Daily expo transfers
+	Exhibitor Pass (full access)
+	Visa invitation letter & application preparation
+	24/7 on‑ground support
+No hidden costs – we handle everything.
+🔗 Book now: https://agilitytravels.com/package/8bn8DkA3FkTEmslzJd60
+Spots are limited. Secure yours today!
+
+
+-----------------------------------
+
+Package: UAE 60-Day Single Entry Tourist Visa (Done Base)
+Type: visa
+Duration: 60
+Price: $125000
+Description: Stay Longer, Explore More – Your 60-Day UAE Adventure Starts Here!
+Planning an extended family visit, a relaxed holiday, or a long-term business scouting trip across Dubai, Abu Dhabi, and the rest of the UAE? Our UAE 60-Day Single Entry Tourist Visa gives you the perfect buffer to settle in, explore at your own pace, and enjoy everything the Emirates have to offer without feeling rushed.
+
+With our 100% online processing system, we take care of all the complex immigration paperwork. Simply upload your documents, and we will deliver your approved E-Visa directly to your email in just a few days!
+
+-----------------------------------
+
+Package: GITEX DUBAI 2026
+Type: expo
+Duration: 5
+Price: $505000
+Description: The World's Largest Tech & Startup Event in Dubai
+
+GITEX Global 2026 Travel Package
+Type: Expo & Business Travel
+Duration: 4 Days / 3 Nights
+Destination: Dubai, UAE (Dubai World Trade Centre)
+
+Converging tech leaders to shape AI’s trajectory from governance & data sovereignty to industrial AI across manufacturing & health, alongside capital flows & investment strategies shaping the next wave of global tech.
+
+-----------------------------------
+
+Package: Dubai Trade Expo Delegate Pass
+Type: expo
+Duration: 5 Days
+Price: $240000
+Description: Join the international business elite. Complete business matchmaking, premium lounge access, 5-star hotel lodging, and professional networking passes for Dubai Expo.
+
+-----------------------------------
+
+Package: German Academic Pathway & Student Visa Support
+Type: study-abroad
+Duration: 3 Months Support
+Price: $120000
+Description: Comprehensive student counseling, public university placements, German blockade bank setup guidance, and high-success visa coaching.
+
+-----------------------------------
+
+Package: Saudi Tourist Visa (Fast Track)
+Type: visa
+Duration: 30
+Price: $45000
+Description: 1-year multiple entry visa for Saudi Arabia. Quick processing time for transit or tourism.
+
+-----------------------------------
+
+Package: Study in Estonia
+Type: study-abroad
+Duration: 365
+Price: $3700000
+
+-----------------------------------
+
+Package: Talk To A Consultant (Finland Study)
+Type: study-abroad
+Duration: 1 Hour
+Price: $10000
+Description: Consultation session for studying in Finland. Discuss programs, scholarships, and general information.
+
+-----------------------------------
+
+Package: Private Hunza Valley Retreat
+Type: domestic-private
+Duration: 6 Days
+Price: $185000
+Description: Customizable private tour for couples or families looking for serenity and local culture in Hunza.
+
+-----------------------------------
+
+Package: 21  Days Umrah 4 Star 
+Type: umrah
+Duration: 21
+Price: $355000
+Description: An affordable spiritual journey for individuals and families. Includes standard hotel accommodations and visa processing.
+
+-----------------------------------
+
+Package: LEAP x DeepFest 2026 Saudi Arab
+Type: expo
+Duration: 5
+Price: $556000
+Description: LEAP is the global platform and unique event for future technologies and the most disruptive technology professionals from around the world. It is where progress is accelerating most, and innovative technologies are getting adopted first.
+
+We bring together the world's greatest minds; from leading tech corporations, inspiring pioneers from global start-ups and venture capitalists with the means to make it all happen.
+
+Join us from 31 August to 3 September 2026 at the Riyadh Exhibition and Convention Center in Malham, Saudi Arabia, and be part of the conversation shaping tomorrow's intelligent economies
+
+-----------------------------------
+
+Package: Skardu & Deosai Plains Expedition
+Type: domestic-group
+Duration: 7 Days
+Price: $75000
+Description: A breathtaking journey to the land of giants. Explore the highest plateaus and scenic Shangrila Resort.
+
+-----------------------------------
+
+Package: Finland Admission Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $145000
+Description: Education in English & Scholarships. Finland’s world leading higher education system offers 400+ bachelor’s and master’s degree programs in English. Selection of the right program and university for IT, AI and Medical programs.
+
+-----------------------------------
+
+Package: Finland Visa Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $1999
+Description: Complete Visa Support for Finland study programs. We will assist you throughout from selection of the right program and university until you receive the resident permit.
+
+-----------------------------------
+
+Package: GITEX Pass Plus Travel Pack
+Type: expo
+Duration: 3
+Price: $590000
+Description: Future of AI at GITEX Turkiye 2026! Join the global vanguard of Artificial Intelligence in Istanbul! Secure your exhibitor pass for GITEX Turkiye 2026 and position your brand at the forefront of the tech revolution. Don't miss out on our exclusive early-bird offer—get full event access for just $499 USD before the price increases!
+
+-----------------------------------
+
+Package: Private Hunza Valley Retreat
+Type: domestic-private
+Duration: 6 Days
+Price: $185000
+Description: Customizable private tour for couples or families looking for serenity and local culture in Hunza.
+
+-----------------------------------
+
+Package: GITEX Turkiye 2026 Discounted Pass
+Type: expo
+Duration: 3
+Price: $147000
+Description: Unlock the Future of AI at GITEX Turkiye 2026!
+Join the global vanguard of Artificial Intelligence in Istanbul! Secure your exhibitor pass for GITEX Turkiye 2026 and position your brand at the forefront of the tech revolution. Don't miss out on our exclusive early-bird offer—get full event access for just $499 USD before the price increases!
+
+-----------------------------------
+
+Package: Premium Umrah 5-Star 15 Days
+Type: umrah
+Duration: 15 Days
+Price: $600000
+Description: Experience ultimate comfort during your pilgrimage with 5-star hotels located in the courtyards of the Haram.
+ransportation: Private VIP SUV (GMC/Lexus) from King Abdulaziz International Airport (JED) to Makkah.
+
+-----------------------------------
+
+Package: Neelum Vally
+Type: domestic-group
+Duration: 5
+Price: $28000
+Description: Neelum Valley 5-Day Group Tour Itinerary
+
+-----------------------------------
+
+Package: Dubai Tourist Visa 60 Days
+Type: visa
+Duration: 60
+Price: $49000
+Description: A Dubai Tourist Visa is a temporary entry permit issued for the purpose of tourism. It is typically sponsored by a UAE-based entity such as a licensed tourism establishment, airline, or hote
+
+
+
+-----------------------------------
+
+Package: Saudi Tourist Visa (Fast Track)
+Type: visa
+Duration: 3-5 Working Days
+Price: $45000
+Description: 1-year multiple entry visa for Saudi Arabia. Quick processing time for transit or tourism.
+
+-----------------------------------
+
+Package: Talk To A Consultant (Finland Study)
+Type: study-abroad
+Duration: 1 Hour
+Price: $69
+Description: Consultation session for studying in Finland. Discuss programs, scholarships, and general information.
+
+-----------------------------------
+
+Package: Study in Estonia
+Type: study-abroad
+Duration: 180
+Price: $3700000
+
+-----------------------------------
+
+Package: Finland Admission Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $499
+Description: Education in English & Scholarships. Finland’s world leading higher education system offers 400+ bachelor’s and master’s degree programs in English. Selection of the right program and university for IT, AI and Medical programs.
+
+-----------------------------------
+
+Package: Skardu & Deosai Plains Expedition
+Type: domestic-group
+Duration: 7 Days
+Price: $75000
+Description: A breathtaking journey to the land of giants. Explore the highest plateaus and scenic Shangrila Resort.
+
+-----------------------------------
+
+Package: Bahrain 1 year Visit Visa
+Type: visa
+Duration: 365
+Price: $85000
+Description: The Bahrain 1-year multiple-entry visa allows frequent visits with a maximum stay of 90 days per visit. The processing time is typically 3 to 5 working days, making it a fast and convenient option for long-term travel.
+
+-----------------------------------
+
+Package: BUMPER BAKU SUMMER TOUR OFFER
+Type: visa
+Duration: 4
+Price: $50000
+Description: BAKU SPECIAL BUMPER SUMMER OFFER
+
+SPECIAL BUMPER SUMMER OFFER (Fare): 50,000/- PKR EACH
+
+HURRY UP! MAKE YOUR SUMMER VACATION UNFORGETTABLE!
+
+WE TAKE CARE OF EVERYTHING YOU JUST ENJOY YOUR TRIP!
+
+BOOK WITH +92 314 426 6263
+
+-----------------------------------
+
+Package: Dubai 30-Day Single Entry Tourist Visa (Done Base)
+Type: visa
+Duration: 30
+Price: $85000
+Description: 
+Uncover the Magic of Dubai – Fast, Easy, & 100% Online!
+Are you planning a quick getaway, a family vacation, or a crucial business meeting in the city of gold? Our Dubai 30-Day Single Entry Tourist Visa is the perfect hassle-free choice to get you there.
+
+Skip the long embassy queues and confusing paperwork. With our streamlined digital system, your Dubai visa can be approved and in your inbox in as little as 24 to 48 hours!
+
+-----------------------------------
+
+Package: Saudi Tourist Visa (Fast Track)
+Type: visa
+Duration: 3-5 Working Days
+Price: $45000
+Description: 1-year multiple entry visa for Saudi Arabia. Quick processing time for transit or tourism.
+
+-----------------------------------
+
+Package: Haj 2026 Executive Registry
+Type: haj
+Duration: 40 Days
+Price: $1250000
+Description: Exclusive reservation for the upcoming Haj. Comprehensive management including Shifting/Non-Shifting options.
+
+-----------------------------------
+
+Package: Private Hunza Valley Retreat
+Type: domestic-private
+Duration: 6 Days
+Price: $185000
+Description: Customizable private tour for couples or families looking for serenity and local culture in Hunza.
+
+-----------------------------------
+
+Package: Dubai Trade Expo Delegate Pass
+Type: expo
+Duration: 5 Days
+Price: $240000
+Description: Join the international business elite. Complete business matchmaking, premium lounge access, 5-star hotel lodging, and professional networking passes for Dubai Expo.
+
+-----------------------------------
+
+Package: Dubai Visit Visa 30 Days
+Type: visa
+Duration: 30
+Price: $35000
+Description: A Dubai Tourist Visa is a temporary entry permit issued for the purpose of tourism. It is typically sponsored by a UAE-based entity such as a licensed tourism establishment, airline, or hote
+
+-----------------------------------
+
+Package: German Academic Pathway & Student Visa Support
+Type: study-abroad
+Duration: 3 Months Support
+Price: $120000
+Description: Comprehensive student counseling, public university placements, German blockade bank setup guidance, and high-success visa coaching.
+
+-----------------------------------
+
+Package: Talk To A Consultant (Finland Study)
+Type: study-abroad
+Duration: 1 Hour
+Price: $69
+Description: Consultation session for studying in Finland. Discuss programs, scholarships, and general information.
+
+-----------------------------------
+
+Package: Finland Admission Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $16000
+Description: Education in English & Scholarships. Finland’s world leading higher education system offers 400+ bachelor’s and master’s degree programs in English. Selection of the right program and university for IT, AI and Medical programs.
+
+-----------------------------------
+
+Package: German Academic Pathway & Student Visa Support
+Type: study-abroad
+Duration: 3 Months Support
+Price: $120000
+Description: Comprehensive student counseling, public university placements, German blockade bank setup guidance, and high-success visa coaching.
+
+-----------------------------------
+
+Package: Skardu & Deosai Plains Expedition
+Type: domestic-group
+Duration: 7 Days
+Price: $75000
+Description: A breathtaking journey to the land of giants. Explore the highest plateaus and scenic Shangrila Resort.
+
+-----------------------------------
+
+Package: Economy Umrah Package
+Type: umrah
+Duration: 14 Days
+Price: $155000
+Description: An affordable spiritual journey for individuals and families. Includes standard hotel accommodations and visa processing.
+
+-----------------------------------
+
+Package: Finland Arrival Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $20000
+Description: Post-arrival support in Finland for students. Get adapted to Finland and its job market.
+
+-----------------------------------
+
+Package: Premium Umrah 5-Star
+Type: umrah
+Duration: 10 Days
+Price: $320000
+Description: Experience ultimate comfort during your pilgrimage with 5-star hotels located in the courtyards of the Haram.
+
+-----------------------------------
+
+Package: Finland Visa Support Package
+Type: study-abroad
+Duration: Program Intakes: Summer, Winter, Autumn 2027
+Price: $1999
+Description: Complete Visa Support for Finland study programs. We will assist you throughout from selection of the right program and university until you receive the resident permit.
+
+-----------------------------------
+
+===================================
+       STUDENT VISAS & UNIVERSITIES
+===================================
+
+===================================
+             ARTICLES & KNOWLEDGE BASE
+===================================
+

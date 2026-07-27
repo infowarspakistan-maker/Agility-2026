@@ -75,6 +75,9 @@
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantPhone": { "type": "string" },
+        "applicantEmail": { "type": "string" },
         "visaType": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "processing", "approved", "rejected"] },
         "passportCopyUrl": { "type": "string" },

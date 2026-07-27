@@ -7,7 +7,7 @@ interface TourPackageSchemaProps {
 export default function TourPackageSchema({ pkg }: TourPackageSchemaProps) {
   if (!pkg) return null;
 
-  const baseUrl = "https://agilitytravels.com";
+  const baseUrl = "https://agilitytravels.pk";
   const packageUrl = `${baseUrl}/package/${pkg.id}`;
 
   const schema = {

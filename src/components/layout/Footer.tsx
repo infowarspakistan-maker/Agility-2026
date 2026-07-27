@@ -13,11 +13,11 @@ export default function Footer() {
                 <Plane className="text-white w-6 h-6" />
               </div>
               <span className="text-2xl font-bold text-white tracking-tight">
-                Agility <span className="text-orange-500">Travels</span>
+              Agility <span className="text-orange-500">Travels</span>
               </span>
             </Link>
             <p className="text-sm leading-relaxed max-w-xs text-slate-400">
-              Premium travel agency specializing in spiritual journeys, visa assistance, and scenic tours across Pakistan. Experience the world with Agility.
+              Premium travel agency specializing in spiritual journeys, visa assistance, and scenic tours. Experience the world with Agility Travels.
             </p>
             <div className="flex space-x-4">
               <a href="#" aria-label="Visit our Facebook page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
@@ -66,11 +66,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center space-x-3">
                 <Phone size={18} className="text-orange-500 shrink-0" />
-                <span>0320 500 4446 (Call)</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <MessageCircle size={18} className="text-green-500 shrink-0" />
-                <span>0315 425 6263 (WhatsApp)</span>
+                <span>0315 425 6263 (Call & WhatsApp)</span>
               </li>
               <li className="flex items-center space-x-3">
                 <Mail size={18} className="text-orange-500 shrink-0" />

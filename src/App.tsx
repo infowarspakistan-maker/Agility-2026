@@ -5,12 +5,13 @@ import { auth, db } from '@/src/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { UserProfile } from '@/src/types';
 import { ToastProvider } from '@/src/components/layout/ToastContext';
+import { DeviceViewProvider } from '@/src/context/DeviceViewContext';
 
 import Navbar from '@/src/components/layout/Navbar';
 import Footer from '@/src/components/layout/Footer';
 import MobileBottomNav from '@/src/components/layout/MobileBottomNav';
-import VisaConsultant from '@/src/components/VisaConsultant';
 import SupportChat from '@/src/components/SupportChat';
+import ControlCenterTray from '@/src/components/layout/ControlCenterTray';
 import Home from '@/src/pages/Home';
 import Packages from '@/src/pages/Packages';
 import PackageDetails from '@/src/pages/PackageDetails';
@@ -22,6 +23,11 @@ import Contact from '@/src/pages/Contact';
 import Blog from '@/src/pages/Blog';
 import News from '@/src/pages/News';
 import BlogPost from '@/src/pages/BlogPost';
+import RitualGuide from '@/src/pages/RitualGuide';
+import DocumentWallet from '@/src/pages/DocumentWallet';
+import TripItinerary from '@/src/pages/TripItinerary';
+import VisaTracking from '@/src/pages/VisaTracking';
+import Assistant from '@/src/pages/Assistant';
 import ScrollToTop from '@/src/components/ScrollToTop';
 import SEOHandler from '@/src/components/SEOHandler';
 
@@ -94,37 +100,44 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <Router>
-        <ScrollToTop />
-        <SEOHandler />
-        <div className="min-h-screen flex flex-col bg-white font-sans selection:bg-orange-100 selection:text-orange-900">
-          <Navbar />
-          <main className="flex-grow pb-24 md:pb-0">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/packages/:type" element={<Packages />} />
-              <Route path="/package/:id" element={<PackageDetails />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/:id" element={<BlogPost />} />
-              <Route path="/news" element={<News />} />
-              <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
-              <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
-              <Route path="/login" element={<Auth />} />
-              <Route path="/about" element={<Placeholder name="Our Story" />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/placeholder/:name" element={<Placeholder name="System Update" />} />
-              <Route path="*" element={<Navigate to="/" />} />
-            </Routes>
-          </main>
-          <div className="mt-auto">
-            <Footer />
+      <DeviceViewProvider>
+        <Router>
+          <ScrollToTop />
+          <SEOHandler />
+          <div className="min-h-screen flex flex-col bg-white font-sans selection:bg-orange-100 selection:text-orange-900">
+            <Navbar />
+            <main className="flex-grow pb-24 md:pb-0">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/packages/:type" element={<Packages />} />
+                <Route path="/package/:id" element={<PackageDetails />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:id" element={<BlogPost />} />
+                <Route path="/news" element={<News />} />
+                <Route path="/rituals" element={<RitualGuide />} />
+                <Route path="/wallet" element={<DocumentWallet />} />
+                <Route path="/trip" element={<TripItinerary />} />
+                <Route path="/visa-status" element={<VisaTracking />} />
+                <Route path="/assistant" element={<Assistant />} />
+                <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
+                <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+                <Route path="/login" element={<Auth />} />
+                <Route path="/about" element={<Placeholder name="Our Story" />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/placeholder/:name" element={<Placeholder name="System Update" />} />
+                <Route path="*" element={<Navigate to="/" />} />
+              </Routes>
+            </main>
+            <div className="mt-auto">
+              <Footer />
+            </div>
+            <MobileBottomNav />
+            <SupportChat />
+            <ControlCenterTray />
           </div>
-          <MobileBottomNav />
-          <VisaConsultant />
-          <SupportChat />
-        </div>
-      </Router>
+        </Router>
+      </DeviceViewProvider>
     </ToastProvider>
   );
 }

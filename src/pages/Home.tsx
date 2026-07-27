@@ -33,51 +33,54 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { useToast } from "@/src/components/layout/ToastContext";
 import Testimonials from "@/src/components/Testimonials";
 import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
+import { useDeviceView } from "@/src/context/DeviceViewContext";
+import MobileHomeView from "@/src/components/mobile/MobileHomeView";
 
 const CATEGORIES = [
-  { id: "umrah", title: "Umrah", icon: Landmark, href: "/packages/umrah" },
+  { id: "umrah", title: "Umrah Visa", icon: Landmark, href: "/packages/umrah" },
   { id: "haj", title: "Haj 2026", icon: Landmark, href: "/packages/haj" },
   { id: "domestic", title: "Northern Pakistan", icon: Compass, href: "/packages/domestic-group" },
-  { id: "visas", title: "Visa Services", icon: ShieldCheck, href: "/packages/visa" },
+  { id: "visas", title: "Saudi & Dubai Visa", icon: ShieldCheck, href: "/packages/visa" },
   { id: "expo", title: "Global EXPO Deals", icon: Briefcase, href: "/packages/expo" },
-  { id: "study-abroad", title: "Study Abroad Services", icon: GraduationCap, href: "/packages/study-abroad" },
-  { id: "faq", title: "FAQ & Requirements", icon: HelpCircle, href: "/faq" },
+  { id: "study-abroad", title: "Study in Finland", icon: GraduationCap, href: "/packages/study-abroad" },
+  { id: "faq", title: "FAQ & Documents", icon: HelpCircle, href: "/faq" },
 ];
 
 const HERO_SLIDES = [
   {
     tagline: "Sacred Pilgrimage & Devotion",
-    title: "Spiritual Journeys & Sacred Guides",
+    title: "Umrah Visa & Saudi Arab Visa Packages",
     description:
-      "Premium custom Umrah & Haj 2026/2027 packages. Tailored itineraries, luxury lodging located in the immediate courtyard of the Holy Harams, and expert religious guidance.",
+      "Expertly crafted Umrah & Saudi Arab Visa packages from Lahore. Call Agility Travels at 03154256263 for 5-star lodging and religious guidance in Makkah & Madinah.",
     image:
       "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=1200&auto=format&fit=crop",
-    actionText: "Explore Sacred Packages",
+    actionText: "Explore Umrah Packages",
     href: "/packages/umrah",
   },
   {
-    tagline: "Global Business Expansion",
-    title: "EXPO Sponsorship, Booths & Passes",
+    tagline: "Global Visit & Business Entry",
+    title: "Dubai Visit Visa & UAE Entry Services",
     description:
-      "Unlock premier business engagement. Book corporate exhibition booths, secure elite delegate passes, B2B matchmaking invitations, and get fast-track visa processing with all-inclusive flight tickets.",
+      "Get your Dubai Visit Visa (UAE) processed fast and hassle-free. Call Agility Travels at 03154256263 for transparent pricing, group discounts, and expert documentation support.",
     image:
       "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=75&w=1200&auto=format&fit=crop",
-    actionText: "Book EXPO Packages",
-    href: "/packages/expo",
+    actionText: "Get Dubai Visa",
+    href: "/packages/visa",
   },
   {
     tagline: "World-Class European Education",
-    title: "Study Abroad: Finland & Estonia 2027",
+    title: "Study in Finland: Admission Support 2027",
     description:
-      "Admission assistance for prestigious Graduate & Masters programs for Summer, Winter, and Autumn 2027 intakes. Seamless university admission support, documentation profiling, and high-success study visa coaching.",
+      "Unlock your future with Study in Finland. Call Agility Travels at 03154256263 for seamless university admission support, documentation profiling, and high-success study visa coaching.",
     image:
       "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=75&w=1200&auto=format&fit=crop",
-    actionText: "Explore Study Abroad",
+    actionText: "Study in Finland",
     href: "/packages/study-abroad",
   },
 ];
 
 export default function Home() {
+  const { isMobileView } = useDeviceView();
   const { t } = useTranslation();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState("packages");
@@ -214,12 +217,18 @@ export default function Home() {
   const nextSlideIdx =
     activeSlides.length > 0 ? (currentSlide + 1) % activeSlides.length : 0;
 
+  if (isMobileView) {
+    return <MobileHomeView featuredPackages={featuredPackages} />;
+  }
+
   return (
-    <div className="relative">
+    <main className="relative" aria-label="Home page content">
       {/* Hero Section */}
       <section
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        aria-roledescription="carousel"
+        aria-label="Promotional highlights carousel"
         className="relative min-h-[500px] md:h-[600px] lg:h-[80vh] flex flex-col items-center justify-center overflow-hidden py-16 md:py-32 select-none"
       >
         {/* Slide Carousel Backgrounds */}
@@ -623,26 +632,28 @@ export default function Home() {
         <div className="relative flex overflow-x-hidden group">
           <div className="py-1 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
-              <div
+              <Link
                 key={`${cat.id}-${idx}`}
-                onClick={() => navigate(cat.href)}
+                to={cat.href}
+                aria-label={`Explore ${cat.title} services`}
                 className="mx-2 flex items-center space-x-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
               >
                 <cat.icon className="w-4 h-4 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
                 <span className="text-xs font-bold text-slate-900">{cat.title}</span>
-              </div>
+              </Link>
             ))}
           </div>
           <div className="absolute top-0 py-1 animate-marquee2 whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
-              <div
+              <Link
                 key={`${cat.id}-clone-${idx}`}
-                onClick={() => navigate(cat.href)}
+                to={cat.href}
+                aria-label={`Explore ${cat.title} services`}
                 className="mx-2 flex items-center space-x-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
               >
                 <cat.icon className="w-4 h-4 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
                 <span className="text-xs font-bold text-slate-900">{cat.title}</span>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -999,16 +1010,22 @@ export default function Home() {
                 <div className="space-y-2.5">
                   {[
                     {
-                      country: "Saudi Arabia E-visa",
+                      country: "Saudi Arab Visa E-visa",
                       time: "3-4 Days",
                       success: "99%",
                       id: "sa",
                     },
                     {
-                      country: "Dubai (UAE) Entry visa",
+                      country: "Dubai Visit Visa (UAE)",
                       time: "2 Days",
                       success: "100%",
                       id: "uae",
+                    },
+                    {
+                      country: "Study in Finland Support",
+                      time: "14 Days",
+                      success: "98%",
+                      id: "finland",
                     },
                     {
                       country: "Schengen Consultation Package",
@@ -1016,15 +1033,11 @@ export default function Home() {
                       success: "95%",
                       id: "sch",
                     },
-                    {
-                      country: "United Kingdom Partner Visa",
-                      time: "30 Days",
-                      success: "97%",
-                      id: "uk",
-                    },
                   ].map((item) => (
                     <div
                       key={item.id}
+                      role="button"
+                      aria-label={`Select ${item.country} visa services`}
                       onClick={() => {
                         toast.success(
                           `Active documentation rules loaded for ${item.country}!`,
@@ -1156,6 +1169,62 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SEO Content Section: Key Services */}
+      <section className="py-24 bg-white relative">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-6 uppercase">
+              Premium <span className="text-orange-500">Visa & Umrah</span> Services Lahore
+            </h2>
+            <p className="text-lg text-slate-500 font-medium leading-relaxed">
+              Agility Travels is your trusted partner for <strong className="text-slate-900">Umrah Visa</strong>, <strong className="text-slate-900">Saudi Arab Visa</strong>, and <strong className="text-slate-900">Dubai Visit Visa (UAE)</strong>. We provide fast-track processing and transparent pricing. Call us at <strong className="text-orange-600">03154256263</strong> for expert guidance.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
+              <div className="w-12 h-12 bg-orange-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-orange-500 transition-all">
+                <Landmark className="text-orange-600 group-hover:text-white transition-colors" size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Umrah Visa 2026</h3>
+              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">Complete Umrah packages from Lahore with 5-star hotels and private transfers. Hassle-free documentation for sacred journeys.</p>
+              <Link to="/packages/umrah" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                Explore Packages <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
+              <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-500 transition-all">
+                <ShieldCheck className="text-blue-600 group-hover:text-white transition-colors" size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Saudi Arab Visa</h3>
+              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">Fast-track Saudi Tourist & Business E-Visa processing. 24-hour approval for eligible travelers with 24/7 support desk.</p>
+              <Link to="/packages/visa" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                Apply Fast-Track <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
+              <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-emerald-500 transition-all">
+                <Plane className="text-emerald-600 group-hover:text-white transition-colors" size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Dubai Visit Visa</h3>
+              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">UAE/Dubai Visit Visa (30 & 60 days) with guaranteed low rates. Specialized group and family visa services from Lahore.</p>
+              <Link to="/packages/visa" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                Check UAE Rates <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
+              <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-purple-500 transition-all">
+                <GraduationCap className="text-purple-600 group-hover:text-white transition-colors" size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Study in Finland</h3>
+              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">Expert admission and student visa guidance for Study in Finland. High success rate for European university placements.</p>
+              <Link to="/packages/study-abroad" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                Get Consultation <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Featured Packages (Now: General Trending Adventures) */}
       <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4">
@@ -1190,10 +1259,22 @@ export default function Home() {
                     <img
                       src={optimizeImageUrl(pkg.images[0], 600, 75)}
                       alt={pkg.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className={cn(
+                        "w-full h-full object-cover transition-all duration-700 group-hover:scale-110",
+                        pkg.images.length > 1 && "group-hover:opacity-0"
+                      )}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                     />
+                    {pkg.images.length > 1 && (
+                      <img
+                        src={optimizeImageUrl(pkg.images[1], 600, 75)}
+                        alt={`${pkg.title} alt view`}
+                        className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-all duration-700 group-hover:scale-110"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                      />
+                    )}
                     <div className="absolute top-4 left-4">
                       <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-slate-900 text-[10px] font-bold rounded-full uppercase tracking-wider">
                         {pkg.category}
@@ -1244,7 +1325,7 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
             <div>
               <span className="text-orange-500 font-bold text-sm uppercase tracking-widest">
-                Why Agility?
+                Why Agility Travels?
               </span>
               <h2 className="text-4xl md:text-5xl font-bold text-white mt-4 leading-tight">
                 Your Trusted Travel <br />{" "}
@@ -1336,6 +1417,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

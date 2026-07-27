@@ -30,7 +30,7 @@ export default function Contact() {
     {
       icon: Phone,
       title: "Call Us",
-      details: ["0320 500 4446"],
+      details: ["0315 425 6263"],
       description: "Mon-Sat from 9am to 6pm.",
       color: "bg-emerald-500",
       bgLight: "bg-emerald-50"

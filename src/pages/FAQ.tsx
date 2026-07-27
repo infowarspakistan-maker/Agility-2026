@@ -38,12 +38,16 @@ const FAQ_DATA: FAQSection[] = [
     icon: ShieldCheck,
     items: [
       {
-        question: 'What documents are needed for a Saudi Tourist Visa?',
-        answer: 'Typically, we require a clear scanned copy of your passport (first two pages), a white background photograph, and your CNIC copy. For certain nationalities, additional proof of residence or employment may be requested.'
+        question: 'What documents are needed for a Saudi Arab Visa or Umrah Visa?',
+        answer: 'Typically, for a Saudi Arab Visa (Tourist or Umrah), we require a clear scanned copy of your passport (first two pages), a white background photograph, and your CNIC copy. Call Agility Travels at 03154256263 for a customized document checklist based on your profile.'
       },
       {
-        question: 'How long does visa processing take?',
-        answer: 'Saudi E-visas are usually processed within 3-5 working days. Regular Umrah visas may take 7-10 days depending on the Saudi Consulate load.'
+        question: 'How long does Dubai Visit Visa (UAE) processing take?',
+        answer: 'Dubai Visit Visa processing usually takes 24 to 48 hours for most applicants. We provide 30-day and 60-day UAE visa options from Lahore with a 100% success rate. Contact us at 03154256263 for express service.'
+      },
+      {
+        question: 'Can I get a Saudi Arab Visa on arrival?',
+        answer: 'Currently, most Pakistani passport holders require a pre-processed E-visa or sticker visa. Agility Travels handles the entire E-visa process remotely for your convenience.'
       }
     ]
   },

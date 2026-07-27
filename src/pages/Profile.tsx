@@ -17,8 +17,11 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '@/src/lib/firebase';
 import { authorizeGoogleSheets, exportPersonalItinerarySheet } from '@/src/services/googleSheetsService';
 import { useToast } from '@/src/components/layout/ToastContext';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobileProfileView from '@/src/components/mobile/MobileProfileView';
 
 export default function Profile() {
+  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -29,6 +32,8 @@ export default function Profile() {
   const [isUploadingEducationDegree, setIsUploadingEducationDegree] = useState(false);
   const [isRequestingVisa, setIsRequestingVisa] = useState(false);
   const [visaType, setVisaType] = useState('Umrah Visa');
+  const [applicantName, setApplicantName] = useState('');
+  const [applicantPhone, setApplicantPhone] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({
     displayName: '',
@@ -453,15 +458,48 @@ export default function Profile() {
   };
 
   const handleSubmitVisaRequest = async () => {
-    if (!auth.currentUser || !profile?.passportCopyUrl) {
+    if (!auth.currentUser) {
+      toast.error('Please log in to submit a request');
+      navigate('/login');
+      return;
+    }
+
+    if (!applicantName.trim()) {
+      toast.error('Please enter your full name');
+      return;
+    }
+
+    if (!applicantPhone.trim()) {
+      toast.error('Please enter your phone number');
+      return;
+    }
+
+    if (!profile?.passportCopyUrl) {
       toast.error('Please upload your passport scanned copy first');
       return;
     }
 
     setSaving(true);
     try {
+      // Synchronize back to the user's main profile record
+      const userRef = doc(db, 'users', auth.currentUser.uid);
+      await updateDoc(userRef, {
+        displayName: applicantName.trim(),
+        phoneNumber: applicantPhone.trim()
+      });
+
+      // Update local profile state
+      setProfile(prev => prev ? {
+        ...prev,
+        displayName: applicantName.trim(),
+        phoneNumber: applicantPhone.trim()
+      } : null);
+
       const visaData = {
         userId: auth.currentUser.uid,
+        applicantName: applicantName.trim(),
+        applicantPhone: applicantPhone.trim(),
+        applicantEmail: auth.currentUser.email || '',
         visaType,
         status: 'pending',
         passportCopyUrl: profile.passportCopyUrl,
@@ -491,6 +529,16 @@ export default function Profile() {
       <button onClick={() => navigate('/login')} className="px-8 py-3 bg-orange-500 text-white rounded-xl font-bold">Sign In</button>
     </div>
   );
+
+  if (isMobileView) {
+    return (
+      <MobileProfileView
+        profile={profile}
+        bookings={bookings}
+        visaRequests={visaRequests}
+      />
+    );
+  }
 
   return (
     <div className="pt-32 pb-20 px-4 max-w-7xl mx-auto">
@@ -791,7 +839,16 @@ export default function Profile() {
                      />
                   </div>
                   <button 
-                    onClick={() => setIsRequestingVisa(true)}
+                    onClick={() => {
+                      if (!auth.currentUser) {
+                        toast.error("Please log in first to submit a visa request.");
+                        navigate('/login');
+                        return;
+                      }
+                      setApplicantName(profile?.displayName || auth.currentUser?.displayName || '');
+                      setApplicantPhone(profile?.phoneNumber || '');
+                      setIsRequestingVisa(true);
+                    }}
                     className="w-full flex justify-between items-center p-4 bg-white/5 rounded-2xl hover:bg-white/10 transition-all group"
                   >
                      <div className="flex items-center space-x-3">
@@ -810,7 +867,7 @@ export default function Profile() {
              <div className="mb-12 flex justify-between items-end">
                <div>
                  <h2 className="text-4xl font-black mb-2 text-slate-900">Manage <span className="text-orange-500">Bookings</span></h2>
-                 <p className="text-slate-400 font-medium tracking-tight">Track your upcoming and past journeys with Agility.</p>
+                 <p className="text-slate-400 font-medium tracking-tight">Track your upcoming and past journeys with Agility Travels.</p>
                </div>
                <div className="hidden md:block">
                  <div className="px-4 py-2 bg-slate-100 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center space-x-2">
@@ -923,28 +980,59 @@ export default function Profile() {
               </div>
 
               {visaRequests.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {visaRequests.map((visa) => (
-                    <div key={visa.id} className="bg-slate-50 p-6 rounded-3xl flex items-center justify-between border border-slate-100">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm text-orange-500">
-                          <Globe size={24} />
+                    <div key={visa.id} className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500 shadow-sm">
+                            <Globe size={24} />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-slate-900 text-base">{visa.visaType}</h4>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-0.5">
+                              Submitted: {new Date(visa.submissionDate).toLocaleDateString()}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-bold text-slate-900">{visa.visaType}</h4>
-                          <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">{new Date(visa.submissionDate).toLocaleDateString()}</p>
+                        <div className="flex items-center space-x-3">
+                          <span className={cn(
+                            "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest leading-none",
+                            visa.status === 'approved' ? "bg-emerald-100 text-emerald-700" :
+                            visa.status === 'rejected' ? "bg-rose-100 text-rose-700" :
+                            visa.status === 'processing' ? "bg-sky-100 text-sky-700" :
+                            "bg-amber-100 text-amber-700"
+                          )}>
+                            {visa.status}
+                          </span>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-6">
-                        <span className={cn(
-                          "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest",
-                          visa.status === 'approved' ? "bg-emerald-100 text-emerald-700" :
-                          visa.status === 'rejected' ? "bg-rose-100 text-rose-700" :
-                          "bg-amber-100 text-amber-700"
-                        )}>
-                          {visa.status}
-                        </span>
-                        <ChevronRight size={16} className="text-slate-300" />
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-4 border-t border-slate-50 text-xs">
+                        <div>
+                          <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Applicant Name</span>
+                          <span className="font-bold text-slate-700">{visa.applicantName || profile?.displayName || 'N/A'}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Phone Number</span>
+                          <span className="font-bold text-slate-700">{visa.applicantPhone || profile?.phoneNumber || 'N/A'}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Documentation</span>
+                          {visa.passportCopyUrl ? (
+                            <a 
+                              href={visa.passportCopyUrl} 
+                              target="_blank" 
+                              rel="noreferrer" 
+                              className="font-bold text-orange-500 hover:text-orange-600 inline-flex items-center space-x-1 underline"
+                            >
+                              <FileText size={14} />
+                              <span>Passport Scanned Copy</span>
+                            </a>
+                          ) : (
+                            <span className="text-slate-400 italic">No document attached</span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -966,27 +1054,50 @@ export default function Profile() {
                initial={{ scale: 0.9, opacity: 0 }}
                animate={{ scale: 1, opacity: 1 }}
                exit={{ scale: 0.9, opacity: 0 }}
-               className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden"
+               className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
              >
-                <div className="p-8 border-b border-slate-50 flex justify-between items-center">
-                   <h3 className="text-xl font-bold">New Visa Request</h3>
-                   <button onClick={() => setIsRequestingVisa(false)} className="p-2 bg-slate-50 rounded-xl text-slate-400">
+                <div className="p-8 border-b border-slate-100 flex justify-between items-center">
+                   <div>
+                     <h3 className="text-xl font-bold text-slate-900">New Visa Request</h3>
+                     <p className="text-xs text-slate-400 font-medium">Provide your accurate passport and contact parameters.</p>
+                   </div>
+                   <button onClick={() => setIsRequestingVisa(false)} className="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl text-slate-400 transition-colors">
                       <X size={20} />
                    </button>
                 </div>
-                <div className="p-8 space-y-6">
-                   {!profile?.passportCopyUrl && (
-                     <div className="p-4 bg-rose-50 text-rose-600 rounded-2xl text-xs font-bold leading-relaxed border border-rose-100 flex items-center space-x-3">
-                        <XCircle size={16} className="shrink-0" />
-                        <span>Please upload your passport copy first.</span>
-                     </div>
-                   )}
+                
+                <div className="p-8 space-y-6 overflow-y-auto flex-grow">
+                   {/* Applicant Full Name */}
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Full Name (As on Passport)</label>
+                      <input 
+                        type="text"
+                        value={applicantName}
+                        onChange={e => setApplicantName(e.target.value)}
+                        placeholder="Enter your full name"
+                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
+                      />
+                   </div>
+
+                   {/* Contact Phone Number */}
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Contact Phone / WhatsApp</label>
+                      <input 
+                        type="text"
+                        value={applicantPhone}
+                        onChange={e => setApplicantPhone(e.target.value)}
+                        placeholder="e.g. +92 300 1234567"
+                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-orange-500/20 transition-all"
+                      />
+                   </div>
+
+                   {/* Visa Category */}
                    <div className="space-y-2">
                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Visa Category</label>
                       <select 
                         value={visaType}
                         onChange={e => setVisaType(e.target.value)}
-                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-orange-500/20 appearance-none"
+                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-orange-500/20 appearance-none transition-all"
                       >
                          <option>Umrah Visa</option>
                          <option>Haj Visa</option>
@@ -995,19 +1106,69 @@ export default function Profile() {
                          <option>USA B1/B2</option>
                       </select>
                    </div>
-                   <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
-                      <div className="flex items-center space-x-3 text-slate-400 mb-2">
-                        <Info size={14} />
-                        <span className="text-[10px] font-bold uppercase tracking-widest">Protocol</span>
-                      </div>
-                      <p className="text-[11px] text-slate-400 leading-relaxed italic">Your submitted passport copy will be used for this application. Approval processing usually takes 5-10 business days.</p>
+
+                   {/* Passport Upload / Verification status */}
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Passport Scanned Copy</label>
+                      {profile?.passportCopyUrl ? (
+                        <div className="flex items-center justify-between p-4 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100/50">
+                          <div className="flex items-center space-x-3">
+                            <CheckCircle2 size={18} className="text-emerald-500" />
+                            <div>
+                              <span className="text-xs font-bold block">Passport copy attached</span>
+                              <span className="text-[9px] text-emerald-600 uppercase font-mono tracking-widest">Ready for submission</span>
+                            </div>
+                          </div>
+                          <a 
+                            href={profile.passportCopyUrl} 
+                            target="_blank" 
+                            rel="noreferrer" 
+                            className="text-xs font-bold uppercase tracking-wider underline hover:text-emerald-900"
+                          >
+                            View Document
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="p-4 bg-amber-50 text-amber-700 rounded-2xl text-xs font-semibold leading-relaxed border border-amber-100/50 flex items-center space-x-3">
+                             <Info size={16} className="shrink-0 text-amber-600" />
+                             <span>A scanned copy of your passport is required to proceed.</span>
+                          </div>
+                          <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-200 hover:border-orange-500/40 rounded-2xl bg-slate-50 hover:bg-orange-50/20 cursor-pointer transition-all">
+                             <Upload size={24} className="text-slate-400 mb-2" />
+                             <span className="text-xs font-bold text-slate-600">
+                               {isUploadingPassport ? 'Uploading Scanned Copy...' : 'Upload Scanned Passport Copy'}
+                             </span>
+                             <span className="text-[9px] text-slate-400 mt-1">Accepts PDF, JPG, or PNG (Max 5MB)</span>
+                             <input 
+                               type="file" 
+                               className="hidden" 
+                               accept="image/*,.pdf" 
+                               disabled={isUploadingPassport}
+                               onChange={handlePassportUpload} 
+                             />
+                          </label>
+                        </div>
+                      )}
+                   </div>
+
+                   <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-slate-400 text-[11px] leading-relaxed italic flex items-start space-x-2.5">
+                      <Info size={14} className="shrink-0 text-slate-400 mt-0.5" />
+                      <span>Note: Once submitted, your request is reviewed by our agents within 24 hours. Keep your original documents handy.</span>
                    </div>
                 </div>
-                <div className="p-8 bg-slate-50 flex justify-end">
+
+                <div className="p-8 bg-slate-50 flex justify-end items-center border-t border-slate-100 space-x-4">
                    <button 
-                    disabled={saving || !profile?.passportCopyUrl}
+                     onClick={() => setIsRequestingVisa(false)}
+                     className="px-6 py-4 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 transition-colors"
+                   >
+                     Cancel
+                   </button>
+                   <button 
+                    disabled={saving || isUploadingPassport || !applicantName.trim() || !applicantPhone.trim() || !profile?.passportCopyUrl}
                     onClick={handleSubmitVisaRequest}
-                    className="px-10 py-4 bg-orange-500 text-white rounded-2xl font-bold shadow-lg shadow-orange-500/20 hover:bg-orange-600 transition-all disabled:opacity-50"
+                    className="px-10 py-4 bg-orange-500 text-white rounded-2xl font-bold shadow-lg shadow-orange-500/20 hover:bg-orange-600 transition-all disabled:opacity-50 text-xs font-black uppercase tracking-widest"
                    >
                      {saving ? 'Transmitting...' : 'Submit Request'}
                    </button>
@@ -1034,7 +1195,7 @@ export default function Profile() {
                     <Sparkles size={20} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-slate-900">Agility AI Travel Intelligence</h3>
+                    <h3 className="text-xl font-bold text-slate-900">Agility Travels AI Travel Intelligence</h3>
                     <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">{selectedBookingForItinerary.packageName}</p>
                   </div>
                 </div>

@@ -125,7 +125,7 @@ export default function InteractiveTourPlanner() {
                   <Compass size={22} className="animate-spin-slow" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm tracking-wide uppercase text-orange-400">Agility Customizer</h4>
+                  <h4 className="font-bold text-sm tracking-wide uppercase text-orange-400">Agility Travels Customizer</h4>
                   <p className="text-[10px] text-slate-400">Personalized Travel Desk</p>
                 </div>
               </div>

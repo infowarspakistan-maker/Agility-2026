@@ -6,7 +6,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '@/src/lib/firebase';
 import { TravelPackage, Booking, Passenger, ExpoPass } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
-import { MapPin, Clock, Users, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, CreditCard, ChevronRight, Landmark, ScanFace, Sparkles, Loader2, Upload, User, Calendar, FileText, Download, Info, Facebook, MessageCircle, GraduationCap } from 'lucide-react';
+import { MapPin, Clock, Users, ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, CreditCard, ChevronRight, Landmark, ScanFace, Sparkles, Loader2, Upload, User, Calendar, FileText, Download, Info, Facebook, MessageCircle, GraduationCap, Phone } from 'lucide-react';
 import { cn, formatCurrency, optimizeImageUrl, compressImage, ensureItineraryArray } from '@/src/lib/utils';
 import { extractPassengerFromPassport } from '@/src/services/aiService';
 import { useToast } from '@/src/components/layout/ToastContext';
@@ -18,8 +18,11 @@ import Markdown from 'react-markdown';
 import TourPackageSchema from '@/src/components/TourPackageSchema';
 
 import { PackageDetailsSkeleton } from '@/src/components/SkeletonLoaders';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobilePackageDetailsView from '@/src/components/mobile/MobilePackageDetailsView';
 
 export default function PackageDetails() {
+  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -63,7 +66,7 @@ export default function PackageDetails() {
       doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
       doc.setFont('Helvetica', 'bold');
       doc.setFontSize(26);
-      doc.text('AGILITY TRAVELS', 15, 25);
+      doc.text('AV LIVE CENTRAL', 15, 25);
       
       doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
       doc.setFont('Helvetica', 'normal');
@@ -275,7 +278,7 @@ export default function PackageDetails() {
       doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
       doc.text('1. Please submit the proof of payment within 48 hours to confirm this booking reservation.', 15, footerY + 11);
       doc.text('2. Ensure your passport is valid for at least 6 months from the date of travel.', 15, footerY + 15);
-      doc.text('3. Support and inquiries: support@agilitytravels.com | +92-300-1234567', 15, footerY + 19);
+      doc.text('3. Support and inquiries: support@agilitytravels.pk | +92-300-1234567', 15, footerY + 19);
       
       // Branding bottom
       doc.setFont('Helvetica', 'bold');
@@ -283,7 +286,7 @@ export default function PackageDetails() {
       doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
       doc.text('Thank you for trusting Agility Travels.', pageWidth / 2, pageHeight - 10, { align: 'center' });
       
-      doc.save(`AgilityTravels-BookingTicket-${bookingId}.pdf`);
+      doc.save(`AVLiveCentral-BookingTicket-${bookingId}.pdf`);
       toast.success("PDF Invoice downloaded successfully!");
     } catch (err) {
       console.error("PDF Generation error:", err);
@@ -369,7 +372,9 @@ export default function PackageDetails() {
 
       setMeta('description', description);
       
-      const keywords = `${pkg.category}, ${pkg.title}, ${pkg.type}, ${pkg.locations || ''}, agility travels`.split(',').map(k => k.trim()).filter(Boolean).join(', ');
+      const baseKeywords = "Dubai Visit visa, Umrah Visa, malaysia visa, study abroad, Agility Travels";
+      const dynamicKeywords = `${pkg.category}, ${pkg.title}, ${pkg.type}, ${pkg.locations || ''}`;
+      const keywords = `${dynamicKeywords}, ${baseKeywords}`.split(',').map(k => k.trim()).filter(Boolean).join(', ');
       setMeta('keywords', keywords);
       
       setMeta('og:title', `${pkg.title} | Agility Travels`, true);
@@ -715,10 +720,19 @@ export default function PackageDetails() {
   if (loading) return <PackageDetailsSkeleton />;
   if (!pkg) return <div className="pt-32 text-center text-red-500 font-bold">Package not found.</div>;
 
+  if (isMobileView) {
+    return (
+      <MobilePackageDetailsView
+        pkg={pkg}
+        bookingLoading={bookingLoading}
+      />
+    );
+  }
+
   const totalAmount = (pkg.price + (pkg.type === 'expo' && selectedExpoPass ? selectedExpoPass.price : 0)) * passengers.length;
 
   return (
-    <div className="pt-32 pb-20 px-4 max-w-7xl mx-auto">
+    <main className="pt-32 pb-20 px-4 max-w-7xl mx-auto" aria-label={`Package details for ${pkg.title}`}>
       <TourPackageSchema pkg={pkg} />
       <Link to={`/packages/${pkg.type}`} className="inline-flex items-center text-sm font-bold text-slate-400 hover:text-orange-500 mb-8 transition-colors">
         <ArrowLeft className="mr-2 w-4 h-4" />
@@ -849,8 +863,26 @@ export default function PackageDetails() {
                      </div>
                    )}
                  </div>
-                 <div className="prose prose-slate max-w-none">
-                    <h3 className="text-2xl font-bold mb-4">About this package</h3>
+                  {/* SEO Conversion Section */}
+                  <div className="bg-slate-900 rounded-[2.5rem] p-8 mb-12 text-white relative overflow-hidden">
+                     <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full translate-x-1/2 -translate-y-1/2 blur-2xl" />
+                     <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                       <div>
+                          <h3 className="text-xl font-bold mb-2">Have questions about this package?</h3>
+                          <p className="text-slate-400 text-sm max-w-md font-medium">Inquire about <strong className="text-white">Saudi Arab Visa</strong>, <strong className="text-white">Umrah Visa</strong>, or <strong className="text-white">Dubai Visit Visa (UAE)</strong>. We process all documents fast from Lahore with 24/7 support.</p>
+                       </div>
+                       <div className="flex flex-col gap-3 shrink-0 w-full md:w-auto">
+                          <a href="tel:03154256263" className="bg-white text-slate-900 px-6 py-3 rounded-2xl font-bold text-sm hover:bg-orange-500 hover:text-white transition-all flex items-center justify-center gap-2">
+                             <Phone size={16} /> 0315 425 6263
+                          </a>
+                          <a href={`https://wa.me/923154256263?text=Inquiry about: ${pkg.title}`} target="_blank" rel="noopener noreferrer" className="bg-green-500 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-green-600 transition-all flex items-center justify-center gap-2">
+                             <MessageCircle size={16} /> WhatsApp Inquiry
+                          </a>
+                       </div>
+                     </div>
+                  </div>
+                  <div className="prose prose-slate max-w-none">
+                     <h3 className="text-2xl font-bold mb-4">About this package</h3>
                     <p className="text-slate-600 leading-relaxed mb-6">{pkg.description}</p>
                     
                     {pkg.programFocus && (
@@ -1790,6 +1822,6 @@ export default function PackageDetails() {
            </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

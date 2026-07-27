@@ -15,11 +15,19 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobileAuthView from '@/src/components/mobile/MobileAuthView';
 
 export default function Auth() {
+  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // If mobile view is active, render the dedicated Mobile Auth Segment
+  if (isMobileView) {
+    return <MobileAuthView />;
+  }
 
   // Email login / register states
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');

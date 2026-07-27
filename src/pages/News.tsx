@@ -5,10 +5,17 @@ import { Link } from 'react-router-dom';
 import { collection, query, onSnapshot, orderBy } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobileNewsView from '@/src/components/mobile/MobileNewsView';
 
 export default function News() {
+  const { isMobileView } = useDeviceView();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+
+  if (isMobileView) {
+    return <MobileNewsView />;
+  }
 
   useEffect(() => {
     // We don't have an index for this collection yet, so we sort locally if needed,
@@ -25,7 +32,7 @@ export default function News() {
   }, []);
 
   return (
-    <div className="min-h-screen pt-32 pb-20 px-4 bg-slate-50">
+    <main className="min-h-screen pt-32 pb-20 px-4 bg-slate-50" aria-label="News and Articles">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
@@ -85,6 +92,6 @@ export default function News() {
             </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

@@ -99,6 +99,9 @@ export interface Booking {
 export interface VisaRequest {
   id: string;
   userId: string;
+  applicantName?: string;
+  applicantPhone?: string;
+  applicantEmail?: string;
   visaType: string;
   status: 'pending' | 'processing' | 'approved' | 'rejected';
   passportCopyUrl?: string;

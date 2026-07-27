@@ -5,8 +5,11 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 import { motion } from 'motion/react';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobileBlogPostView from '@/src/components/mobile/MobileBlogPostView';
 
 export default function BlogPostPage() {
+  const { isMobileView } = useDeviceView();
   const { id } = useParams<{ id: string }>();
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,6 +48,8 @@ export default function BlogPostPage() {
     </div>
   );
   
+  if (isMobileView) return <MobileBlogPostView post={post} />;
+
   if (!post) return <Navigate to="/news" />;
 
   return (

@@ -551,6 +551,64 @@ Output a JSON response with the following structure exactly:
     }
   });
 
+  const ROUTE_SEO_MAP: Record<string, { title: string; description: string; keywords: string }> = {
+    '/': {
+      title: 'Agility Travels | Premium Umrah, Saudi Arab & Dubai Visa Packages',
+      description: 'Book customized Umrah packages, Saudi Arab Visa, Dubai Visit visa, and Study in Finland with Agility Travels. Call 03154256263 for premium travel guidance today!',
+      keywords: 'Umrah Visa, Saudi Arab Visa, Dubai Visit visa, UAE visa, study in Finland, study abroad, Agility Travels, premium pilgrimage'
+    },
+    '/packages/umrah': {
+      title: 'Umrah Visa & Premium Packages 2026 Lahore | Agility Travels',
+      description: 'Book luxury Umrah packages with 5-star hotels. Get your Umrah Visa or Saudi Arab Visa processed quickly from Lahore. Call Agility Travels at 03154256263.',
+      keywords: 'Umrah Visa, Saudi Arab Visa, Umrah 2026, premium Umrah packages, luxury Umrah, 5 star hotels Makkah Madinah, Umrah visa Pakistan'
+    },
+    '/packages/haj': {
+      title: 'Haj 2026 Packages & Expert Pilgrim Guide | Agility Travels',
+      description: 'Register for VIP Haj 2026 with certified guidance. Call Agility Travels at 03154256263 for premium Mina tents and flight bookings. Secure your spot now.',
+      keywords: 'Haj 2026 registration, VIP Haj packages, Haj guides, government scheme Haj, private Haj package'
+    },
+    '/packages/domestic-group': {
+      title: 'Domestic & International Tours Lahore | Agility Travels',
+      description: 'Explore Dubai, Malaysia, and Northern Pakistan with custom group adventures. Call Agility Travels at 03154256263 to plan your dream holiday today!',
+      keywords: 'Dubai Visit visa, international tours, family holiday packages, Northern Pakistan tours, corporate adventure travel'
+    },
+    '/packages/visa': {
+      title: 'Dubai, Saudi Arab & UAE Visa Services Lahore | Agility Travels',
+      description: 'Get your Dubai Visit visa, Saudi Arab Visa, or UAE visa fast from Lahore. Trusted processing and expert guidance. Call Agility Travels at 03154256263.',
+      keywords: 'Dubai visa Lahore, Saudi Arab Visa, UAE visa, Dubai Visit visa, Malaysia visa, Umrah Visa, fast visa processing Pakistan'
+    },
+    '/packages/expo': {
+      title: 'Global EXPO & Business Travel Packages | Agility Travels',
+      description: 'Seamless business travel for global corporate expos and trade shows. Call Agility Travels at 03154256263 for hotel, flight, and trade pass bookings.',
+      keywords: 'Corporate travel agency, international business tours, trade expo packages, Canton fair booking'
+    },
+    '/packages/study-abroad': {
+      title: 'Study in Finland & International Student Visas | Agility Travels',
+      description: 'Expert admission and student visa guidance for Study in Finland, UK, USA, and Canada. Call Agility Travels at 03154256263 to unlock your educational future.',
+      keywords: 'Study in Finland, study abroad, student visa, study in Canada, university admissions counselor, Finland student visa'
+    },
+    '/faq': {
+      title: 'FAQs & Travel Requirements Guide | Agility Travels',
+      description: 'Find answers on Umrah requirements, Saudi Arab Visa, and Dubai visa documents. Call Agility Travels at 03154256263 for 24/7 travel support.',
+      keywords: 'Umrah requirements, Saudi Arab Visa documents, Dubai visa validity, travel insurance, flight cancellation'
+    },
+    '/contact': {
+      title: 'Contact Agility Travels Lahore | 24/7 Support Desk',
+      description: 'Have a travel question? Contact Agility Travels Lahore at 03154256263 or visit us. Let our experts plan your Umrah, Visa, or Study Abroad trip today!',
+      keywords: 'Agility Travels contact number, travel agent Lahore, WhatsApp travel help, booking address Lahore'
+    },
+    '/blog': {
+      title: 'Travel News, Insights & Guides | Agility Travels Blog',
+      description: 'Stay updated with the latest travel insights, visa processing tips, and corporate news from Agility Travels.',
+      keywords: 'travel blog, Umrah guide, Dubai visa tips, study abroad news, Agility Travels insights'
+    },
+    '/packages/all': {
+      title: 'All Travel Packages & Visa Services | Agility Travels',
+      description: 'Explore our complete catalog of Umrah packages, international holiday tours, study abroad programs, and fast-track visa services.',
+      keywords: 'travel packages, all tours, visa services, Agility Travels catalog'
+    }
+  };
+
   app.get("/sitemap.xml", async (req, res) => {
     res.header("Content-Type", "application/xml");
     
@@ -561,11 +619,13 @@ Output a JSON response with the following structure exactly:
       "/contact",
       "/about",
       "/login",
+      "/blog",
       "/packages/umrah",
       "/packages/haj",
       "/packages/expo",
-      "/packages/adventure",
-      "/packages/all",
+      "/packages/visa",
+      "/packages/study-abroad",
+      "/packages/domestic-group",
     ];
     
     const domain = "https://agilitytravels.com";
@@ -578,9 +638,13 @@ Output a JSON response with the following structure exactly:
         querySnapshot.forEach((doc) => {
           dynamicUrls.push(`/package/${doc.id}`);
         });
+        const blogSnapshot = await getDocs(collection(db, "blogs"));
+        blogSnapshot.forEach((doc) => {
+          dynamicUrls.push(`/blog/${doc.id}`);
+        });
       }
     } catch (err) {
-      console.error("Failed to fetch packages for sitemap.xml:", err);
+      console.error("Failed to fetch dynamic items for sitemap.xml:", err);
     }
     
     const allUrls = [...staticUrls, ...dynamicUrls];
@@ -630,8 +694,52 @@ Sitemap: https://agilitytravels.com/sitemap.xml
         }
       }
     }));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    
+    // Server-side meta tag injection handler for SSR / Googlebot / crawlers
+    app.get('*', async (req, res) => {
+      const indexPath = path.join(distPath, 'index.html');
+      try {
+        let html = fs.readFileSync(indexPath, 'utf-8');
+        const seoData = ROUTE_SEO_MAP[req.path] || {
+          title: 'Agility Travels | Premium Umrah, Saudi Arab & Dubai Visa Packages',
+          description: 'Book customized Umrah packages, Saudi Arab Visa, Dubai Visit visa, and Study in Finland with Agility Travels. Call 03154256263 for premium travel guidance today!',
+          keywords: 'Umrah Visa, Saudi Arab Visa, Dubai Visit visa, UAE visa, study in Finland, study abroad, Agility Travels'
+        };
+
+        // If it's a dynamic package or blog post route, try fetching from Firestore for perfect SSR title/description
+        if (req.path.startsWith('/package/') || req.path.startsWith('/blog/')) {
+          const parts = req.path.split('/');
+          const id = parts[2];
+          const coll = parts[1] === 'package' ? 'packages' : 'blogs';
+          const db = getFirestoreDb();
+          if (db && id) {
+            const docSnap = await getDocs(collection(db, coll));
+            // find matching doc
+            let foundData: any = null;
+            docSnap.forEach(d => {
+              if (d.id === id) foundData = d.data();
+            });
+            if (foundData) {
+              seoData.title = foundData.seoTitle || `${foundData.title || foundData.packageName} | Agility Travels`;
+              seoData.description = foundData.seoDescription || foundData.description || foundData.excerpt || seoData.description;
+            }
+          }
+        }
+
+        // Replace meta tags in HTML
+        html = html.replace(/<title>.*?<\/title>/, `<title>${seoData.title}</title>`);
+        html = html.replace(/<meta name="description" content=".*?"\s*\/?>/, `<meta name="description" content="${seoData.description}" />`);
+        html = html.replace(/<meta name="keywords" content=".*?"\s*\/?>/, `<meta name="keywords" content="${seoData.keywords}" />`);
+        html = html.replace(/<meta property="og:title" content=".*?"\s*\/?>/, `<meta property="og:title" content="${seoData.title}" />`);
+        html = html.replace(/<meta property="og:description" content=".*?"\s*\/?>/, `<meta property="og:description" content="${seoData.description}" />`);
+        html = html.replace(/<meta property="twitter:title" content=".*?"\s*\/?>/, `<meta property="twitter:title" content="${seoData.title}" />`);
+        html = html.replace(/<meta property="twitter:description" content=".*?"\s*\/?>/, `<meta property="twitter:description" content="${seoData.description}" />`);
+
+        res.send(html);
+      } catch (err) {
+        console.error("SSR HTML Injection error:", err);
+        res.sendFile(indexPath);
+      }
     });
   }
 

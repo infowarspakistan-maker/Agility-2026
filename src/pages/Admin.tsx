@@ -11,7 +11,7 @@ import {
   Plus, Trash2, Edit3, Save, LayoutDashboard, Calendar, 
   Tag, Info, Image as ImageIcon, MapPin, Layers, ShieldCheck,
   Upload, X, FileText, MessageSquare, Star, AlertTriangle, ChevronRight, ChevronDown,
-  Activity, Cpu, Zap, Radio, Sparkles, BookOpen, Download, GraduationCap
+  Activity, Cpu, Zap, Radio, Sparkles, BookOpen, Download, GraduationCap, Mail, Phone, Check
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { cn, formatCurrency, ensureItineraryArray } from '@/src/lib/utils';
@@ -33,6 +33,8 @@ import { useToast } from '@/src/components/layout/ToastContext';
 import SEOContentGenerator from '@/src/components/SEOContentGenerator';
 import MediaManager from '@/src/components/MediaManager';
 import UniversitiesManager from '@/src/components/UniversitiesManager';
+import { useDeviceView } from '@/src/context/DeviceViewContext';
+import MobileAdminView from '@/src/components/mobile/MobileAdminView';
 
 const STANDARD_TIERS: ExpoPass[] = [
   { id: 't1', title: 'Standard / Economy', price: 50000, currency: 'PKR', description: 'Basic entry ticket with access to main halls and public areas.', badgeColor: 'slate', features: ['Main Hall Access', 'Digital Brochure', 'Basic Seating'] },
@@ -45,9 +47,14 @@ const STANDARD_TIERS: ExpoPass[] = [
 type TabType = 'overview' | 'bookings' | 'packages' | 'users' | 'visas' | 'reviews' | 'chat' | 'sheets' | 'sliders' | 'seo' | 'blogs' | 'media' | 'universities';
 
 export default function Admin() {
+  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [activeCategory, setActiveCategory] = useState<'intel' | 'ops' | 'inventory'>('intel');
+
+  if (isMobileView) {
+    return <MobileAdminView />;
+  }
 
   // Keep category in sync with sub-tab transitions
   useEffect(() => {
@@ -656,8 +663,12 @@ export default function Admin() {
 
     setLoading(true);
     try {
+      const selectedUser = users.find(u => u.uid === newVisaRequest.userId);
       await addDoc(collection(db, 'visaRequests'), {
         ...newVisaRequest,
+        applicantName: selectedUser?.displayName || '',
+        applicantPhone: selectedUser?.phoneNumber || '',
+        applicantEmail: selectedUser?.email || '',
         submissionDate: new Date().toISOString()
       });
       setIsCreatingVisa(false);
@@ -2170,12 +2181,18 @@ export default function Admin() {
                          return (
                            <tr key={visa.id} className="hover:bg-slate-50/30 transition-colors">
                               <td className="px-10 py-8">
-                                 <div className="font-bold text-slate-900">{user?.displayName || 'Unknown Applicant'}</div>
-                                 <div className="text-xs text-slate-400">{user?.email}</div>
+                                 <div className="font-bold text-slate-900">{visa.applicantName || user?.displayName || 'Unknown Applicant'}</div>
+                                 <div className="text-xs text-slate-500 font-mono mt-0.5">{visa.applicantEmail || user?.email || 'N/A'}</div>
+                                 <div className="text-xs text-orange-600 font-bold font-mono mt-0.5">{visa.applicantPhone || user?.phoneNumber || 'N/A'}</div>
                               </td>
                               <td className="px-10 py-8">
                                  <div className="font-bold text-slate-900">{visa.visaType}</div>
                                  <div className="text-[10px] text-slate-400 uppercase font-mono mt-1">Submitted: {new Date(visa.submissionDate).toLocaleDateString()}</div>
+                                 {visa.notes && (
+                                   <div className="text-[11px] text-slate-500 italic bg-slate-50 border border-slate-100 p-2 rounded-xl mt-2 max-w-xs leading-relaxed">
+                                     Notes: {visa.notes}
+                                   </div>
+                                 )}
                               </td>
                               <td className="px-10 py-8">
                                  {visa.passportCopyUrl ? (
@@ -3987,7 +4004,7 @@ export default function Admin() {
                 <div>
                   <div className="flex items-center space-x-3 mb-1">
                     <Package size={24} className="text-orange-400" />
-                    <h3 className="text-xl font-bold italic tracking-tighter">APPLICATION OVERDRAFT: #{selectedBooking.id.toUpperCase().slice(0, 8)}</h3>
+                    <h3 className="text-xl font-bold italic tracking-tighter">APPLICATION MASTER PROTOCOL: #{selectedBooking.id.toUpperCase().slice(0, 8)}</h3>
                   </div>
                   <p className="text-xs text-white/40 font-mono tracking-widest uppercase">Deep inspection of traveler fulfillment documents</p>
                 </div>
@@ -3996,104 +4013,257 @@ export default function Admin() {
                 </button>
               </div>
 
-              <div className="flex-grow overflow-y-auto p-10 custom-scrollbar">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                  {/* Left: General Info & Passengers */}
-                  <div className="space-y-12">
+              <div className="flex-grow overflow-y-auto p-8 custom-scrollbar space-y-8">
+                
+                {/* Specifications Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="p-5 bg-slate-50 border border-slate-100 rounded-3xl space-y-3">
+                    <div className="flex items-center space-x-2 text-slate-400">
+                      <Users size={14} />
+                      <span className="text-[9px] font-black uppercase tracking-wider">Applicant Identity</span>
+                    </div>
                     <div>
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center">
+                      <p className="font-bold text-slate-800 text-sm leading-tight">
+                        {selectedBooking.contactName || (selectedBooking.passengers && selectedBooking.passengers[0]?.name) || 'N/A'}
+                      </p>
+                      <div className="flex items-center space-x-1.5 mt-2 text-xs text-slate-500 font-medium">
+                        <Mail size={12} className="text-slate-400 shrink-0" />
+                        <span className="truncate">{selectedBooking.contactEmail || 'No Email'}</span>
+                      </div>
+                      <div className="flex items-center space-x-1.5 mt-1 text-xs text-slate-500 font-medium">
+                        <Phone size={12} className="text-slate-400 shrink-0" />
+                        <span>{selectedBooking.contactPhone || 'No Phone'}</span>
+                      </div>
+                      {selectedBooking.contactAddress && (
+                        <div className="flex items-center space-x-1.5 mt-1 text-xs text-slate-400">
+                          <MapPin size={12} className="text-slate-400 shrink-0" />
+                          <span className="truncate">{selectedBooking.contactAddress}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-5 bg-slate-50 border border-slate-100 rounded-3xl space-y-3">
+                    <div className="flex items-center space-x-2 text-slate-400">
+                      <Layers size={14} />
+                      <span className="text-[9px] font-black uppercase tracking-wider">Destination</span>
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-800 text-sm leading-snug line-clamp-2">
+                        {selectedBooking.packageName}
+                      </p>
+                      <p className="text-[10px] text-slate-400 uppercase font-bold mt-2 font-mono">
+                        ID: {selectedBooking.packageId}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-5 bg-slate-50 border border-slate-100 rounded-3xl space-y-3">
+                    <div className="flex items-center space-x-2 text-slate-400">
+                      <Calendar size={14} />
+                      <span className="text-[9px] font-black uppercase tracking-wider">Schedule</span>
+                    </div>
+                    <div>
+                      <div className="space-y-1">
+                        <div>
+                          <span className="text-[9px] text-slate-400 uppercase font-semibold block">Submission Date</span>
+                          <span className="text-xs font-bold text-slate-700">{new Date(selectedBooking.bookingDate).toLocaleDateString()}</span>
+                        </div>
+                        <div className="pt-1.5">
+                          <span className="text-[9px] text-slate-400 uppercase font-semibold block">Preferred Travel Period</span>
+                          <span className="text-xs font-bold text-orange-600">
+                            {selectedBooking.preferredStartDate ? (
+                              `${new Date(selectedBooking.preferredStartDate).toLocaleDateString()} to ${selectedBooking.preferredEndDate ? new Date(selectedBooking.preferredEndDate).toLocaleDateString() : 'Flexible'}`
+                            ) : (
+                              'Flexible Schedule'
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-5 bg-slate-50 border border-slate-100 rounded-3xl space-y-3">
+                    <div className="flex items-center space-x-2 text-slate-400">
+                      <Tag size={14} />
+                      <span className="text-[9px] font-black uppercase tracking-wider">Financial</span>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 uppercase font-semibold">Total Amount</p>
+                      <p className="text-xl font-black text-slate-900 leading-tight mt-0.5">{formatCurrency(selectedBooking.totalAmount)}</p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">Method:</span>
+                        <span className="text-xs font-bold text-slate-600 font-mono uppercase">{selectedBooking.paymentMethod || 'gateway'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* WORKFLOW APPROVAL CONSOLE */}
+                <div className="p-6 bg-slate-900 rounded-[2rem] text-white">
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                      <div className="flex items-center space-x-2 text-orange-400">
+                        <ShieldCheck size={16} />
+                        <span className="text-[10px] font-black uppercase tracking-widest">Interactive Command & Control</span>
+                      </div>
+                      <h4 className="text-sm font-bold mt-1">Fulfillment Lifecycle State Transitions</h4>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-[10px] text-white/40 uppercase font-bold tracking-wider font-mono">Current State:</span>
+                      <span className={cn(
+                        "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest",
+                        selectedBooking.status === 'pending' ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" :
+                        selectedBooking.status === 'confirmed' ? "bg-sky-500/20 text-sky-400 border border-sky-500/30" :
+                        selectedBooking.status === 'completed' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" :
+                        "bg-rose-500/20 text-rose-400 border border-rose-500/30"
+                      )}>
+                        {selectedBooking.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <button
+                      onClick={async () => {
+                        await handleStatusUpdate(selectedBooking.id, 'pending');
+                        setSelectedBooking({ ...selectedBooking, status: 'pending' });
+                      }}
+                      className={cn(
+                        "p-4 rounded-2xl border text-left transition-all flex flex-col justify-between h-20",
+                        selectedBooking.status === 'pending' 
+                          ? "bg-amber-500 text-slate-950 border-amber-400 shadow-lg font-black" 
+                          : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+                      )}
+                    >
+                      <Clock size={16} />
+                      <span className="text-xs font-bold uppercase tracking-widest">PENDING</span>
+                    </button>
+
+                    <button
+                      onClick={async () => {
+                        await handleStatusUpdate(selectedBooking.id, 'confirmed');
+                        setSelectedBooking({ ...selectedBooking, status: 'confirmed' });
+                      }}
+                      className={cn(
+                        "p-4 rounded-2xl border text-left transition-all flex flex-col justify-between h-20",
+                        selectedBooking.status === 'confirmed' 
+                          ? "bg-sky-500 text-slate-950 border-sky-400 shadow-lg font-black" 
+                          : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+                      )}
+                    >
+                      <CheckCircle2 size={16} />
+                      <span className="text-xs font-bold uppercase tracking-widest">CONFIRM</span>
+                    </button>
+
+                    <button
+                      onClick={async () => {
+                        await handleStatusUpdate(selectedBooking.id, 'completed');
+                        setSelectedBooking({ ...selectedBooking, status: 'completed' });
+                      }}
+                      className={cn(
+                        "p-4 rounded-2xl border text-left transition-all flex flex-col justify-between h-20",
+                        selectedBooking.status === 'completed' 
+                          ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg font-black" 
+                          : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+                      )}
+                    >
+                      <Zap size={16} />
+                      <span className="text-xs font-bold uppercase tracking-widest">FULFILLED</span>
+                    </button>
+
+                    <button
+                      onClick={async () => {
+                        await handleStatusUpdate(selectedBooking.id, 'cancelled');
+                        setSelectedBooking({ ...selectedBooking, status: 'cancelled' });
+                      }}
+                      className={cn(
+                        "p-4 rounded-2xl border text-left transition-all flex flex-col justify-between h-20",
+                        selectedBooking.status === 'cancelled' 
+                          ? "bg-rose-500 text-slate-950 border-rose-400 shadow-lg font-black" 
+                          : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+                      )}
+                    >
+                      <XCircle size={16} />
+                      <span className="text-xs font-bold uppercase tracking-widest">CANCEL</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-4">
+                  <div className="space-y-6">
+                    <div>
+                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center">
                         <Users size={12} className="mr-2" />
-                        Traveler Manifest
+                        Traveler Manifest ({selectedBooking.passengers.length})
                       </h4>
                       <div className="space-y-4">
                         {selectedBooking.passengers.map((p, i) => (
-                          <div key={i} className="p-6 bg-slate-50 rounded-2xl border border-slate-100 group hover:border-orange-200 transition-all">
+                          <div key={i} className="p-6 bg-slate-50 rounded-2xl border border-slate-100 group hover:border-orange-200 transition-all space-y-3">
                             <div className="flex justify-between items-start">
                               <div>
-                                <p className="font-bold text-slate-900 uppercase text-sm tracking-tight">{p.name}</p>
+                                <p className="font-bold text-slate-900 uppercase text-sm tracking-tight">{p.name || selectedBooking.contactName || 'Primary'}</p>
                                 <p className="text-xs text-slate-400 font-medium">Passport: <span className="font-mono text-slate-600 font-semibold">{p.passportNumber || "MISSING"}</span></p>
-                                
-                                {/* Passport Scan Metadata */}
-                                {(p.dob || p.gender || p.nationality || p.passportExpiry || p.passportIssueDate || p.issuingCountry) && (
-                                  <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] text-slate-500 font-semibold">
-                                    {p.dob && (
-                                      <div>
-                                        <span className="text-slate-400 font-bold uppercase text-[9px] block">Date of Birth</span>
-                                        <span className="text-slate-700">{p.dob}</span>
-                                      </div>
-                                    )}
-                                    {p.gender && (
-                                      <div>
-                                        <span className="text-slate-400 font-bold uppercase text-[9px] block">Gender</span>
-                                        <span className="text-slate-700">{p.gender}</span>
-                                      </div>
-                                    )}
-                                    {p.nationality && (
-                                      <div>
-                                        <span className="text-slate-400 font-bold uppercase text-[9px] block">Nationality</span>
-                                        <span className="text-slate-700">{p.nationality}</span>
-                                      </div>
-                                    )}
-                                    {p.issuingCountry && (
-                                      <div>
-                                        <span className="text-slate-400 font-bold uppercase text-[9px] block">Issuing Country</span>
-                                        <span className="text-slate-700">{p.issuingCountry}</span>
-                                      </div>
-                                    )}
-                                    {p.passportIssueDate && (
-                                      <div>
-                                        <span className="text-slate-400 font-bold uppercase text-[9px] block">Issue Date</span>
-                                        <span className="text-slate-700">{p.passportIssueDate}</span>
-                                      </div>
-                                    )}
-                                    {p.passportExpiry && (
-                                      <div>
-                                        <span className="text-slate-400 font-bold uppercase text-[9px] block">Expiry Date</span>
-                                        <span className="text-slate-700">{p.passportExpiry}</span>
-                                      </div>
-                                    )}
+                              </div>
+                              <span className="text-[10px] font-black bg-white px-3 py-1 rounded-lg border border-slate-100 shadow-sm text-slate-400">{p.age || '0'} YRS</span>
+                            </div>
+
+                            {(p.dob || p.gender || p.nationality || p.passportExpiry || p.passportIssueDate || p.issuingCountry) && (
+                              <div className="pt-3 border-t border-slate-200 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] text-slate-500 font-semibold">
+                                {p.dob && (
+                                  <div>
+                                    <span className="text-slate-400 font-bold uppercase text-[9px] block">Date of Birth</span>
+                                    <span className="text-slate-700 font-mono">{p.dob}</span>
                                   </div>
                                 )}
-
-                                {(p.studyProgram || p.studyField) && (
-                                  <p className="text-xs text-slate-400 font-medium mt-1">Study: <span className="text-sky-600">{p.studyProgram} - {p.studyField}</span></p>
+                                {p.gender && (
+                                  <div>
+                                    <span className="text-slate-400 font-bold uppercase text-[9px] block">Gender</span>
+                                    <span className="text-slate-700 capitalize">{p.gender}</span>
+                                  </div>
                                 )}
-                                {p.academicBackground && (
-                                  <p className="text-xs text-slate-400 font-medium mt-1">Academics: <span className="text-sky-600">{p.academicBackground}</span></p>
+                                {p.nationality && (
+                                  <div>
+                                    <span className="text-slate-400 font-bold uppercase text-[9px] block">Nationality</span>
+                                    <span className="text-slate-700">{p.nationality}</span>
+                                  </div>
                                 )}
-                                {(p.companyName || p.designation) && (
-                                  <p className="text-xs text-slate-400 font-medium mt-1">Company: <span className="text-sky-600">{p.companyName} ({p.designation})</span></p>
+                                {p.issuingCountry && (
+                                  <div>
+                                    <span className="text-slate-400 font-bold uppercase text-[9px] block">Issuing Country</span>
+                                    <span className="text-slate-700">{p.issuingCountry}</span>
+                                  </div>
                                 )}
-                                {p.exhibitorProfile && (
-                                  <p className="text-xs text-slate-400 font-medium mt-1">Profile: <span className="text-sky-600">{p.exhibitorProfile}</span></p>
+                                {p.passportIssueDate && (
+                                  <div>
+                                    <span className="text-slate-400 font-bold uppercase text-[9px] block">Issue Date</span>
+                                    <span className="text-slate-700 font-mono">{p.passportIssueDate}</span>
+                                  </div>
                                 )}
-                                {p.travelHistory && (
-                                  <p className="text-xs text-slate-400 font-medium mt-1">History: <span className="text-sky-600">{p.travelHistory}</span></p>
+                                {p.passportExpiry && (
+                                  <div>
+                                    <span className="text-slate-400 font-bold uppercase text-[9px] block">Expiry Date</span>
+                                    <span className="text-slate-700 font-mono">{p.passportExpiry}</span>
+                                  </div>
                                 )}
                               </div>
-                              <span className="text-[10px] font-black bg-white px-3 py-1 rounded-lg border border-slate-100 shadow-sm text-slate-400">{p.age} YRS</span>
-                            </div>
+                            )}
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className="pt-10 border-t border-slate-100">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center">
-                        <Tag size={12} className="mr-2" />
-                        Financial Audit
-                      </h4>
-                      <div className="grid grid-cols-2 gap-6">
-                        <div className="p-6 bg-slate-900 rounded-2xl text-white">
-                          <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Contract Value</p>
-                          <p className="text-xl font-black">{formatCurrency(selectedBooking.totalAmount)}</p>
-                        </div>
-                        <div className="p-6 bg-orange-500 rounded-2xl text-white">
-                          <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Status Protocol</p>
-                          <p className="text-xl font-black uppercase tracking-tighter italic">{selectedBooking.status}</p>
+                    {selectedBooking.notes && (
+                      <div className="pt-10 border-t border-slate-100">
+                        <div className="p-6 bg-orange-50/50 border border-orange-100 rounded-2xl">
+                          <div className="flex items-center space-x-2 text-orange-800 mb-2">
+                            <Info size={14} className="text-orange-500" />
+                            <span className="text-[10px] font-black uppercase tracking-wider">Administrative Comments</span>
+                          </div>
+                          <p className="text-xs text-orange-950 leading-relaxed font-mono whitespace-pre-wrap">{selectedBooking.notes}</p>
                         </div>
                       </div>
-                    </div>
+                    )}
                   </div>
 
                   {/* Right: Documents Intelligence */}

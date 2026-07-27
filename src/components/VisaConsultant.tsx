@@ -16,7 +16,7 @@ interface Message {
 export default function VisaConsultant() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'model', text: 'As-salam-alaikum! I am your Agility AI Assistant. How can I help you find the right Umrah, Study Abroad, or Expo package today?' }
+    { role: 'model', text: 'As-salam-alaikum! I am your Agility Travels AI Assistant. How can I help you find the right Umrah, Study Abroad, or Expo package today?' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);

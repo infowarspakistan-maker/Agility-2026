@@ -50,7 +50,7 @@ const STATIC_TESTIMONIALS: Review[] = [
     userName: 'Farhan Saeed',
     userEmail: 'farhan@verified.com',
     rating: 5,
-    comment: 'Got my multiple entry Saudi tourist visa processed in just 24 hours. Exceptionally fast service and transparent pricing. Will use Agility again for sure!',
+    comment: 'Got my multiple entry Saudi tourist visa processed in just 24 hours. Exceptionally fast service and transparent pricing. Will use Agility Travels again for sure!',
     createdAt: '2026-06-12T16:45:00.000Z'
   }
 ];

@@ -262,7 +262,7 @@ export const exportPersonalItinerarySheet = async (
   // Create spreadsheet
   const sprRes = await createAgilitySpreadsheet(
     token,
-    `Agility Itinerary - ${booking.packageName} (Ref: ${booking.id})`
+    `Agility Travels Itinerary - ${booking.packageName} (Ref: ${booking.id})`
   );
   
   const currentDateTime = new Date().toLocaleString();

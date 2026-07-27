@@ -49,10 +49,10 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Home', href: '/', icon: Plane },
     { name: 'Umrah', href: '/packages/umrah', icon: Landmark },
+    { name: 'Ritual Guide', href: '/rituals', icon: Landmark },
     { name: 'EXPO', href: '/packages/expo', icon: Briefcase },
     { name: 'Study Abroad', href: '/packages/study-abroad', icon: GraduationCap },
     { name: 'VISA Services', href: '/packages/visa', icon: ShieldCheck },
-    { name: 'News', href: '/news', icon: BookOpen },
   ];
 
   return (
@@ -83,6 +83,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 to={link.href}
+                aria-label={link.name}
                 className={cn(
                   "text-sm font-bold transition-colors hover:text-orange-500 uppercase tracking-widest",
                   showTransparent ? "text-white drop-shadow-md hover:text-white" : "text-slate-600"

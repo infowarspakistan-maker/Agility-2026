@@ -61,6 +61,15 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
+// Safely defer background non-critical network operations until after initial page paint
+export function runWhenIdle(callback: () => void, timeout = 3000) {
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    (window as any).requestIdleCallback(callback, { timeout });
+  } else {
+    setTimeout(callback, 1000);
+  }
+}
+
 async function testConnection() {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
@@ -70,4 +79,13 @@ async function testConnection() {
     }
   }
 }
-testConnection();
+
+// Defer connection check to idle time after document interactive state
+if (typeof window !== 'undefined') {
+  if (document.readyState === 'complete') {
+    runWhenIdle(testConnection);
+  } else {
+    window.addEventListener('load', () => runWhenIdle(testConnection));
+  }
+}
+

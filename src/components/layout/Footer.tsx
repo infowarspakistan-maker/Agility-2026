@@ -20,11 +20,14 @@ export default function Footer() {
               Premium travel agency specializing in spiritual journeys, visa assistance, and scenic tours. Experience the world with Agility Travels.
             </p>
             <div className="flex space-x-4">
-              <a href="#" aria-label="Visit our Facebook page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
+              <a href="https://www.facebook.com/agilitytravels29" target="_blank" rel="noopener noreferrer" aria-label="Visit our Facebook page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
                 <Facebook size={18} aria-hidden="true" />
               </a>
-              <a href="#" aria-label="Visit our Instagram page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
+              <a href="https://www.instagram.com/agilitytravels29" target="_blank" rel="noopener noreferrer" aria-label="Visit our Instagram page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
                 <Instagram size={18} aria-hidden="true" />
+              </a>
+              <a href="https://www.tiktok.com/@agilitytravels" target="_blank" rel="noopener noreferrer" aria-label="Visit our TikTok page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5v3a3 3 0 0 1-3-3v11a7 7 0 0 1-14 0c0-3.35 2.3-6.17 5.42-6.85"/></svg>
               </a>
               <a href="#" aria-label="Visit our Twitter page" className="p-2 bg-slate-800 rounded-full hover:bg-orange-500 hover:text-white transition-all">
                 <Twitter size={18} aria-hidden="true" />
@@ -62,11 +65,14 @@ export default function Footer() {
             <ul className="space-y-4 text-sm">
               <li className="flex items-start space-x-3">
                 <MapPin size={18} className="text-orange-500 shrink-0 mt-0.5" />
-                <span>Johar Town, Lahore, Pakistan</span>
+                <span>2nd Floor 315 Block N, Johar town, Lahore, Pakistan 54782</span>
               </li>
               <li className="flex items-center space-x-3">
                 <Phone size={18} className="text-orange-500 shrink-0" />
-                <span>0315 425 6263 (Call & WhatsApp)</span>
+                <div className="flex flex-col">
+                  <span>0315 425 6263 (Mobile & WhatsApp)</span>
+                  <span className="text-xs text-slate-400">Landline: +92 42 3233 4872</span>
+                </div>
               </li>
               <li className="flex items-center space-x-3">
                 <Mail size={18} className="text-orange-500 shrink-0" />

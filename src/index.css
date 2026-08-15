@@ -51,3 +51,15 @@
   0% { transform: translateX(100%); }
   100% { transform: translateX(0%); }
 }
+
+@layer utilities {
+  .clip-ribbon-left {
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+  .clip-ribbon-right {
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+  }
+  .clip-ribbon-title {
+    clip-path: polygon(0% 0%, 100% 0%, 95% 50%, 100% 100%, 0% 100%);
+  }
+}

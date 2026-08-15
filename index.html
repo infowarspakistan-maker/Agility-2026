@@ -34,10 +34,20 @@
     <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
 
     <!-- LCP Preload for Hero Image -->
-    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=1200&auto=format&fit=crop" fetchpriority="high" />
+    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=800&auto=format&fit=crop" fetchpriority="high" />
 
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Arabic:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <!-- Non-render-blocking Google Fonts -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Arabic:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Arabic:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Arabic:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    </noscript>
+
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    </noscript>
     
     <!-- PWA Capabilities -->
     <link rel="manifest" href="/manifest.json" />
@@ -54,10 +64,25 @@
       "@id": "https://agilitytravels.com",
       "url": "https://agilitytravels.com",
       "telephone": "+923154256263",
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+923154256263",
+          "contactType": "customer service",
+          "contactOption": "WhatsAppAvailable",
+          "availableLanguage": ["English", "Urdu"]
+        },
+        {
+          "@type": "ContactPoint",
+          "telephone": "+924232334872",
+          "contactType": "landline office"
+        }
+      ],
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Lahore",
+        "streetAddress": "2nd Floor 315 Block N, Johar town",
         "addressLocality": "Lahore",
+        "postalCode": "54782",
         "addressCountry": "PK"
       },
       "description": "Premium Umrah, Haj, Corporate Expo, and Adventure tour packages.",
@@ -76,6 +101,9 @@
         overlay.innerText += 'Error: ' + e.message + '\n' + e.filename + ':' + e.lineno + '\n' + (e.error ? e.error.stack : '') + '\n\n';
       });
       window.addEventListener('unhandledrejection', function(e) {
+        if (e.reason && e.reason.message && e.reason.message.includes('WebSocket closed without opened')) {
+          return;
+        }
         var overlay = document.getElementById('error-overlay');
         overlay.style.display = 'block';
         overlay.innerText += 'Unhandled Promise Rejection: ' + e.reason + '\n' + (e.reason ? e.reason.stack : '') + '\n\n';

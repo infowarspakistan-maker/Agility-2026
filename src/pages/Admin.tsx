@@ -11,7 +11,7 @@ import {
   Plus, Trash2, Edit3, Save, LayoutDashboard, Calendar, 
   Tag, Info, Image as ImageIcon, MapPin, Layers, ShieldCheck,
   Upload, X, FileText, MessageSquare, Star, AlertTriangle, ChevronRight, ChevronDown,
-  Activity, Cpu, Zap, Radio, Sparkles, BookOpen, Download, GraduationCap, Mail, Phone, Check
+  Activity, Cpu, Zap, Radio, Sparkles, BookOpen, Download, GraduationCap, Mail, Phone, Check, LayoutGrid, List
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { cn, formatCurrency, ensureItineraryArray } from '@/src/lib/utils';
@@ -144,6 +144,7 @@ export default function Admin() {
   const [packageSortOrder, setPackageSortOrder] = useState<'asc' | 'desc'>('desc');
   const [packageSearch, setPackageSearch] = useState('');
   const [packageTypeFilter, setPackageTypeFilter] = useState<string>('all');
+  const [packageViewMode, setPackageViewMode] = useState<'grid' | 'list'>('grid');
   
   // Package Editor State
   const [isEditing, setIsEditing] = useState(false);
@@ -1879,6 +1880,23 @@ export default function Admin() {
                      </span>
                      
                      <div className="flex items-center space-x-2 bg-white border border-slate-100 p-1.5 rounded-xl">
+                       <button
+                         onClick={() => setPackageViewMode('grid')}
+                         className={cn("p-1.5 rounded-lg transition-colors", packageViewMode === 'grid' ? "bg-slate-100 text-slate-800" : "text-slate-400 hover:text-slate-600")}
+                         title="Grid View"
+                       >
+                         <LayoutGrid size={16} />
+                       </button>
+                       <button
+                         onClick={() => setPackageViewMode('list')}
+                         className={cn("p-1.5 rounded-lg transition-colors", packageViewMode === 'list' ? "bg-slate-100 text-slate-800" : "text-slate-400 hover:text-slate-600")}
+                         title="List View"
+                       >
+                         <List size={16} />
+                       </button>
+                     </div>
+
+                     <div className="flex items-center space-x-2 bg-white border border-slate-100 p-1.5 rounded-xl">
                        <select 
                          value={`${packageSortField}-${packageSortOrder}`}
                          onChange={(e) => {
@@ -1902,13 +1920,53 @@ export default function Admin() {
                   </div>
                </div>
 
-               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+               {/* Visual Category Pills */}
+               <div className="flex overflow-x-auto pb-4 mb-4 gap-2 scrollbar-hide">
+                  {[
+                    { id: 'all', label: 'All Packages' },
+                    { id: 'umrah', label: 'Umrah' },
+                    { id: 'haj', label: 'Haj' },
+                    { id: 'visa', label: 'Visa' },
+                    { id: 'domestic-group', label: 'Domestic Group' },
+                    { id: 'domestic-private', label: 'Domestic Private' },
+                    { id: 'expo', label: 'EXPO' },
+                    { id: 'study-abroad', label: 'Study Abroad' },
+                    { id: 'corporate', label: 'Corporate' }
+                  ].map(cat => (
+                    <button
+                      key={cat.id}
+                      onClick={() => setPackageTypeFilter(cat.id)}
+                      className={cn(
+                        "whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm border",
+                        packageTypeFilter === cat.id
+                          ? "bg-orange-500 text-white border-orange-500 shadow-orange-500/20"
+                          : "bg-white text-slate-600 border-slate-100 hover:border-orange-200 hover:bg-orange-50"
+                      )}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+               </div>
+
+               <div className={cn(
+                 packageViewMode === 'grid' 
+                   ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                   : "flex flex-col space-y-4"
+               )}>
                   {sortedPackages.map((pkg) => (
                     <motion.div 
                       key={pkg.id} 
-                      className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden group hover:border-orange-200 transition-all flex flex-col"
+                      className={cn(
+                        "bg-white border border-slate-100 shadow-sm overflow-hidden group hover:border-orange-200 transition-all",
+                        packageViewMode === 'grid'
+                          ? "rounded-[2.5rem] flex flex-col"
+                          : "rounded-2xl flex flex-row items-stretch"
+                      )}
                     >
-                       <div className="aspect-[16/10] bg-slate-100 relative">
+                       <div className={cn(
+                         "bg-slate-100 relative shrink-0",
+                         packageViewMode === 'grid' ? "aspect-[16/10] w-full" : "w-48 aspect-square md:aspect-auto md:h-full"
+                       )}>
                           <img src={pkg.images[0]} className="w-full h-full object-cover" alt={pkg.title} />
                           <div className="absolute top-4 left-4">
                              <span className="px-3 py-1 bg-white/90 backdrop-blur-md rounded-lg text-[10px] font-black uppercase text-slate-900 tracking-tighter">
@@ -1934,7 +1992,7 @@ export default function Admin() {
                              </button>
                           </div>
                        </div>
-                       <div className="p-8 flex-grow">
+                       <div className={cn("flex-grow flex flex-col justify-center", packageViewMode === 'grid' ? "p-8" : "p-6")}>
                           <p className="text-[10px] font-bold text-orange-500 uppercase tracking-[0.2em] mb-2">{pkg.category}</p>
                           <h4 className="text-lg font-bold text-slate-900 mb-2">{pkg.title}</h4>
                           <p className="text-xs text-slate-400 line-clamp-2 font-medium leading-relaxed">{pkg.description}</p>
@@ -1955,7 +2013,7 @@ export default function Admin() {
                              )}
                           </div>
                        </div>
-                       <div className="p-8 pt-0 flex justify-between items-center bg-slate-50/30">
+                       <div className={cn("flex justify-between items-center bg-slate-50/30", packageViewMode === 'grid' ? "p-8 pt-0" : "p-6 shrink-0 md:w-48 md:flex-col md:justify-center md:items-start md:border-l md:border-slate-100")}>
                           <div>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Inventory</p>
                             <p className="font-bold text-slate-900">{pkg.inventoryCount}</p>

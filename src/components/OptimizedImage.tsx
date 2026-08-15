@@ -6,7 +6,7 @@ interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> 
   className?: string;
   width?: number | string;
   height?: number | string;
-  fetchpriority?: 'high' | 'low' | 'auto';
+  fetchPriority?: 'high' | 'low' | 'auto';
   loading?: 'lazy' | 'eager';
   decoding?: 'async' | 'sync' | 'auto';
   fallbackSrc?: string;
@@ -18,7 +18,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   className = '',
   width,
   height,
-  fetchpriority = 'auto',
+  fetchPriority = 'auto',
   loading = 'lazy',
   decoding = 'async',
   fallbackSrc,
@@ -53,8 +53,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
         height={height}
         loading={loading}
         decoding={decoding}
-        // @ts-ignore - fetchpriority prop is valid HTML/DOM attribute in modern browsers
-        fetchpriority={fetchpriority}
+        fetchPriority={fetchPriority}
         onError={(e) => {
           setImgError(true);
           if (onError) onError(e);

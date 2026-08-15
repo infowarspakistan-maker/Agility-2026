@@ -47,10 +47,14 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
         {/* Hero Banner */}
         <section className="flex flex-col gap-4 mt-2">
           <div className="relative w-full h-[240px] rounded-3xl overflow-hidden shadow-lg">
-            <img 
-              alt="Hero Background" 
+            <img alt="Hero Background" 
               className="absolute inset-0 w-full h-full object-cover" 
-              src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=1200&auto=format&fit=crop"
+              src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=800&auto=format&fit=crop"
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              width="800"
+              height="450"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#131b2e] via-[#131b2e]/60 to-transparent"></div>
             <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">
@@ -127,7 +131,7 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
               featuredPackages.map((pkg) => (
                 <article key={pkg.id} className="bg-white rounded-[32px] overflow-hidden border border-[#c6c6cd]/30 shadow-[0px_4px_20px_rgba(15,23,42,0.05)] flex flex-col">
                   <div className="relative h-48 w-full bg-slate-100">
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       alt={pkg.title} 
                       className="w-full h-full object-cover" 
                       src={optimizeImageUrl(pkg.images?.[0] || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa', 600, 75)}
@@ -157,7 +161,7 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
             ) : (
               <article className="bg-white rounded-[32px] overflow-hidden border border-[#c6c6cd]/30 shadow-[0px_4px_20px_rgba(15,23,42,0.05)] flex flex-col">
                 <div className="relative h-48 w-full bg-slate-100">
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     alt="Luxury Umrah Package" 
                     className="w-full h-full object-cover" 
                     src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800"

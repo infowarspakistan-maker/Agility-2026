@@ -1,3 +1,8 @@
+import React, { Suspense } from "react";
+import PackageCard from '@/src/components/PackageCard';
+import QuoteEstimator from '@/src/components/QuoteEstimator';
+import Testimonials from "@/src/components/Testimonials";
+import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
@@ -23,6 +28,8 @@ import {
   Pause,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { GlassButton } from "@/src/components/ui/GlassButton";
+// from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cn, optimizeImageUrl, ensureItineraryArray } from "@/src/lib/utils";
 import { useState, useEffect } from "react";
@@ -31,8 +38,6 @@ import { TravelPackage, HeroSlide } from "@/src/types";
 import { db } from "@/src/lib/firebase";
 import { collection, onSnapshot } from "firebase/firestore";
 import { useToast } from "@/src/components/layout/ToastContext";
-import Testimonials from "@/src/components/Testimonials";
-import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
 import { useDeviceView } from "@/src/context/DeviceViewContext";
 import MobileHomeView from "@/src/components/mobile/MobileHomeView";
 
@@ -229,7 +234,7 @@ export default function Home() {
         onTouchEnd={handleTouchEnd}
         aria-roledescription="carousel"
         aria-label="Promotional highlights carousel"
-        className="relative min-h-[500px] md:h-[600px] lg:h-[80vh] flex flex-col items-center justify-center overflow-hidden py-16 md:py-32 select-none"
+        className="relative min-h-[500px] md:h-[600px] lg:h-[80vh] flex flex-col items-center justify-center  py-16 md:py-32 select-none"
       >
         {/* Slide Carousel Backgrounds */}
         <div className="absolute inset-0 z-0">
@@ -248,8 +253,8 @@ export default function Home() {
                 }}
                 src={optimizeImageUrl(
                   activeSlides[currentSlide]?.image,
-                  1600,
-                  80,
+                  1200,
+                  75,
                 )}
                 alt={
                   activeSlides[currentSlide]?.title ||
@@ -258,108 +263,122 @@ export default function Home() {
                 className="absolute inset-0 w-full h-full object-cover"
                 referrerPolicy="no-referrer"
                 fetchPriority="high"
+                loading="eager"
+                decoding="async"
               />
             )}
           </AnimatePresence>
         </div>
 
-        <div className="relative z-20 max-w-7xl mx-auto px-4 w-full text-center">
-          <AnimatePresence mode="wait">
-            {activeSlides.length > 0 && (
-              <motion.div
-                key={currentSlide}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                variants={{
-                  hidden: { opacity: 0 },
-                  visible: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.15,
-                    },
-                  },
-                  exit: {
-                    opacity: 0,
-                    transition: { duration: 0.3 },
-                  },
-                }}
-                className="flex flex-col items-center mb-8"
-              >
-                <motion.span
-                  variants={{
-                    hidden: { opacity: 0, y: -20 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      transition: { type: "spring", stiffness: 100 },
-                    },
-                  }}
-                  className="inline-block px-4 py-1.5 bg-orange-500 text-white text-[10px] font-black tracking-[0.2em] uppercase rounded-full mb-6 shadow-lg shadow-orange-500/25"
-                >
-                  {activeSlides[currentSlide]?.tagline}
-                </motion.span>
-
-                <motion.h1
-                  variants={{
-                    hidden: { opacity: 0, y: 30, scale: 0.96 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      scale: 1,
-                      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-                    },
-                  }}
-                  className="text-3xl md:text-7xl lg:text-8xl font-black text-white mb-6 leading-[0.95] tracking-tight max-w-5xl"
-                >
-                  {activeSlides[currentSlide]?.title}
-                </motion.h1>
-
-                <motion.p
-                  variants={{
-                    hidden: { opacity: 0, y: 20 },
-                    visible: {
-                      opacity: 0.9,
-                      y: 0,
-                      transition: { duration: 0.5 },
-                    },
-                  }}
-                  className="text-sm md:text-lg lg:text-xl text-white/90 mb-8 max-w-3xl mx-auto font-medium leading-relaxed"
-                >
-                  {activeSlides[currentSlide]?.description}
-                </motion.p>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 15 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      transition: { duration: 0.4 },
-                    },
-                  }}
-                  className="flex flex-wrap gap-4 justify-center"
-                >
-                  <Link
-                    to={activeSlides[currentSlide]?.href || "/packages/all"}
-                    className="px-8 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-black uppercase text-xs tracking-widest rounded-xl transition-all flex items-center gap-2 group shadow-lg shadow-orange-500/25 hover:scale-[1.03] active:scale-[0.97] duration-150"
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column: Hero Slider Text Content */}
+            <div className="lg:col-span-7 text-center lg:text-left flex flex-col items-center lg:items-start">
+              <AnimatePresence mode="wait">
+                {activeSlides.length > 0 && (
+                  <motion.div
+                    key={currentSlide}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    variants={{
+                      hidden: { opacity: 0 },
+                      visible: {
+                        opacity: 1,
+                        transition: {
+                          staggerChildren: 0.15,
+                        },
+                      },
+                      exit: {
+                        opacity: 0,
+                        transition: { duration: 0.3 },
+                      },
+                    }}
+                    className="flex flex-col items-center lg:items-start mb-4 lg:mb-0"
                   >
-                    <span>{activeSlides[currentSlide]?.actionText}</span>
-                    <ArrowRight
-                      size={14}
-                      className="group-hover:translate-x-1 transition-transform"
-                    />
-                  </Link>
-                  <Link
-                    to="/packages/all"
-                    className="px-8 py-3.5 bg-white/15 hover:bg-white/25 text-white font-black uppercase text-xs tracking-widest rounded-xl transition-all border border-white/20 hover:border-white/45 backdrop-blur-sm hover:scale-[1.03] active:scale-[0.97] duration-150"
-                  >
-                    View All Services
-                  </Link>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                    <motion.span
+                      variants={{
+                        hidden: { opacity: 0, y: -20 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: { type: "spring", stiffness: 100 },
+                        },
+                      }}
+                      className="inline-block px-4 py-1.5 bg-orange-500 text-white text-[10px] font-black tracking-[0.2em] uppercase rounded-full mb-4 shadow-lg shadow-orange-500/25"
+                    >
+                      {activeSlides[currentSlide]?.tagline}
+                    </motion.span>
+
+                    <motion.h1
+                      variants={{
+                        hidden: { opacity: 0, y: 30, scale: 0.96 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          scale: 1,
+                          transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+                        },
+                      }}
+                      className="text-3xl sm:text-5xl lg:text-6xl font-black text-white mb-4 leading-[1.05] tracking-tight max-w-2xl"
+                    >
+                      {activeSlides[currentSlide]?.title}
+                    </motion.h1>
+
+                    <motion.p
+                      variants={{
+                        hidden: { opacity: 0, y: 20 },
+                        visible: {
+                          opacity: 0.9,
+                          y: 0,
+                          transition: { duration: 0.5 },
+                        },
+                      }}
+                      className="text-sm md:text-base lg:text-lg text-white/90 mb-6 max-w-xl font-medium leading-relaxed"
+                    >
+                      {activeSlides[currentSlide]?.description}
+                    </motion.p>
+
+                    <motion.div
+                      variants={{
+                        hidden: { opacity: 0, y: 15 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: { duration: 0.4 },
+                        },
+                      }}
+                      className="flex flex-wrap gap-3 justify-center lg:justify-start"
+                    >
+                      <Link
+                        to={activeSlides[currentSlide]?.href || "/packages/all"}
+                        className="px-7 py-3 bg-orange-500 hover:bg-orange-600 text-white font-black uppercase text-xs tracking-widest rounded-xl transition-all flex items-center gap-2 group shadow-lg shadow-orange-500/25 hover:scale-[1.03] active:scale-[0.97] duration-150"
+                      >
+                        <span>{activeSlides[currentSlide]?.actionText}</span>
+                        <ArrowRight
+                          size={14}
+                          className="group-hover:translate-x-1 transition-transform"
+                        />
+                      </Link>
+                      <Link
+                        to="/packages/all"
+                        className="px-7 py-3 bg-white/15 hover:bg-white/25 text-white font-black uppercase text-xs tracking-widest rounded-xl transition-all border border-white/20 hover:border-white/45 backdrop-blur-sm hover:scale-[1.03] active:scale-[0.97] duration-150"
+                      >
+                        View All Services
+                      </Link>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Right Column: Glassmorphic Instant Quote Estimator Card */}
+            <div className="lg:col-span-5 w-full">
+              <Suspense fallback={<div className="h-80 animate-pulse bg-white/10 rounded-3xl" />}>
+                <QuoteEstimator />
+              </Suspense>
+            </div>
+          </div>
         </div>
 
         {/* Slide navigation controls with interactive live hover previews */}
@@ -396,7 +415,7 @@ export default function Home() {
                   referrerPolicy="no-referrer"
                   alt="Previous Slide Thumbnail"
                 />
-                <div className="overflow-hidden">
+                <div className="">
                   <span className="text-[8px] font-black uppercase tracking-widest text-orange-400 block mb-0.5 truncate">
                     {activeSlides[prevSlideIdx].tagline}
                   </span>
@@ -445,7 +464,7 @@ export default function Home() {
                   referrerPolicy="no-referrer"
                   alt="Next Slide Thumbnail"
                 />
-                <div className="overflow-hidden flex-grow">
+                <div className=" flex-grow">
                   <span className="text-[8px] font-black uppercase tracking-widest text-orange-400 block mb-0.5 truncate">
                     {activeSlides[nextSlideIdx].tagline}
                   </span>
@@ -490,7 +509,7 @@ export default function Home() {
               <button
                 key={idx}
                 onClick={() => handleIndicatorClick(idx)}
-                className="relative h-1.5 rounded-full overflow-hidden bg-white/20 hover:bg-white/40 transition-all duration-300 cursor-pointer"
+                className="relative h-1.5 rounded-full  bg-white/20 hover:bg-white/40 transition-all duration-300 cursor-pointer"
                 style={{ width: currentSlide === idx ? "32px" : "8px" }}
                 aria-label={`Go to slide ${idx + 1}`}
               >
@@ -508,7 +527,7 @@ export default function Home() {
       {/* Dedicated Search Section Below Hero */}
       <div className="relative z-40 -mt-10 max-w-4xl mx-auto px-4 mb-16">
         <div className="bg-white shadow-2xl rounded-[2rem] md:rounded-full p-2 border-white/30 backdrop-blur-md relative z-40 flex flex-col md:flex-row items-center gap-2 md:gap-0 justify-between">
-          <div className="flex bg-slate-100 rounded-full overflow-hidden p-1 w-full md:w-auto flex-shrink-0 md:mr-2">
+          <div className="flex bg-slate-100 rounded-full  p-1 w-full md:w-auto flex-shrink-0 md:mr-2">
             {["Packages", "Visas"].map((tab) => (
               <button
                 key={tab}
@@ -623,7 +642,8 @@ export default function Home() {
       </div>
 
       {/* Marquee Categories */}
-      <section className="py-2 bg-white overflow-hidden border-b border-slate-100">
+      
+      <section className="py-2 bg-white  border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 mb-1">
            <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">
              Explore Our Specialties
@@ -660,7 +680,7 @@ export default function Home() {
       </section>
 
       {/* Redesigned Section: Umrah & Sacred Journeys */}
-      <section className="py-24 bg-gradient-to-b from-slate-50 to-white relative overflow-hidden">
+      <section className="py-24 bg-gradient-to-b from-slate-50 to-white relative ">
         <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 relative">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
@@ -698,91 +718,14 @@ export default function Home() {
               .filter((p) => ["umrah", "haj"].includes(p.type))
               .slice(0, 3)
               .map((pkg, idx) => (
-                <motion.div
-                  key={pkg.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  onClick={() => navigate(`/package/${pkg.id}`)}
-                  className="bg-white rounded-[2rem] overflow-hidden border border-slate-100 shadow-xl shadow-slate-100/30 group hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative aspect-video overflow-hidden">
-                      <img
-                        src={optimizeImageUrl(
-                          pkg.images?.[0] ||
-                            "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa",
-                          600,
-                          75,
-                        )}
-                        alt={pkg.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                      />
-                      <div className="absolute top-4 left-4">
-                        <span className="px-3 py-1 bg-white/95 backdrop-blur-sm text-emerald-700 text-[10px] font-black rounded-full uppercase tracking-wider shadow-sm border border-emerald-500/10">
-                          {pkg.category} Package
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-8">
-                      <div className="flex items-center text-slate-400 text-[10px] font-black uppercase tracking-widest mb-3">
-                        <Calendar
-                          size={13}
-                          className="mr-1.5 text-emerald-500"
-                        />
-                        <span>{pkg.duration} Pilgrimage Stay</span>
-                      </div>
-                      <h3 className="text-xl font-bold text-slate-900 mb-4 line-clamp-1">
-                        {pkg.title}
-                      </h3>
-                      <p className="text-xs text-slate-400 leading-relaxed font-semibold line-clamp-2 mb-6">
-                        {pkg.description}
-                      </p>
-
-                      <div className="space-y-2 bg-emerald-50/50 rounded-2xl p-4 border border-emerald-100/50">
-                        {ensureItineraryArray(pkg.itinerary)
-                          .slice(0, 2)
-                          .map((item, i) => (
-                            <div
-                              key={i}
-                              className="flex items-start text-[11px] text-emerald-800 font-bold leading-none gap-2"
-                            >
-                              <CheckCircle2
-                                size={12}
-                                className="shrink-0 mt-0.5 text-emerald-500"
-                              />
-                              <span>{item}</span>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-8 pt-0 flex justify-between items-end">
-                    <div>
-                      <span className="text-[10px] text-slate-400 font-bold uppercase">
-                        Dynamic Fare
-                      </span>
-                      <p className="text-2xl font-black text-slate-900">
-                        {pkg.currency} {pkg.price.toLocaleString()}
-                      </p>
-                    </div>
-                    <div className="p-3 bg-emerald-50 hover:bg-emerald-500 text-emerald-600 hover:text-white rounded-xl transition-all shadow-sm">
-                      <ArrowRight size={18} />
-                    </div>
-                  </div>
-                </motion.div>
+                <PackageCard key={pkg.id} pkg={pkg} />
               ))}
           </div>
         </div>
       </section>
 
       {/* Redesigned Section: Study Abroad Pathways */}
-      <section className="py-24 bg-slate-950 text-white relative overflow-hidden">
+      <section className="py-24 bg-slate-950 text-white relative ">
         <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-orange-500/10 to-transparent pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 relative">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
@@ -849,51 +792,18 @@ export default function Home() {
             {/* Right Packages Cards Column */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
               {allPackages
-                .filter((p) => p.type === "study-abroad")
-                .slice(0, 2)
-                .map((pkg, idx) => (
-                  <div
-                    key={pkg.id}
-                    onClick={() => navigate(`/package/${pkg.id}`)}
-                    className="bg-white/5 border border-white/10 hover:border-orange-500/30 rounded-[2rem] p-8 flex flex-col justify-between cursor-pointer transition-all hover:bg-white/[0.08] relative group"
-                  >
-                    <div className="space-y-4">
-                      <div className="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center">
-                        <GraduationCap size={24} />
-                      </div>
-                      <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest block">
-                        {pkg.category} Counselor
-                      </span>
-                      <h3 className="text-lg font-bold text-white line-clamp-2 leading-snug">
-                        {pkg.title}
-                      </h3>
-                      <p className="text-xs text-slate-400 font-medium leading-relaxed line-clamp-3">
-                        {pkg.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-8 pt-6 border-t border-white/10 flex justify-between items-center group-hover:border-orange-500/20">
-                      <div>
-                        <span className="text-[9px] text-slate-500 font-bold uppercase block">
-                          Retainer Rate
-                        </span>
-                        <span className="text-lg font-black text-white">
-                          {pkg.currency} {pkg.price.toLocaleString()}
-                        </span>
-                      </div>
-                      <button className="p-2.5 bg-orange-500 text-white rounded-[10px] group-hover:translate-x-1.5 transition-all">
-                        <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+              .filter((p) => p.type === "study-abroad")
+              .slice(0, 2)
+              .map((pkg, idx) => (
+                <PackageCard key={pkg.id} pkg={pkg} />
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* Redesigned Section: EXPO Dynamic Passes & B2B Matchmaking */}
-      <section className="py-24 bg-white relative overflow-hidden">
+      <section className="py-24 bg-white relative ">
         <div className="absolute top-1/2 left-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 relative">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
@@ -928,62 +838,14 @@ export default function Home() {
               .filter((p) => p.type === "expo")
               .slice(0, 3)
               .map((pkg, idx) => (
-                <div
-                  key={pkg.id}
-                  onClick={() => navigate(`/package/${pkg.id}`)}
-                  className="bg-slate-50 border border-slate-100 hover:border-amber-500/20 rounded-[2.5rem] p-8 flex flex-col justify-between cursor-pointer hover:bg-white hover:shadow-xl hover:shadow-amber-500/5 transition-all group"
-                >
-                  <div className="space-y-5">
-                    <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 shadow-sm">
-                      <img
-                        src={optimizeImageUrl(
-                          pkg.images?.[0] ||
-                            "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab",
-                          600,
-                          75,
-                        )}
-                        alt={pkg.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                      />
-                      <span className="absolute top-3 right-3 px-2.5 py-1 bg-amber-500 text-white font-mono text-[9px] font-black uppercase rounded-md leading-none shadow-md">
-                        {pkg.category.toUpperCase()}
-                      </span>
-                    </div>
-
-                    <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest block">
-                      {pkg.duration} Business Passes
-                    </span>
-                    <h3 className="text-lg font-bold text-slate-800 line-clamp-1 leading-snug">
-                      {pkg.title}
-                    </h3>
-                    <p className="text-xs text-slate-400 font-semibold leading-relaxed line-clamp-3">
-                      {pkg.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-8 pt-6 border-t border-slate-200/50 flex justify-between items-center">
-                    <div>
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">
-                        Deal Package
-                      </span>
-                      <span className="text-lg font-black text-slate-900">
-                        {pkg.currency} {pkg.price.toLocaleString()}
-                      </span>
-                    </div>
-                    <button className="p-2.5 bg-slate-900 hover:bg-amber-500 text-white rounded-[10px] group-hover:translate-x-1 transition-all">
-                      <ArrowRight size={14} />
-                    </button>
-                  </div>
-                </div>
+                <PackageCard key={pkg.id} pkg={pkg} />
               ))}
           </div>
         </div>
       </section>
 
       {/* Redesigned Section: Interactive Visa Checkers & Services Portal */}
-      <section className="py-24 bg-slate-50 relative overflow-hidden">
+      <section className="py-24 bg-slate-50 relative ">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 relative">
           <div className="max-w-3xl mx-auto text-center mb-16">
@@ -1072,7 +934,7 @@ export default function Home() {
             </div>
 
             {/* Document Checklist Panel */}
-            <div className="lg:col-span-8 bg-slate-900 rounded-[2.5rem] text-white p-10 flex flex-col justify-between border border-slate-800 shadow-xl relative overflow-hidden">
+            <div className="lg:col-span-8 bg-slate-900 rounded-[2.5rem] text-white p-10 flex flex-col justify-between border border-slate-800 shadow-xl relative ">
               <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
 
               <div>
@@ -1247,69 +1109,7 @@ export default function Home() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
               {featuredPackages.map((pkg, idx) => (
-                <motion.div
-                  key={pkg.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-xl shadow-slate-100/50 group"
-                >
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={optimizeImageUrl(pkg.images[0], 600, 75)}
-                      alt={pkg.title}
-                      className={cn(
-                        "w-full h-full object-cover transition-all duration-700 group-hover:scale-110",
-                        pkg.images.length > 1 && "group-hover:opacity-0"
-                      )}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                    />
-                    {pkg.images.length > 1 && (
-                      <img
-                        src={optimizeImageUrl(pkg.images[1], 600, 75)}
-                        alt={`${pkg.title} alt view`}
-                        className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-all duration-700 group-hover:scale-110"
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                      />
-                    )}
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-slate-900 text-[10px] font-bold rounded-full uppercase tracking-wider">
-                        {pkg.category}
-                      </span>
-                    </div>
-                    <div className="absolute top-4 right-4 bg-orange-500 text-white p-2 rounded-full shadow-lg">
-                      <Star size={16} fill="white" />
-                    </div>
-                  </div>
-                  <div className="p-8">
-                    <div className="flex items-center text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">
-                      <MapPin size={14} className="mr-1 text-orange-500" />
-                      {pkg.duration} Trip
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-6 line-clamp-1">
-                      {pkg.title}
-                    </h3>
-                    <div className="flex justify-between items-end">
-                      <div>
-                        <p className="text-xs text-slate-400 font-medium">
-                          Starting from
-                        </p>
-                        <p className="text-2xl font-bold text-slate-900">
-                          {pkg.currency} {pkg.price.toLocaleString()}
-                        </p>
-                      </div>
-                      <Link
-                        to={`/package/${pkg.id}`}
-                        className="p-3 bg-slate-900 text-white rounded-xl hover:bg-orange-500 transition-colors shadow-lg"
-                      >
-                        <ArrowRight size={20} />
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
+                <PackageCard key={pkg.id} pkg={pkg} />
               ))}
             </div>
           )}
@@ -1317,7 +1117,7 @@ export default function Home() {
       </section>
 
       {/* Trust & Reliability */}
-      <section className="py-24 bg-slate-900 relative overflow-hidden">
+      <section className="py-24 bg-slate-900 relative ">
         <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
           <Map className="w-full h-full" />
         </div>
@@ -1362,7 +1162,7 @@ export default function Home() {
             </div>
 
             <div className="relative">
-              <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl h-[500px]">
+              <div className="relative z-10 rounded-[3rem]  shadow-2xl h-[500px]">
                 <img
                   src={optimizeImageUrl(
                     "https://images.unsplash.com/photo-1544027993-37dbfe43562a",
@@ -1386,15 +1186,15 @@ export default function Home() {
       </section>
 
       {/* Interactive Custom Tour Planner & Lead Capture */}
-      <InteractiveTourPlanner />
+      <Suspense fallback={<div className="h-96 animate-pulse bg-slate-100"></div>}><InteractiveTourPlanner /></Suspense>
 
       {/* Reviews */}
-      <Testimonials />
+      <Suspense fallback={<div className="h-96 animate-pulse bg-slate-100"></div>}><Testimonials /></Suspense>
 
       {/* Newsletter */}
       <section className="py-24">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-orange-500 rounded-[3rem] px-10 py-16 text-center relative overflow-hidden">
+          <div className="bg-orange-500 rounded-[3rem] px-10 py-16 text-center relative ">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
             <div className="relative z-10 max-w-2xl mx-auto">
               <h2 className="text-4xl font-bold text-white mb-4">
@@ -1409,9 +1209,9 @@ export default function Home() {
                   className="flex-grow bg-white/20 border border-white/30 rounded-2xl px-6 py-4 text-white placeholder:text-white/60 outline-none focus:bg-white/30 transition-all"
                   placeholder="Enter your email address"
                 />
-                <button className="bg-white text-orange-600 font-bold px-10 py-4 rounded-2xl hover:bg-slate-900 hover:text-white transition-all shadow-xl">
+                <GlassButton className="h-[58px] min-w-[160px] ml-2">
                   Subscribe Now
-                </button>
+                </GlassButton>
               </div>
             </div>
           </div>

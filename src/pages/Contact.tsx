@@ -30,7 +30,7 @@ export default function Contact() {
     {
       icon: Phone,
       title: "Call Us",
-      details: ["0315 425 6263"],
+      details: ["Mobile: 0315 425 6263", "Landline: +92 42 3233 4872"],
       description: "Mon-Sat from 9am to 6pm.",
       color: "bg-emerald-500",
       bgLight: "bg-emerald-50"
@@ -54,7 +54,7 @@ export default function Contact() {
     {
       icon: MapPin,
       title: "Visit Us",
-      details: ["Johar Town", "Lahore, Pakistan"],
+      details: ["2nd Floor 315 Block N, Johar town", "Lahore, Pakistan 54782"],
       description: "Visit our main office.",
       color: "bg-blue-500",
       bgLight: "bg-blue-50"

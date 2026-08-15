@@ -37,8 +37,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   
-  // Skip cross-origin or non-GET requests (such as Firestore APIs, login, etc.)
-  if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) {
+  // Allow external images to be cached
+  const isExternalImage = 
+    request.destination === 'image' && 
+    (request.url.includes('images.unsplash.com') || 
+     request.url.includes('firebasestorage.googleapis.com'));
+
+  // Skip cross-origin non-image or non-GET requests (such as Firestore APIs, login, etc.)
+  if (request.method !== 'GET' || (!request.url.startsWith(self.location.origin) && !isExternalImage)) {
     return;
   }
 

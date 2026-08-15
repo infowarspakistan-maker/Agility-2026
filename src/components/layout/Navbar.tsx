@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Plane, Ship, Map, ShieldCheck, User, Menu, X, Landmark, Briefcase, Settings, GraduationCap, BookOpen } from 'lucide-react';
+import { Plane, ShieldCheck, User, Menu, X, Landmark, Briefcase, Settings, GraduationCap } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,6 @@ import { cn } from '@/src/lib/utils';
 import { auth, db } from '@/src/lib/firebase';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { UserProfile } from '@/src/types';
 import LanguageSwitcher from '@/src/components/LanguageSwitcher';
 
 export default function Navbar() {
@@ -35,16 +34,13 @@ export default function Navbar() {
       }
     });
 
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener('scroll', handleScroll);
     return () => {
       unsubscribe();
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
-
-  const isHome = location.pathname === '/';
-  const showTransparent = false;
 
   const navLinks = [
     { name: 'Home', href: '/', icon: Plane },
@@ -56,116 +52,121 @@ export default function Navbar() {
   ];
 
   return (
-    <nav 
-      aria-label="Main Navigation"
-      className={cn(
-        "sticky top-0 left-0 right-0 z-50 transition-all duration-300",
-        showTransparent ? "bg-transparent py-5" : "bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-100 py-3"
-      )}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
-          <Link to="/" className="flex items-center space-x-2" aria-label="Agility Travels Home">
-            <div className="bg-orange-500 p-2 rounded-lg">
-              <Plane className="text-white w-6 h-6" />
-            </div>
-            <span className={cn(
-              "text-xl sm:text-2xl font-bold tracking-tight",
-              showTransparent ? "text-white drop-shadow-md" : "text-slate-900"
+    <div className="sticky top-0 left-0 right-0 z-50 pointer-events-none pt-0 sm:pt-4 pb-4 w-full overflow-hidden">
+      <nav 
+        aria-label="Main Navigation"
+        className={cn(
+          "max-w-7xl mx-auto relative pointer-events-auto transition-all duration-300",
+          isScrolled ? "sm:px-2 translate-y-0" : "sm:px-6 translate-y-0"
+        )}
+      >
+        {/* Ribbon Shadow and Fold effects behind */}
+        <div className="hidden sm:block absolute -left-2 top-4 bottom-[-8px] w-6 bg-orange-700/80 -z-10 shadow-lg" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 50%)' }}></div>
+        <div className="hidden sm:block absolute -right-2 top-4 bottom-[-8px] w-6 bg-orange-700/80 -z-10 shadow-lg" style={{ clipPath: 'polygon(0 0, 0 100%, 100% 50%)' }}></div>
+
+        {/* Main Ribbon Body */}
+        <div className={cn(
+          "relative bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 shadow-[0_4px_20px_rgba(249,115,22,0.3)] border-b-4 border-orange-600 flex items-center justify-between transition-all duration-300 z-10",
+          isScrolled ? "py-2 sm:rounded-md px-4 sm:px-6" : "py-3 sm:rounded-lg px-4 sm:px-8"
+        )}>
+          
+          <Link to="/" className="flex items-center space-x-3 group relative z-20" aria-label="Agility Travels Home">
+            {/* Overlapping Badge Logo */}
+            <div className={cn(
+              "absolute -top-3 left-0 bg-white shadow-xl border-b-4 border-slate-200 p-3 flex flex-col items-center justify-center transition-all duration-300 group-hover:translate-y-1 rounded-b-xl",
+              isScrolled ? "h-14 w-12" : "h-20 w-16 -top-5"
             )}>
-              Agility <span className="text-orange-500">Travels</span>
-            </span>
+              <Plane className={cn("text-orange-500", isScrolled ? "w-6 h-6" : "w-8 h-8")} />
+            </div>
+            
+            <div className={cn("flex flex-col", isScrolled ? "ml-16" : "ml-20")}>
+              <span className="text-xl sm:text-2xl font-black tracking-tight text-white drop-shadow-md leading-none">
+                Agility
+              </span>
+              <span className="text-[10px] font-bold text-orange-100 uppercase tracking-[0.2em] leading-none mt-1">
+                Travels
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className={cn("hidden md:flex items-center space-x-6", showTransparent && "drop-shadow-lg")}>
+          <div className="hidden lg:flex items-center space-x-1 lg:space-x-4">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
                 aria-label={link.name}
                 className={cn(
-                  "text-sm font-bold transition-colors hover:text-orange-500 uppercase tracking-widest",
-                  showTransparent ? "text-white drop-shadow-md hover:text-white" : "text-slate-600"
+                  "text-xs lg:text-sm font-bold transition-all px-3 py-2 rounded-md uppercase tracking-widest text-white drop-shadow-sm",
+                  "hover:bg-white/20 hover:scale-105 active:scale-95"
                 )}
               >
                 {link.name}
               </Link>
             ))}
             
-            <div className="h-6 w-px bg-slate-200/20 mx-2" />
+            <div className="h-6 w-px bg-white/30 mx-1" />
             
-            <LanguageSwitcher light={showTransparent} />
-
+            <LanguageSwitcher light={true} />
+            
             {role === 'admin' && (
-              <Link to="/admin" className={cn(
-                "p-2 transition-colors",
-                showTransparent ? "text-white/60 hover:text-white" : "text-slate-400 hover:text-orange-500"
-              )}>
-                <Settings size={20} />
+              <Link to="/admin" className="p-2 text-white/80 hover:text-white hover:bg-white/20 rounded-md transition-colors">
+                <Settings size={18} />
               </Link>
             )}
+            
             {user ? (
-              <Link to="/profile" className={cn(
-                "flex items-center space-x-2 px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-orange-500/10",
-                role === 'admin' ? "bg-slate-900 text-white hover:bg-slate-800" : "bg-orange-500 text-white hover:bg-orange-600"
-              )}>
-                <User size={18} />
-                <span className="text-xs font-black uppercase tracking-widest">{t('nav.admin')}</span>
+              <Link to="/profile" className="flex items-center space-x-2 px-4 py-2 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-md font-black uppercase tracking-widest text-xs border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0">
+                <User size={16} />
+                <span>{t('nav.admin')}</span>
               </Link>
             ) : (
-              <Link to="/login" className={cn(
-                "text-xs font-black uppercase tracking-widest px-6 py-3 rounded-xl transition-all shadow-xl",
-                showTransparent ? "bg-white text-slate-900 hover:bg-orange-500 hover:text-white" : "bg-slate-900 text-white hover:bg-slate-800"
-              )}>
+              <Link to="/login" className="px-5 py-2 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-md font-black uppercase tracking-widest text-xs border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0">
                 {t('nav.login')}
               </Link>
             )}
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center space-x-4">
-            <LanguageSwitcher light={showTransparent} />
+          <div className="lg:hidden flex items-center space-x-3">
+            <LanguageSwitcher light={true} />
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? "Close menu" : "Open menu"}
-              className={cn(
-                "p-2 rounded-md",
-                showTransparent ? "text-white" : "text-slate-600"
-              )}
+              className="p-2 rounded-md text-white bg-white/20 hover:bg-white/30 transition-colors"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
-      </div>
+      </nav>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Navigation Dropdown */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-b border-slate-100 overflow-hidden"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 sm:mx-8 bg-white rounded-xl shadow-2xl border-b-4 border-orange-500 overflow-hidden z-40 pointer-events-auto"
           >
-            <div className="px-4 pt-2 pb-6 space-y-2">
+            <div className="px-4 py-4 space-y-1">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   to={link.href}
-                  className="block px-3 py-4 text-base font-bold text-slate-700 hover:bg-slate-50 rounded-2xl flex items-center space-x-3 uppercase tracking-widest"
+                  className="px-4 py-3 text-sm font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 rounded-lg flex items-center space-x-3 uppercase tracking-widest transition-colors"
                   onClick={() => setIsOpen(false)}
                 >
-                  <link.icon size={20} className="text-orange-500" />
+                  <link.icon size={18} className="text-orange-500" />
                   <span>{link.name}</span>
                 </Link>
               ))}
-              <div className="pt-4 border-t border-slate-100 space-y-2">
+              <div className="pt-4 mt-2 border-t border-slate-100 space-y-2">
                 {role === 'admin' && (
                   <Link
                     to="/admin"
-                    className="block w-full text-center px-6 py-4 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest text-xs"
+                    className="block w-full text-center px-6 py-3 bg-slate-900 text-white rounded-lg font-black uppercase tracking-widest text-xs"
                     onClick={() => setIsOpen(false)}
                   >
                     Control Center
@@ -174,7 +175,7 @@ export default function Navbar() {
                 {user ? (
                   <Link
                     to="/profile"
-                    className="block w-full text-center px-6 py-4 bg-orange-500 text-white rounded-2xl font-black uppercase tracking-widest text-xs"
+                    className="block w-full text-center px-6 py-3 bg-orange-500 text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-md"
                     onClick={() => setIsOpen(false)}
                   >
                     {t('nav.admin')}
@@ -182,7 +183,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     to="/login"
-                    className="block w-full text-center px-6 py-4 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest text-xs"
+                    className="block w-full text-center px-6 py-3 bg-slate-900 text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-md"
                     onClick={() => setIsOpen(false)}
                   >
                     {t('nav.login')}
@@ -193,6 +194,6 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </div>
   );
 }

@@ -40,7 +40,7 @@ export default function MobileBottomNav() {
                 "flex flex-col items-center gap-1.5 px-4 py-1.5 rounded-2xl transition-all duration-300",
                 active 
                   ? "bg-orange-500 text-white shadow-lg shadow-orange-500/20 scale-105" 
-                  : "text-slate-400 hover:text-slate-600 active:scale-90"
+                  : "text-slate-700 hover:text-slate-900 active:scale-90"
               )}
             >
               <item.icon size={18} className={cn("transition-transform", "group-active:scale-90")} />

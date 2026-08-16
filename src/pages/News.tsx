@@ -7,6 +7,7 @@ import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 import { useDeviceView } from '@/src/context/DeviceViewContext';
 import MobileNewsView from '@/src/components/mobile/MobileNewsView';
+import { optimizeImageUrl } from '@/src/lib/utils';
 
 export default function News() {
   const { isMobileView } = useDeviceView();
@@ -65,7 +66,7 @@ export default function News() {
                 >
                   {post.imageUrl && (
                     <div className="h-48 w-full overflow-hidden relative">
-                      <img src={post.imageUrl} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={optimizeImageUrl(post.imageUrl, 600, 75)} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async" />
                       <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-slate-900 shadow-sm">
                         {post.type}
                       </div>

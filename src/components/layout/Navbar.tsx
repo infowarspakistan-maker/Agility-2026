@@ -52,52 +52,52 @@ export default function Navbar() {
   ];
 
   return (
-    <div className="sticky top-0 left-0 right-0 z-50 pointer-events-none pt-0 sm:pt-4 pb-4 w-full overflow-hidden">
+    <div className="sticky top-0 left-0 right-0 z-50 pointer-events-none pt-0 sm:pt-2 pb-1 sm:pb-2 w-full overflow-visible">
       <nav 
         aria-label="Main Navigation"
         className={cn(
-          "max-w-7xl mx-auto relative pointer-events-auto transition-all duration-300",
-          isScrolled ? "sm:px-2 translate-y-0" : "sm:px-6 translate-y-0"
+          "max-w-7xl mx-auto relative pointer-events-auto transition-all duration-300 px-2 sm:px-4 lg:px-6",
+          isScrolled ? "translate-y-0" : "translate-y-0"
         )}
       >
         {/* Ribbon Shadow and Fold effects behind */}
-        <div className="hidden sm:block absolute -left-2 top-4 bottom-[-8px] w-6 bg-orange-700/80 -z-10 shadow-lg" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 50%)' }}></div>
-        <div className="hidden sm:block absolute -right-2 top-4 bottom-[-8px] w-6 bg-orange-700/80 -z-10 shadow-lg" style={{ clipPath: 'polygon(0 0, 0 100%, 100% 50%)' }}></div>
+        <div className="hidden sm:block absolute left-2 sm:left-4 top-2 bottom-[-4px] w-4 bg-orange-700/80 -z-10 shadow-md" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 50%)' }}></div>
+        <div className="hidden sm:block absolute right-2 sm:right-4 top-2 bottom-[-4px] w-4 bg-orange-700/80 -z-10 shadow-md" style={{ clipPath: 'polygon(0 0, 0 100%, 100% 50%)' }}></div>
 
         {/* Main Ribbon Body */}
         <div className={cn(
-          "relative bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 shadow-[0_4px_20px_rgba(249,115,22,0.3)] border-b-4 border-orange-600 flex items-center justify-between transition-all duration-300 z-10",
-          isScrolled ? "py-2 sm:rounded-md px-4 sm:px-6" : "py-3 sm:rounded-lg px-4 sm:px-8"
+          "relative bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 shadow-[0_4px_16px_rgba(249,115,22,0.25)] border-b-3 border-orange-600 flex items-center justify-between transition-all duration-300 z-10 rounded-md sm:rounded-lg",
+          isScrolled ? "py-1.5 px-3 sm:px-5" : "py-2 sm:py-2.5 px-3 sm:px-6"
         )}>
           
-          <Link to="/" className="flex items-center space-x-3 group relative z-20" aria-label="Agility Travels Home">
-            {/* Overlapping Badge Logo */}
+          <Link to="/" className="flex items-center group relative z-20" aria-label="Agility Travels Home">
+            {/* Compact Overlapping Badge Logo */}
             <div className={cn(
-              "absolute -top-3 left-0 bg-white shadow-xl border-b-4 border-slate-200 p-3 flex flex-col items-center justify-center transition-all duration-300 group-hover:translate-y-1 rounded-b-xl",
-              isScrolled ? "h-14 w-12" : "h-20 w-16 -top-5"
+              "absolute -top-2 left-0 bg-white shadow-lg border-b-2 border-slate-200 p-2 flex flex-col items-center justify-center transition-all duration-300 group-hover:translate-y-0.5 rounded-b-lg",
+              isScrolled ? "h-11 w-10" : "h-13 w-11 -top-3"
             )}>
-              <Plane className={cn("text-orange-500", isScrolled ? "w-6 h-6" : "w-8 h-8")} />
+              <Plane className={cn("text-orange-500", isScrolled ? "w-5 h-5" : "w-6 h-6")} />
             </div>
             
-            <div className={cn("flex flex-col", isScrolled ? "ml-16" : "ml-20")}>
-              <span className="text-xl sm:text-2xl font-black tracking-tight text-white drop-shadow-md leading-none">
+            <div className={cn("flex flex-col transition-all duration-300", isScrolled ? "ml-12" : "ml-13 sm:ml-14")}>
+              <span className="text-base sm:text-lg lg:text-xl font-black tracking-tight text-white drop-shadow-sm leading-none">
                 Agility
               </span>
-              <span className="text-[10px] font-bold text-orange-100 uppercase tracking-[0.2em] leading-none mt-1">
+              <span className="text-[9px] sm:text-[10px] font-bold text-orange-100 uppercase tracking-[0.2em] leading-none mt-0.5">
                 Travels
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-1 lg:space-x-4">
+          <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
                 aria-label={link.name}
                 className={cn(
-                  "text-xs lg:text-sm font-bold transition-all px-3 py-2 rounded-md uppercase tracking-widest text-white drop-shadow-sm",
+                  "text-[11px] xl:text-xs font-black transition-all px-2.5 py-1.5 rounded-md uppercase tracking-wider text-white drop-shadow-sm whitespace-nowrap",
                   "hover:bg-white/20 hover:scale-105 active:scale-95"
                 )}
               >
@@ -105,37 +105,37 @@ export default function Navbar() {
               </Link>
             ))}
             
-            <div className="h-6 w-px bg-white/30 mx-1" />
+            <div className="h-4 w-px bg-white/30 mx-1" />
             
             <LanguageSwitcher light={true} />
             
             {role === 'admin' && (
-              <Link to="/admin" className="p-2 text-white/80 hover:text-white hover:bg-white/20 rounded-md transition-colors">
-                <Settings size={18} />
+              <Link to="/admin" className="p-1.5 text-white/80 hover:text-white hover:bg-white/20 rounded-md transition-colors" title="Admin Control">
+                <Settings size={16} />
               </Link>
             )}
             
             {user ? (
-              <Link to="/profile" className="flex items-center space-x-2 px-4 py-2 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-md font-black uppercase tracking-widest text-xs border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0">
-                <User size={16} />
+              <Link to="/profile" className="flex items-center space-x-1.5 px-3 py-1.5 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-sm font-black uppercase tracking-wider text-[11px] border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0 whitespace-nowrap">
+                <User size={14} />
                 <span>{t('nav.admin')}</span>
               </Link>
             ) : (
-              <Link to="/login" className="px-5 py-2 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-md font-black uppercase tracking-widest text-xs border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0">
+              <Link to="/login" className="px-3.5 py-1.5 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-sm font-black uppercase tracking-wider text-[11px] border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0 whitespace-nowrap">
                 {t('nav.login')}
               </Link>
             )}
           </div>
 
           {/* Mobile menu button */}
-          <div className="lg:hidden flex items-center space-x-3">
+          <div className="lg:hidden flex items-center space-x-2">
             <LanguageSwitcher light={true} />
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? "Close menu" : "Open menu"}
-              className="p-2 rounded-md text-white bg-white/20 hover:bg-white/30 transition-colors"
+              className="p-1.5 rounded-md text-white bg-white/20 hover:bg-white/30 transition-colors"
             >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              {isOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>

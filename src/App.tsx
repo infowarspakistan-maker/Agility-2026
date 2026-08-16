@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, db } from '@/src/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -13,23 +13,34 @@ import MobileBottomNav from '@/src/components/layout/MobileBottomNav';
 import SupportChat from '@/src/components/SupportChat';
 import ControlCenterTray from '@/src/components/layout/ControlCenterTray';
 import Home from '@/src/pages/Home';
-import Packages from '@/src/pages/Packages';
-import PackageDetails from '@/src/pages/PackageDetails';
-import Auth from '@/src/pages/Auth';
-import Profile from '@/src/pages/Profile';
-import Admin from '@/src/pages/Admin';
-import FAQ from '@/src/pages/FAQ';
-import Contact from '@/src/pages/Contact';
-import Blog from '@/src/pages/Blog';
-import News from '@/src/pages/News';
-import BlogPost from '@/src/pages/BlogPost';
-import RitualGuide from '@/src/pages/RitualGuide';
-import DocumentWallet from '@/src/pages/DocumentWallet';
-import TripItinerary from '@/src/pages/TripItinerary';
-import VisaTracking from '@/src/pages/VisaTracking';
-import Assistant from '@/src/pages/Assistant';
 import ScrollToTop from '@/src/components/ScrollToTop';
 import SEOHandler from '@/src/components/SEOHandler';
+
+// Lazy-loaded routes for code splitting & fast initial paint
+const Packages = lazy(() => import('@/src/pages/Packages'));
+const PackageDetails = lazy(() => import('@/src/pages/PackageDetails'));
+const Auth = lazy(() => import('@/src/pages/Auth'));
+const Profile = lazy(() => import('@/src/pages/Profile'));
+const Admin = lazy(() => import('@/src/pages/Admin'));
+const FAQ = lazy(() => import('@/src/pages/FAQ'));
+const Contact = lazy(() => import('@/src/pages/Contact'));
+const Blog = lazy(() => import('@/src/pages/Blog'));
+const News = lazy(() => import('@/src/pages/News'));
+const BlogPost = lazy(() => import('@/src/pages/BlogPost'));
+const RitualGuide = lazy(() => import('@/src/pages/RitualGuide'));
+const DocumentWallet = lazy(() => import('@/src/pages/DocumentWallet'));
+const TripItinerary = lazy(() => import('@/src/pages/TripItinerary'));
+const VisaTracking = lazy(() => import('@/src/pages/VisaTracking'));
+const Assistant = lazy(() => import('@/src/pages/Assistant'));
+
+const RouteFallback = () => (
+  <div className="min-h-[60vh] flex items-center justify-center bg-white">
+    <div className="relative flex flex-col items-center gap-3">
+      <div className="animate-spin rounded-full h-12 w-12 border-[3px] border-slate-100 border-t-orange-500 shadow-lg" />
+      <span className="text-xs font-bold text-slate-400 uppercase tracking-widest animate-pulse">Loading...</span>
+    </div>
+  </div>
+);
 
 const Placeholder = ({ name }: { name: string }) => (
   <div className="min-h-screen flex flex-col items-center justify-center pt-32 pb-20 px-4 text-center">
@@ -107,27 +118,29 @@ export default function App() {
           <div className="min-h-screen flex flex-col bg-white font-sans selection:bg-orange-100 selection:text-orange-900">
             <Navbar />
             <main className="flex-grow pb-24 md:pb-0">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/packages/:type" element={<Packages />} />
-                <Route path="/package/:id" element={<PackageDetails />} />
-                <Route path="/faq" element={<FAQ />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/:id" element={<BlogPost />} />
-                <Route path="/news" element={<News />} />
-                <Route path="/rituals" element={<RitualGuide />} />
-                <Route path="/wallet" element={<DocumentWallet />} />
-                <Route path="/trip" element={<TripItinerary />} />
-                <Route path="/visa-status" element={<VisaTracking />} />
-                <Route path="/assistant" element={<Assistant />} />
-                <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
-                <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
-                <Route path="/login" element={<Auth />} />
-                <Route path="/about" element={<Placeholder name="Our Story" />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/placeholder/:name" element={<Placeholder name="System Update" />} />
-                <Route path="*" element={<Navigate to="/" />} />
-              </Routes>
+              <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/packages/:type" element={<Packages />} />
+                  <Route path="/package/:id" element={<PackageDetails />} />
+                  <Route path="/faq" element={<FAQ />} />
+                  <Route path="/blog" element={<Blog />} />
+                  <Route path="/blog/:id" element={<BlogPost />} />
+                  <Route path="/news" element={<News />} />
+                  <Route path="/rituals" element={<RitualGuide />} />
+                  <Route path="/wallet" element={<DocumentWallet />} />
+                  <Route path="/trip" element={<TripItinerary />} />
+                  <Route path="/visa-status" element={<VisaTracking />} />
+                  <Route path="/assistant" element={<Assistant />} />
+                  <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
+                  <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+                  <Route path="/login" element={<Auth />} />
+                  <Route path="/about" element={<Placeholder name="Our Story" />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/placeholder/:name" element={<Placeholder name="System Update" />} />
+                  <Route path="*" element={<Navigate to="/" />} />
+                </Routes>
+              </Suspense>
             </main>
             <div className="mt-auto">
               <Footer />

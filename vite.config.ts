@@ -11,16 +11,28 @@ export default defineConfig(({mode}) => {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
     },
     build: {
+      sourcemap: true,
+      cssCodeSplit: true,
+      minify: 'esbuild',
+      chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vendor-core': ['react', 'react-dom', 'react-router-dom'],
-            'firebase-sdk': ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/storage'],
-            'ui-icons': ['lucide-react'],
+          manualChunks(id) {
+            if (id.includes('node_modules/firebase')) {
+              return 'firebase-sdk';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'ui-icons';
+            }
+            if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+              return 'motion-vendor';
+            }
+            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) {
+              return 'vendor-core';
+            }
           },
         },
       },
-      chunkSizeWarningLimit: 1000,
     },
     resolve: {
       alias: {

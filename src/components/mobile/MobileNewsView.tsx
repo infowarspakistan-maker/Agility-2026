@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, query, onSnapshot } from 'firebase/firestore';
+import { optimizeImageUrl } from '@/src/lib/utils';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 
@@ -89,7 +90,7 @@ export default function MobileNewsView() {
               <img 
                 alt="Featured News" 
                 className="w-full h-full object-cover" 
-                src={posts[0]?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800&auto=format&fit=crop"} 
+                src={optimizeImageUrl(posts[0]?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa", 600, 75)} 
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#131b2e] via-[#131b2e]/60 to-transparent"></div>
               <div className="absolute top-4 left-4 bg-[#ba1a1a] text-white px-3 py-1 rounded-full font-['Inter'] text-[12px] font-semibold shadow-sm flex items-center gap-1 backdrop-blur-md">
@@ -146,7 +147,7 @@ export default function MobileNewsView() {
                   <img 
                     alt={post.title} 
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    src={post.imageUrl || "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=400&auto=format&fit=crop"} 
+                    src={optimizeImageUrl(post.imageUrl || "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957", 400, 75)} 
                   />
                 </div>
                 <div className="flex flex-col justify-between py-1 w-full">

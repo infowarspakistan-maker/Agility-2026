@@ -49,12 +49,12 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
           <div className="relative w-full h-[240px] rounded-3xl overflow-hidden shadow-lg">
             <img alt="Hero Background" 
               className="absolute inset-0 w-full h-full object-cover" 
-              src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=800&auto=format&fit=crop"
+              src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=70&w=600&auto=format&fit=crop"
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              width="800"
-              height="450"
+              width="600"
+              height="360"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#131b2e] via-[#131b2e]/60 to-transparent"></div>
             <div className="absolute inset-0 p-6 flex flex-col justify-end text-white">

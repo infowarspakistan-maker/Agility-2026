@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { optimizeImageUrl } from '@/src/lib/utils';
 
 interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -6,6 +7,8 @@ interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> 
   className?: string;
   width?: number | string;
   height?: number | string;
+  targetWidth?: number;
+  quality?: number;
   fetchPriority?: 'high' | 'low' | 'auto';
   loading?: 'lazy' | 'eager';
   decoding?: 'async' | 'sync' | 'auto';
@@ -18,6 +21,8 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   className = '',
   width,
   height,
+  targetWidth = 800,
+  quality = 75,
   fetchPriority = 'auto',
   loading = 'lazy',
   decoding = 'async',
@@ -27,40 +32,25 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
 
-  // Generate WebP variant URL if from Unsplash or suitable CDN
-  const getWebpUrl = (url: string) => {
-    if (!url) return '';
-    if (url.includes('images.unsplash.com')) {
-      const hasQuery = url.includes('?');
-      return `${url}${hasQuery ? '&' : '?'}fm=webp`;
-    }
-    return url;
-  };
-
-  const webpSrc = getWebpUrl(src);
-  const currentSrc = imgError && fallbackSrc ? fallbackSrc : src;
+  const optimizedSrc = optimizeImageUrl(src, targetWidth, quality);
+  const currentSrc = imgError && fallbackSrc ? fallbackSrc : (optimizedSrc || src);
 
   return (
-    <picture>
-      {webpSrc !== src && !imgError && (
-        <source srcSet={webpSrc} type="image/webp" />
-      )}
-      <img
-        src={currentSrc}
-        alt={alt}
-        className={className}
-        width={width}
-        height={height}
-        loading={loading}
-        decoding={decoding}
-        fetchPriority={fetchPriority}
-        onError={(e) => {
-          setImgError(true);
-          if (onError) onError(e);
-        }}
-        {...props}
-      />
-    </picture>
+    <img
+      src={currentSrc}
+      alt={alt}
+      className={className}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
+      onError={(e) => {
+        setImgError(true);
+        if (onError) onError(e);
+      }}
+      {...props}
+    />
   );
 };
 

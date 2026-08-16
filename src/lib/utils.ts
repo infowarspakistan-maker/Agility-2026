@@ -14,6 +14,8 @@ export function formatCurrency(amount: number, currency: string = 'PKR') {
 
 export function optimizeImageUrl(url: string, width: number = 800, quality: number = 75): string {
   if (!url) return '';
+
+  // 1. Unsplash Optimization (already supports dynamic auto-format/webp and width params)
   if (url.includes('images.unsplash.com') || url.includes('unsplash.com')) {
     try {
       const urlObj = new URL(url);
@@ -30,6 +32,14 @@ export function optimizeImageUrl(url: string, width: number = 800, quality: numb
       return `${url}?w=${width}&q=${quality}&auto=format&fit=crop`;
     }
   }
+
+  // 2. External images (Firebase Storage PNGs, gstatic, Eventbrite, Pandatur, Squarespace, etc.)
+  // Proxy through wsrv.nl CDN to convert to compressed WebP & scale to target width
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    if (url.includes('wsrv.nl')) return url;
+    return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${width}&q=${quality}&output=webp`;
+  }
+
   return url;
 }
 

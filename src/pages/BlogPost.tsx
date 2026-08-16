@@ -7,6 +7,7 @@ import { BlogPost } from '@/src/types';
 import { motion } from 'motion/react';
 import { useDeviceView } from '@/src/context/DeviceViewContext';
 import MobileBlogPostView from '@/src/components/mobile/MobileBlogPostView';
+import { optimizeImageUrl } from '@/src/lib/utils';
 
 export default function BlogPostPage() {
   const { isMobileView } = useDeviceView();
@@ -56,7 +57,7 @@ export default function BlogPostPage() {
     <div className="min-h-screen pt-28 pb-20 bg-slate-50">
       {post.imageUrl && (
         <div className="w-full h-80 md:h-[400px] relative overflow-hidden mb-12">
-          <img src={post.imageUrl} alt={post.title} className="w-full h-full object-cover" />
+          <img src={optimizeImageUrl(post.imageUrl, 1000, 80)} alt={post.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
           <div className="absolute inset-0 bg-slate-900/40 mix-blend-multiply" />
         </div>
       )}

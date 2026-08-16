@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BlogPost } from '@/src/types';
+import { optimizeImageUrl } from '@/src/lib/utils';
 
 interface MobileBlogPostViewProps {
   post?: BlogPost | null;
@@ -22,7 +23,7 @@ export default function MobileBlogPostView({ post }: MobileBlogPostViewProps) {
   };
 
   const defaultTitle = post?.title || "The Ultimate Guide to 14-Day Umrah: Preparation & Spiritual Journey";
-  const defaultImage = post?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop";
+  const defaultImage = optimizeImageUrl(post?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa", 800, 75);
   const defaultCategory = post?.category || "Umrah Guides";
   const defaultDate = post?.date || "Oct 12, 2024";
   const defaultReadTime = post?.readTime || "8 min read";

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Compass, Users, Calendar, ArrowRight, Check, SlidersHorizontal, MessageSquare, Landmark, Briefcase, GraduationCap, FileText, Landmark as Mosque } from 'lucide-react';
-import { db } from '@/src/lib/firebase';
+import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/src/components/layout/ToastContext';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
@@ -55,23 +55,41 @@ export default function InteractiveTourPlanner() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.phone) {
+    const trimmedName = formData.fullName.trim();
+    const trimmedPhone = formData.phone.trim();
+    if (!trimmedName || !trimmedPhone) {
       toast.error('Please provide your name and phone number.');
       return;
     }
 
     setLoading(true);
     try {
-      await addDoc(collection(db, 'customInquiries'), {
-        ...formData,
+      const payload: Record<string, any> = {
+        service: formData.service.trim().slice(0, 40) || 'umrah',
+        travelers: Math.max(1, Math.min(500, Math.round(Number(formData.travelers) || 1))),
+        hotelStandard: formData.hotelStandard.trim().slice(0, 40) || '4star',
+        targetMonth: formData.targetMonth.trim().slice(0, 80) || 'Custom',
+        fullName: trimmedName.slice(0, 120),
+        phone: trimmedPhone.slice(0, 40),
+        email: formData.email.trim().slice(0, 160),
+        additionalNotes: formData.additionalNotes.trim().slice(0, 2000),
         createdAt: serverTimestamp(),
         status: 'pending'
-      });
+      };
+      if (auth.currentUser?.uid) {
+        payload.userId = auth.currentUser.uid;
+      }
+
+      await addDoc(collection(db, 'customInquiries'), payload);
 
       toast.success('Your custom travel plan has been submitted successfully!');
       setStep(4);
     } catch (err) {
-      console.error('Error saving custom plan:', err);
+      try {
+        handleFirestoreError(err, OperationType.CREATE, 'customInquiries');
+      } catch (loggedErr) {
+        console.error('Error saving custom plan:', loggedErr);
+      }
       toast.error('Failed to submit plan. Please try again.');
     } finally {
       setLoading(false);
@@ -398,7 +416,7 @@ export default function InteractiveTourPlanner() {
                           type="tel"
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          placeholder="e.g. 0320 1234567"
+                          placeholder="e.g. 0315 4256263"
                           className="w-full neu-inset rounded-2xl px-4 py-3 text-xs font-semibold text-[#111827] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
                         />
                       </div>

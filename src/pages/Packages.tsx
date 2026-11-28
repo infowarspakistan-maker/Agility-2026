@@ -10,9 +10,10 @@ import {
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { PackageSkeletonCard } from '@/src/components/SkeletonLoaders';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobilePackagesView from '@/src/components/mobile/MobilePackagesView';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
+import PricingComparisonTable from '@/src/components/PricingComparisonTable';
+import FAQSchema, { FAQSchemaItem } from '@/src/components/FAQSchema';
+import VisaProductSchema from '@/src/components/VisaProductSchema';
 
 const CATEGORY_TABS = [
   { id: 'all', name: 'All Services', path: '/packages/all', icon: Globe },
@@ -25,7 +26,6 @@ const CATEGORY_TABS = [
 ];
 
 export default function Packages() {
-  const { isMobileView } = useDeviceView();
   const { type } = useParams<{ type: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -179,20 +179,8 @@ export default function Packages() {
     }
   })();
 
-  if (isMobileView) {
-    return (
-      <MobilePackagesView
-        packages={filteredPackages}
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        categoryTitle={catDetails.title}
-        categorySubtitle={catDetails.subtitle}
-      />
-    );
-  }
-
   return (
-    <main className="bg-[#E6ECF2] min-h-screen pt-28 pb-20 relative overflow-hidden" aria-label="Travel Packages Catalog">
+    <main className="bg-[#E6ECF2] min-h-screen pt-24 md:pt-28 pb-16 md:pb-20 relative overflow-hidden" aria-label="Travel Packages Catalog">
       <NeumorphicCornerContours />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -272,9 +260,9 @@ export default function Packages() {
           </div>
         </div>
 
-        {/* Category Pill Switcher */}
+        {/* Wrapped Category Switcher Grid (Zero Horizontal Side-Scroller) */}
         <nav
-          className="mb-8 overflow-x-auto py-2 flex gap-3 no-scrollbar select-none"
+          className="mb-8 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 py-1 select-none"
           aria-label="Service Categories"
         >
           {CATEGORY_TABS.map((tab) => {
@@ -289,14 +277,14 @@ export default function Packages() {
                 key={tab.id}
                 to={tab.path}
                 className={cn(
-                  'flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all',
+                  'flex items-center justify-center sm:justify-start gap-2 px-4 sm:px-5 py-2.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap transition-all min-h-[44px]',
                   isActive
                     ? 'bg-[#111827] text-white shadow-[0_8px_18px_rgba(17,24,39,0.28)]'
                     : 'neu-btn text-[#1E293B]'
                 )}
               >
-                <Icon size={14} className={isActive ? 'text-orange-400' : 'text-slate-600'} />
-                <span>{tab.name}</span>
+                <Icon size={14} className={cn('shrink-0', isActive ? 'text-orange-400' : 'text-slate-600')} />
+                <span className="truncate">{tab.name}</span>
               </Link>
             );
           })}
@@ -504,6 +492,97 @@ export default function Packages() {
             )}
           </div>
         </div>
+
+        {(type === 'umrah' || type === 'visa') && (
+          <div className="mt-14 space-y-10">
+            <VisaProductSchema
+              id={`product-category-${type}`}
+              products={
+                type === 'umrah'
+                  ? [
+                      {
+                        id: '7-day-budget-umrah',
+                        name: '7-Day Budget Umrah Package (Lahore)',
+                        description: '7-day Umrah package from Lahore including visa, return flights, hotel, and Saudi AC transport.',
+                        price: 195000,
+                        url: '/packages/umrah',
+                        duration: '7 Days',
+                      },
+                      {
+                        id: '15-day-luxury-umrah',
+                        name: '15-Day Luxury 5-Star Umrah Package (Lahore)',
+                        description: '15-day 5-star Clock Tower & Courtyard Umrah package with direct flights and private transport.',
+                        price: 465000,
+                        url: '/packages/umrah',
+                        duration: '15 Days',
+                      },
+                    ]
+                  : [
+                      {
+                        id: 'dubai-30-day-visa',
+                        name: 'Dubai Tourist Visa 30 Days (UAE)',
+                        description: '24–48 hour Dubai Visit Visa from Lahore with transparent PKR pricing.',
+                        price: 29500,
+                        url: '/packages/visa',
+                        duration: '30 Days',
+                      },
+                      {
+                        id: 'dubai-60-day-visa',
+                        name: 'Dubai Tourist Visa 60 Days (UAE)',
+                        description: 'Extended 60-day UAE visit and family tourist visa processed from Lahore.',
+                        price: 44000,
+                        url: '/packages/visa',
+                        duration: '60 Days',
+                      },
+                      {
+                        id: '1-year-saudi-evisa',
+                        name: '1-Year Multiple-Entry Saudi Tourist & Umrah Visa',
+                        description: '365-day multiple entry Saudi e-visa with 90-day max stay rules.',
+                        price: 45000,
+                        url: '/umrah-golden-visa',
+                        duration: '365 Days',
+                      },
+                    ]
+              }
+            />
+            <FAQSchema
+              id={`faq-category-${type}`}
+              items={
+                (type === 'umrah'
+                  ? [
+                      {
+                        question: 'How to apply for a 1-year multiple-entry Umrah visa from Pakistan?',
+                        answer:
+                          'Submit your passport scan (6+ months validity), 1 white-background passport photo, and CNIC through Agility Travels Lahore for 365-day multiple-entry Saudi e-visa processing within 3–4 days.',
+                      },
+                      {
+                        question: 'What are the Nusuk app requirements for Umrah 2026?',
+                        answer:
+                          'Every pilgrim must install the Nusuk app and link their issued Saudi visa and passport details to book official Umrah slots and Masjid an-Nabawi Rawdah (Riyadh ul-Jannah) permits.',
+                      },
+                      {
+                        question: 'Can I book an Umrah package from Lahore without an air ticket?',
+                        answer:
+                          'Yes, our land-only Umrah without ticket packages start at PKR 98,000, and Umrah visa-only filing starts at PKR 56,000 including Saudi health insurance and hotel BRN.',
+                      },
+                    ]
+                  : [
+                      {
+                        question: 'How long does a Dubai Visit Visa (UAE) take from Lahore?',
+                        answer:
+                          'Dubai 30-day and 60-day tourist/family visas process in 24–48 hours with passport scan, 1 white-background photograph, and CNIC copy.',
+                      },
+                      {
+                        question: 'What is the 365 day Umrah visa cost Lahore?',
+                        answer:
+                          'A 1-year multiple-entry Saudi Tourist & Umrah e-visa starts from PKR 45,000 with 90-day stay limit per year.',
+                      },
+                    ]) as FAQSchemaItem[]
+              }
+            />
+            <PricingComparisonTable variant={type === 'visa' ? 'visa' : 'umrah'} />
+          </div>
+        )}
       </div>
 
       {/* Mobile Filters Overlay */}

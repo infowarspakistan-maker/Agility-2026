@@ -3,6 +3,7 @@ import PackageCard from '@/src/components/PackageCard';
 import QuoteEstimator from '@/src/components/QuoteEstimator';
 import Testimonials from "@/src/components/Testimonials";
 import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
+import PricingComparisonTable from "@/src/components/PricingComparisonTable";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
@@ -34,10 +35,8 @@ import { TravelPackage, HeroSlide } from "@/src/types";
 import { db } from "@/src/lib/firebase";
 import { collection, onSnapshot } from "firebase/firestore";
 import { useToast } from "@/src/components/layout/ToastContext";
-import { useDeviceView } from "@/src/context/DeviceViewContext";
-import MobileHomeView from "@/src/components/mobile/MobileHomeView";
-import { NeumorphicCornerContours } from "@/src/components/ui/NeumorphicDecor";
-import { getVisaConfig, VISA_DOCUMENT_SPECS } from "@/src/lib/visaRequirements";
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
+import { getVisaConfig, VISA_DOCUMENT_SPECS } from '@/src/lib/visaRequirements';
 
 const CATEGORIES = [
   { id: "umrah", title: "Umrah Visa", icon: Landmark, href: "/packages/umrah" },
@@ -87,6 +86,8 @@ const VISA_DESTINATIONS = [
     country: "Umrah Visa (Priority)",
     time: "3–4 Days",
     success: "99%",
+    priceLabel: "From PKR 56,000",
+    whatsappPrompt: "Hi, I need details on Umrah Visa processing (from PKR 56,000) from Lahore.",
     id: "umrah",
     icon: Landmark,
   },
@@ -94,6 +95,8 @@ const VISA_DESTINATIONS = [
     country: "UAE / Dubai Visit (Priority)",
     time: "24–48 Hours",
     success: "100%",
+    priceLabel: "From PKR 29,500",
+    whatsappPrompt: "Hi, I need details on the Dubai Tourist Visa (from PKR 29,500) from Lahore.",
     id: "uae",
     icon: Briefcase,
   },
@@ -101,6 +104,8 @@ const VISA_DESTINATIONS = [
     country: "Saudi Arab E-Visa",
     time: "3–4 Days",
     success: "99%",
+    priceLabel: "From PKR 45,000",
+    whatsappPrompt: "Hi, I need details on the 1-Year Saudi Tourist & Umrah E-Visa (PKR 45,000) from Lahore.",
     id: "saudi-evisa",
     icon: ShieldCheck,
   },
@@ -108,6 +113,8 @@ const VISA_DESTINATIONS = [
     country: "Study in Finland Support",
     time: "14 Days",
     success: "98%",
+    priceLabel: "Free Assessment",
+    whatsappPrompt: "Hi, I need Study in Finland admission and student visa guidance from Lahore.",
     id: "student",
     icon: GraduationCap,
   },
@@ -115,10 +122,106 @@ const VISA_DESTINATIONS = [
     country: "Schengen / UK / USA Visit",
     time: "14–21 Days",
     success: "95%",
+    priceLabel: "Custom Quote",
+    whatsappPrompt: "Hi, I need visit visa documentation guidance for Schengen / UK / USA from Lahore.",
     id: "visit",
     icon: Globe,
   },
 ];
+
+interface HeroSlideSwitcherProps {
+  totalSlides: number;
+  currentSlide: number;
+  isPlaying: boolean;
+  onTogglePlay: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSelect: (idx: number) => void;
+}
+
+function HeroSlideSwitcher({
+  totalSlides,
+  currentSlide,
+  isPlaying,
+  onTogglePlay,
+  onPrev,
+  onNext,
+  onSelect,
+}: HeroSlideSwitcherProps) {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    setProgress(0);
+  }, [currentSlide]);
+
+  useEffect(() => {
+    if (totalSlides <= 1 || !isPlaying) return;
+    const interval = 100;
+    const duration = 7000;
+    const increment = (interval / duration) * 100;
+
+    const timer = setInterval(() => {
+      setProgress((prev) => (prev >= 100 ? 100 : Math.min(100, prev + increment)));
+    }, interval);
+
+    return () => clearInterval(timer);
+  }, [totalSlides, isPlaying]);
+
+  useEffect(() => {
+    if (progress >= 100 && isPlaying && totalSlides > 1) {
+      setProgress(0);
+      onNext();
+    }
+  }, [progress, isPlaying, totalSlides, onNext]);
+
+  return (
+    <div className="mt-8 flex items-center gap-2.5 neu-surface-sm px-3.5 py-2 rounded-full">
+      <button
+        type="button"
+        onClick={onPrev}
+        className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
+        aria-label="Previous Slide"
+      >
+        <ChevronLeft size={14} />
+      </button>
+      <button
+        type="button"
+        onClick={onTogglePlay}
+        className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
+        aria-label={isPlaying ? "Pause Slideshow" : "Play Slideshow"}
+      >
+        {isPlaying ? <Pause size={11} /> : <Play size={11} className="ml-0.5" />}
+      </button>
+      <div className="flex items-center gap-1.5 px-1">
+        {Array.from({ length: totalSlides }).map((_, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => onSelect(idx)}
+            className="relative h-1.5 rounded-full bg-slate-300 transition-all duration-300 cursor-pointer overflow-hidden"
+            style={{ width: currentSlide === idx ? "28px" : "8px" }}
+            aria-label={`Go to slide ${idx + 1}`}
+          >
+            {currentSlide === idx && (
+              <div
+                className="absolute left-0 top-0 bottom-0 bg-[#F97316] rounded-full transition-all duration-100 ease-linear"
+                style={{ width: `${progress}%` }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={onNext}
+        className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
+        aria-label="Next Slide"
+      >
+        <ChevronRight size={14} />
+      </button>
+    </div>
+  );
+}
 
 function KaabaIcon({ className = "w-8 h-8" }: { className?: string }) {
   return (
@@ -132,7 +235,6 @@ function KaabaIcon({ className = "w-8 h-8" }: { className?: string }) {
 }
 
 export default function Home() {
-  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState("packages");
   const [featuredPackages, setFeaturedPackages] = useState<TravelPackage[]>([]);
@@ -155,7 +257,6 @@ export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   // Hero Slider States
-  const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
@@ -182,42 +283,19 @@ export default function Home() {
 
   const activeSlides = dbSlides.length > 0 ? dbSlides : HERO_SLIDES;
 
-  useEffect(() => {
-    if (activeSlides.length === 0 || !isPlaying) return;
-
-    const interval = 100;
-    const duration = 7000;
-    const increment = (interval / duration) * 100;
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          setCurrentSlide((slideIdx) => (slideIdx + 1) % activeSlides.length);
-          return 0;
-        }
-        return prev + increment;
-      });
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, [activeSlides.length, isPlaying]);
-
-  const handlePrevSlide = () => {
+  const handlePrevSlide = React.useCallback(() => {
     if (activeSlides.length === 0) return;
     setCurrentSlide((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
-    setProgress(0);
-  };
+  }, [activeSlides.length]);
 
-  const handleNextSlide = () => {
+  const handleNextSlide = React.useCallback(() => {
     if (activeSlides.length === 0) return;
     setCurrentSlide((prev) => (prev + 1) % activeSlides.length);
-    setProgress(0);
-  };
+  }, [activeSlides.length]);
 
-  const handleIndicatorClick = (idx: number) => {
+  const handleIndicatorClick = React.useCallback((idx: number) => {
     setCurrentSlide(idx);
-    setProgress(0);
-  };
+  }, []);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0].clientX);
@@ -270,10 +348,6 @@ export default function Home() {
     toast.success("Subscribed to Agility Travels exclusive deals!");
   };
 
-  if (isMobileView) {
-    return <MobileHomeView featuredPackages={featuredPackages} />;
-  }
-
   return (
     <main className="relative bg-[#E6ECF2] text-[#1E293B]" aria-label="Home page content">
       {/* 1. SOFT NEUMORPHIC HERO SECTION */}
@@ -282,7 +356,7 @@ export default function Home() {
         onTouchEnd={handleTouchEnd}
         aria-roledescription="carousel"
         aria-label="Promotional highlights carousel"
-        className="relative pt-28 md:pt-32 pb-16 overflow-hidden select-none"
+        className="relative pt-24 sm:pt-28 md:pt-32 pb-14 md:pb-16 overflow-hidden select-none"
       >
         <NeumorphicCornerContours />
 
@@ -304,7 +378,7 @@ export default function Home() {
                       {activeSlides[currentSlide]?.tagline || "Sacred Journeys & Global Tours"}
                     </span>
 
-                    <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black text-[#111827] mb-5 leading-[1.06] tracking-tight max-w-xl">
+                    <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-black text-[#111827] mb-5 leading-[1.08] tracking-tight max-w-xl">
                       {activeSlides[currentSlide]?.title}
                     </h1>
 
@@ -331,70 +405,34 @@ export default function Home() {
                 )}
               </AnimatePresence>
 
-              {/* Subtle Neumorphic Slide Switcher */}
+              {/* Isolated Neumorphic Slide Switcher */}
               {activeSlides.length > 1 && (
-                <div className="mt-8 flex items-center gap-2.5 neu-surface-sm px-3.5 py-2 rounded-full">
-                  <button
-                    type="button"
-                    onClick={handlePrevSlide}
-                    className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
-                    aria-label="Previous Slide"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsPlaying(!isPlaying)}
-                    className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
-                    aria-label={isPlaying ? "Pause Slideshow" : "Play Slideshow"}
-                  >
-                    {isPlaying ? <Pause size={11} /> : <Play size={11} className="ml-0.5" />}
-                  </button>
-                  <div className="flex items-center gap-1.5 px-1">
-                    {activeSlides.map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleIndicatorClick(idx)}
-                        className="relative h-1.5 rounded-full bg-slate-300 transition-all duration-300 cursor-pointer overflow-hidden"
-                        style={{ width: currentSlide === idx ? "28px" : "8px" }}
-                        aria-label={`Go to slide ${idx + 1}`}
-                      >
-                        {currentSlide === idx && (
-                          <div
-                            className="absolute left-0 top-0 bottom-0 bg-[#F97316] rounded-full transition-all duration-100 ease-linear"
-                            style={{ width: `${progress}%` }}
-                          />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleNextSlide}
-                    className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
-                    aria-label="Next Slide"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+                <HeroSlideSwitcher
+                  totalSlides={activeSlides.length}
+                  currentSlide={currentSlide}
+                  isPlaying={isPlaying}
+                  onTogglePlay={() => setIsPlaying((p) => !p)}
+                  onPrev={handlePrevSlide}
+                  onNext={handleNextSlide}
+                  onSelect={handleIndicatorClick}
+                />
               )}
             </div>
 
             {/* Right Column: Radial Neumorphic Orbital Travel Emblem */}
             <div className="lg:col-span-6 flex items-center justify-center py-4">
-              <div className="relative w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] flex items-center justify-center">
+              <div className="relative w-[268px] h-[268px] sm:w-[350px] sm:h-[350px] flex items-center justify-center">
                 {/* Outer Neumorphic Ring */}
-                <div className="absolute inset-8 rounded-full neu-inset opacity-85" />
-                <div className="absolute inset-[34px] rounded-full border-2 border-white/60 pointer-events-none" />
+                <div className="absolute inset-7 sm:inset-8 rounded-full neu-inset opacity-85" />
+                <div className="absolute inset-[30px] sm:inset-[34px] rounded-full border-2 border-white/60 pointer-events-none" />
 
                 {/* Center Compass Medallion */}
                 <Link
                   to="/packages/all"
                   aria-label="Explore all travel services"
-                  className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full neu-surface-lg flex items-center justify-center hover:scale-105 transition-transform duration-300"
+                  className="relative z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-full neu-surface-lg flex items-center justify-center hover:scale-105 transition-transform duration-300"
                 >
-                  <Compass className="w-14 h-14 sm:w-16 sm:h-16 text-[#1E293B]" strokeWidth={1.6} />
+                  <Compass className="w-12 h-12 sm:w-16 sm:h-16 text-[#1E293B]" strokeWidth={1.6} />
                 </Link>
 
                 {/* Top Node: Kaaba / Umrah & Haj */}
@@ -620,14 +658,33 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 3. MARQUEE SPECIALTIES */}
+      {/* 3. SPECIALTIES: WRAPPED GRID ON MOBILE + MARQUEE ON DESKTOP */}
       <section className="py-4 bg-[#E6ECF2]">
-        <div className="max-w-7xl mx-auto px-4 mb-2">
+        <div className="max-w-7xl mx-auto px-4 mb-3">
           <h2 className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest text-center">
             Explore Our Specialties
           </h2>
         </div>
-        <div className="relative flex overflow-x-hidden group py-2">
+
+        {/* Clean Wrapped Grid on Mobile/Tablet (Zero Horizontal Scroller) */}
+        <div className="md:hidden max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2.5">
+            {CATEGORIES.map((cat) => (
+              <Link
+                key={cat.id}
+                to={cat.href}
+                aria-label={`Explore ${cat.title} services`}
+                className="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2.5 neu-surface-sm rounded-full hover:text-[#EA580C] cursor-pointer transition-all min-h-[44px]"
+              >
+                <cat.icon className="w-4 h-4 text-[#F97316] shrink-0" />
+                <span className="text-xs font-extrabold text-[#111827] truncate">{cat.title}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Smooth Marquee on Desktop */}
+        <div className="hidden md:flex relative overflow-x-hidden group py-2">
           <div className="py-1 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
               <Link
@@ -893,7 +950,7 @@ export default function Home() {
                               {item.country}
                             </p>
                             <p className="text-[11px] text-slate-600 mt-0.5 font-semibold">
-                              Processing: {item.time}
+                              {item.time} • <span className="text-[#111827] font-extrabold">{item.priceLabel}</span>
                             </p>
                           </div>
                         </div>
@@ -933,6 +990,8 @@ export default function Home() {
             <div className="lg:col-span-7 neu-dark-panel rounded-[2.2rem] text-white p-7 md:p-9 flex flex-col justify-between">
               {(() => {
                 const activeVisaCfg = getVisaConfig(selectedVisaCountry);
+                const selectedMeta =
+                  VISA_DESTINATIONS.find((v) => v.id === selectedVisaCountry) || VISA_DESTINATIONS[0];
                 return (
                   <div>
                     <div className="pb-5 mb-6 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -945,9 +1004,14 @@ export default function Home() {
                           {activeVisaCfg.summary}
                         </p>
                       </div>
-                      <span className="px-3 py-1 rounded-full bg-[#F97316]/20 border border-[#F97316]/40 text-[#FB923C] text-[10px] font-extrabold uppercase tracking-wider">
-                        {activeVisaCfg.badge}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          {selectedMeta.priceLabel}
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-[#F97316]/20 border border-[#F97316]/40 text-[#FB923C] text-[10px] font-extrabold uppercase tracking-wider">
+                          {activeVisaCfg.badge}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="space-y-3.5">
@@ -1012,24 +1076,35 @@ export default function Home() {
                 <div className="flex items-start gap-3">
                   <Phone size={16} className="text-blue-400 shrink-0 mt-0.5" />
                   <p className="text-[11px] text-slate-300 font-medium leading-relaxed">
-                    Need instant custom counselor mapping advice? Start a session or call directly to configure.
+                    Need instant counselor advice or custom group PKR pricing? Chat on WhatsApp or call our Lahore desk directly.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <a
+                    href={`https://wa.me/923154256263?text=${encodeURIComponent(
+                      (VISA_DESTINATIONS.find((v) => v.id === selectedVisaCountry) || VISA_DESTINATIONS[0]).whatsappPrompt
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 bg-[#10B981] hover:bg-[#059669] text-white rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-[0_6px_16px_rgba(16,185,129,0.3)]"
+                  >
+                    <MessageCircle size={14} />
+                    <span>WhatsApp Visa</span>
+                  </a>
                   <button
                     type="button"
                     onClick={handleOpenSupportChat}
                     className="w-full py-3 bg-[#243047] hover:bg-[#2F3E5B] text-white border border-white/10 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <MessageSquare size={14} />
-                    <span>Message Agency Desk</span>
+                    <span>Agency Desk</span>
                   </button>
                   <a
                     href="tel:+923154256263"
-                    className="w-full py-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-400/25 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                    className="w-full py-3 bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
                   >
                     <Phone size={14} />
-                    <span>Call 0315 425 6263</span>
+                    <span>0315 425 6263</span>
                   </a>
                 </div>
               </div>
@@ -1101,6 +1176,13 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* 8B. TRANSPARENT 2026 PKR PRICING MATRIX (AI PRICING CONCIERGE) */}
+      <section className="py-12 bg-[#E6ECF2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <PricingComparisonTable variant="all" />
         </div>
       </section>
 

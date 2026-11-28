@@ -16,14 +16,13 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { jsPDF } from 'jspdf';
 import Markdown from 'react-markdown';
 import TourPackageSchema from '@/src/components/TourPackageSchema';
+import VerticalVideoShowcase from '@/src/components/VerticalVideoShowcase';
+import { emitWhatsAppContext } from '@/src/components/ContextWhatsAppButton';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 import { PackageDetailsSkeleton } from '@/src/components/SkeletonLoaders';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobilePackageDetailsView from '@/src/components/mobile/MobilePackageDetailsView';
 
 export default function PackageDetails() {
-  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -279,7 +278,7 @@ export default function PackageDetails() {
       doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
       doc.text('1. Please submit the proof of payment within 48 hours to confirm this booking reservation.', 15, footerY + 11);
       doc.text('2. Ensure your passport is valid for at least 6 months from the date of travel.', 15, footerY + 15);
-      doc.text('3. Support and inquiries: contact@agilitytravels.pk | +92 315 425 6263', 15, footerY + 19);
+      doc.text('3. Support and inquiries: contact@agilitytravels.com | +92 315 425 6263', 15, footerY + 19);
       
       // Branding bottom
       doc.setFont('Helvetica', 'bold');
@@ -398,82 +397,15 @@ export default function PackageDetails() {
       }
       canonical.setAttribute('href', window.location.href);
 
-      // Inject Product / Offer Structured Data Schema for Google Rich Snippets
-      const oldJsonLd = document.getElementById('seo-structured-data-package');
-      if (oldJsonLd) oldJsonLd.remove();
-      
-      const script = document.createElement('script');
-      script.id = 'seo-structured-data-package';
-      script.type = 'application/ld+json';
-      
-      // Generate Product Schema
-      const productSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        'name': pkg.title,
-        'image': pkg.images && pkg.images.length > 0 ? pkg.images : [imageUrl],
-        'description': description,
-        'category': pkg.category,
-        'offers': {
-          '@type': 'Offer',
-          'url': window.location.href,
-          'price': pkg.price,
-          'priceCurrency': pkg.currency || 'PKR',
-          'availability': 'https://schema.org/InStock',
-          'seller': {
-            '@type': 'TravelAgency',
-            'name': 'Agility Travels',
-            'url': window.location.origin
-          }
-        },
-        'additionalProperty': [
-          {
-            '@type': 'PropertyValue',
-            'name': 'Duration',
-            'value': pkg.duration
-          },
-          {
-            '@type': 'PropertyValue',
-            'name': 'Category',
-            'value': pkg.category
-          }
-        ]
-      };
-
-      // Generate Breadcrumb Schema
-      const breadcrumbSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        'itemListElement': [
-          {
-            '@type': 'ListItem',
-            'position': 1,
-            'name': 'Home',
-            'item': window.location.origin
-          },
-          {
-            '@type': 'ListItem',
-            'position': 2,
-            'name': 'Packages',
-            'item': `${window.location.origin}/packages/all`
-          },
-          {
-            '@type': 'ListItem',
-            'position': 3,
-            'name': pkg.title,
-            'item': window.location.href
-          }
-        ]
-      };
-      
-      // Combine schemas in an array for Google
-      script.text = JSON.stringify([productSchema, breadcrumbSchema]);
-      document.head.appendChild(script);
+      emitWhatsAppContext({
+        title: pkg.title,
+        price: pkg.price,
+        currency: pkg.currency || 'PKR',
+      });
     }
-    
+
     return () => {
-      const oldJsonLd = document.getElementById('seo-structured-data-package');
-      if (oldJsonLd) oldJsonLd.remove();
+      emitWhatsAppContext(null);
     };
   }, [pkg]);
 
@@ -524,7 +456,7 @@ export default function PackageDetails() {
         if (result.passportExpiry) handlePassengerChange(index, 'passportExpiry', result.passportExpiry);
         if (result.passportIssueDate) handlePassengerChange(index, 'passportIssueDate', result.passportIssueDate);
         if (result.issuingCountry) handlePassengerChange(index, 'issuingCountry', result.issuingCountry);
-        toast.success("Passport scanned! All fields auto-completed by AI ✨");
+        toast.success("Passport scanned! All fields auto-completed by AI.");
       } else {
         toast.error("AI could not extract details. Please enter manually.");
       }
@@ -721,19 +653,10 @@ export default function PackageDetails() {
   if (loading) return <div className="bg-[#E6ECF2] min-h-screen"><PackageDetailsSkeleton /></div>;
   if (!pkg) return <div className="pt-32 min-h-screen bg-[#E6ECF2] text-center text-red-600 font-bold">Package not found.</div>;
 
-  if (isMobileView) {
-    return (
-      <MobilePackageDetailsView
-        pkg={pkg}
-        bookingLoading={bookingLoading}
-      />
-    );
-  }
-
   const totalAmount = (pkg.price + (pkg.type === 'expo' && selectedExpoPass ? selectedExpoPass.price : 0)) * passengers.length;
 
   return (
-    <main className="bg-[#E6ECF2] min-h-screen pt-28 pb-20 relative overflow-hidden" aria-label={`Package details for ${pkg.title}`}>
+    <main className="bg-[#E6ECF2] min-h-screen pt-24 md:pt-28 pb-16 md:pb-20 relative overflow-hidden" aria-label={`Package details for ${pkg.title}`}>
       <NeumorphicCornerContours />
       <TourPackageSchema pkg={pkg} />
 
@@ -906,7 +829,7 @@ export default function PackageDetails() {
                     </div>
 
                     {pkg.images && pkg.images.length > 1 && (
-                      <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                      <div className="flex flex-wrap gap-2.5 pb-2">
                         {pkg.images.map((img, idx) => (
                           <button
                             key={idx}
@@ -944,7 +867,7 @@ export default function PackageDetails() {
                       </div>
                       <div className="flex flex-col gap-3 shrink-0 w-full md:w-56">
                         <a
-                          href="tel:03154256263"
+                          href="tel:+923154256263"
                           className="bg-white text-[#111827] px-5 py-3 rounded-full font-extrabold text-xs hover:bg-orange-50 transition-all flex items-center justify-center gap-2 shadow-md"
                         >
                           <Phone size={14} /> <span>0315 425 6263</span>
@@ -979,6 +902,19 @@ export default function PackageDetails() {
                         </div>
                       )}
                     </div>
+
+                    <VerticalVideoShowcase
+                      title={pkg.title}
+                      priceLabel={`${pkg.currency || 'PKR'} ${pkg.price?.toLocaleString()}`}
+                      duration={pkg.duration}
+                      images={pkg.images}
+                      videoUrl={pkg.videoUrl}
+                      highlights={
+                        pkg.includedServices && pkg.includedServices.length > 0
+                          ? pkg.includedServices.slice(0, 4)
+                          : undefined
+                      }
+                    />
 
                     {university && (
                       <div className="neu-surface rounded-[28px] p-7 md:p-8">
@@ -1951,7 +1887,9 @@ export default function PackageDetails() {
               </div>
 
               <a
-                href={`https://wa.me/923154256263?text=${encodeURIComponent(`Hi, I would like to inquire about the package: ${pkg.title}`)}`}
+                href={`https://wa.me/923154256263?text=${encodeURIComponent(
+                  `Hi, I am interested in the ${pkg.title} for ${pkg.currency || 'PKR'} ${pkg.price.toLocaleString()}. Can we discuss?`
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3.5 mb-7 bg-[#10B981] hover:bg-[#059669] text-white rounded-full font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-[0_8px_20px_rgba(16,185,129,0.35)]"
@@ -1965,15 +1903,15 @@ export default function PackageDetails() {
                   Booking Help?
                 </p>
                 <a
-                  href="tel:03205004446"
+                  href="tel:+923154256263"
                   className="flex items-center space-x-3.5 p-3.5 neu-btn rounded-2xl"
                 >
                   <div className="w-10 h-10 neu-inset-sm rounded-xl flex items-center justify-center text-[#1E293B] shrink-0">
-                    <MessageCircle size={18} />
+                    <Phone size={18} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-slate-500">WhatsApp Support</p>
-                    <p className="text-sm font-extrabold text-[#111827]">0320 500 4446</p>
+                    <p className="text-[10px] font-bold text-slate-500">24/7 Helpline &amp; WhatsApp</p>
+                    <p className="text-sm font-extrabold text-[#111827]">0315 425 6263</p>
                   </div>
                 </a>
               </div>

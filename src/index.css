@@ -17,10 +17,14 @@
   html {
     background-color: #E6ECF2;
     scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
     @apply bg-[#E6ECF2] text-[#1E293B] antialiased;
+    overflow-x: clip;
+    max-width: 100%;
   }
   
   h1, h2, h3, h4 {

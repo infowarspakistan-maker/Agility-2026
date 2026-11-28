@@ -302,7 +302,7 @@ export default function VisaTracking() {
           <>
             {/* Multiple Applications Switcher */}
             {visaRequests.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar">
+              <div className="flex flex-wrap gap-2 py-1">
                 {visaRequests.map((item) => (
                   <button
                     key={item.id}

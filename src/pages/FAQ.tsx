@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, HelpCircle, Landmark, ShieldCheck, Map, Clock, ArrowRight } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
+import FAQSchema from '@/src/components/FAQSchema';
 
 interface FAQItem {
   question: string;
@@ -39,6 +40,22 @@ const FAQ_DATA: FAQSection[] = [
     title: 'Visa Services',
     icon: ShieldCheck,
     items: [
+      {
+        question: 'How to apply for a 1-year multiple-entry Umrah visa?',
+        answer: 'Submit your passport copy (minimum 6 months validity), 1 white-background photograph, and CNIC copy online with Agility Travels Lahore. Approved applicants receive a 365-day multiple-entry Saudi Tourist & Umrah e-visa (PKR 45,000) allowing up to 90 cumulative days of stay per year.'
+      },
+      {
+        question: 'What are the Nusuk app requirements?',
+        answer: 'Every pilgrim traveling for Umrah must install the official Nusuk mobile app and register using their passport number and issued Saudi visa number to book Umrah arrival time slots and Masjid an-Nabawi Rawdah (Riyadh ul-Jannah) permits.'
+      },
+      {
+        question: 'What is the Umrah visa only price 2026 without flight ticket?',
+        answer: 'Our 2026 Umrah Visa Only price from Lahore starts at PKR 56,000 (including Saudi medical insurance and BRN coordination). Land-only Umrah packages without flight tickets start from PKR 98,000.'
+      },
+      {
+        question: 'When does the Hajj Season Dhu al-Hijjah Umrah suspension apply in 2026?',
+        answer: 'Saudi authorities pause seasonal Umrah visa issuance in late Shawwal / Dhu al-Qi’dah ahead of Hajj operations, restricting Makkah access to official Hajj permit holders through mid-Dhu al-Hijjah before reopening cleanly for the new Umrah season.'
+      },
       {
         question: 'What documents are needed for a Saudi Arab Visa or Umrah Visa?',
         answer: 'Typically, for a Saudi Arab Visa (Tourist or Umrah), we require a clear scanned copy of your passport (first two pages), a white background photograph, and your CNIC copy. Call Agility Travels at 03154256263 for a customized document checklist based on your profile.'
@@ -125,44 +142,16 @@ function AccordionItem({ item, isOpen, onClick }: { item: FAQItem; isOpen: boole
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<string | null>(null);
 
-  useEffect(() => {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: FAQ_DATA.flatMap((section) =>
-        section.items.map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.answer
-          }
-        }))
-      )
-    };
-
-    const scriptId = 'faq-jsonld-schema';
-    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement('script');
-      script.id = scriptId;
-      script.type = 'application/ld+json';
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(schema);
-
-    return () => {
-      document.getElementById(scriptId)?.remove();
-    };
-  }, []);
-
   const toggle = (id: string) => {
     setOpenIndex(openIndex === id ? null : id);
   };
 
+  const flattenedFaqs = FAQ_DATA.flatMap((section) => section.items);
+
   return (
     <div className="min-h-screen bg-[#E6ECF2] pt-28 pb-20 px-4 relative overflow-hidden">
       <NeumorphicCornerContours />
+      <FAQSchema items={flattenedFaqs} id="faq-jsonld-schema" />
       <div className="max-w-4xl mx-auto relative z-10">
         <div className="text-center mb-14">
           <motion.div

@@ -6,7 +6,26 @@ import { ArrowLeft, CheckCircle2, MapPin, MessageCircle, Phone, ShieldCheck } fr
 import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { UserProfile } from '@/src/types';
 import VisaApplicationForm from '@/src/components/VisaApplicationForm';
+import FAQSchema, { FAQSchemaItem } from '@/src/components/FAQSchema';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
+
+const VISA_APPLICATION_FAQS: FAQSchemaItem[] = [
+  {
+    question: 'What documents are required for an Umrah Visa or Dubai Visit Visa online application?',
+    answer:
+      'For both Umrah Visa and Dubai / UAE Visit Visa applications from Pakistan, upload a clear scanned passport copy (minimum 6 months validity), 1 recent passport-size photograph with a pure white background, and your CNIC front and back scan.'
+  },
+  {
+    question: 'What if my documents are incomplete when applying online?',
+    answer:
+      'You can still submit your application to our priority visa query queue. Our form clearly highlights missing required uploads—such as your passport scan or white-background picture—so our Lahore visa desk can guide completion on WhatsApp.'
+  },
+  {
+    question: 'How to apply for a 1-year multiple-entry Umrah visa?',
+    answer:
+      'Select Saudi Arab E-Visa in the online form and upload your passport copy, 1 white-background photograph, and CNIC. Eligible applicants receive 365-day multiple-entry clearance in 3–4 working days.'
+  }
+];
 
 export default function VisaApplication() {
   const [searchParams] = useSearchParams();
@@ -37,6 +56,7 @@ export default function VisaApplication() {
   return (
     <main className="min-h-screen bg-[#E6ECF2] pt-28 pb-24 px-4 relative overflow-hidden">
       <NeumorphicCornerContours />
+      <FAQSchema items={VISA_APPLICATION_FAQS} id="faq-visa-application-schema" />
       <div className="max-w-5xl mx-auto relative z-10 space-y-8">
         {/* Top Back & Quick Status Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3">

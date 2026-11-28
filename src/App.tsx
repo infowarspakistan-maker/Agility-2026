@@ -5,7 +5,7 @@ import { auth, db } from '@/src/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { UserProfile } from '@/src/types';
 import { ToastProvider } from '@/src/components/layout/ToastContext';
-import { DeviceViewProvider, useDeviceView } from '@/src/context/DeviceViewContext';
+import { DeviceViewProvider } from '@/src/context/DeviceViewContext';
 import { ShieldCheck, FileText, Landmark, ArrowRight, Phone, MapPin, MessageCircle } from 'lucide-react';
 
 import Navbar from '@/src/components/layout/Navbar';
@@ -16,6 +16,7 @@ import ControlCenterTray from '@/src/components/layout/ControlCenterTray';
 import Home from '@/src/pages/Home';
 import ScrollToTop from '@/src/components/ScrollToTop';
 import SEOHandler from '@/src/components/SEOHandler';
+import ContextWhatsAppButton from '@/src/components/ContextWhatsAppButton';
 
 // Lazy-loaded routes for code splitting & fast initial paint
 const Packages = lazy(() => import('@/src/pages/Packages'));
@@ -34,6 +35,10 @@ const TripItinerary = lazy(() => import('@/src/pages/TripItinerary'));
 const VisaTracking = lazy(() => import('@/src/pages/VisaTracking'));
 const VisaApplication = lazy(() => import('@/src/pages/VisaApplication'));
 const Assistant = lazy(() => import('@/src/pages/Assistant'));
+const UmrahGoldenVisa = lazy(() => import('@/src/pages/UmrahGoldenVisa'));
+const UmrahWithoutTicket = lazy(() => import('@/src/pages/UmrahWithoutTicket'));
+const UmrahSuspensionPolicy = lazy(() => import('@/src/pages/UmrahSuspensionPolicy'));
+const NusukGuide2026 = lazy(() => import('@/src/pages/NusukGuide2026'));
 
 const RouteFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-[#E6ECF2]">
@@ -113,7 +118,7 @@ const INFO_CONTENT: Record<
       },
       {
         heading: '3. Data Inquiries',
-        body: 'You may request updates or deletion of your traveler profile records at any time by emailing contact@agilitytravels.pk or calling +92 315 425 6263.'
+        body: 'You may request updates or deletion of your traveler profile records at any time by emailing contact@agilitytravels.com or calling +92 315 425 6263.'
       }
     ]
   }
@@ -195,20 +200,58 @@ function PlaceholderRoute() {
   return <InfoPage kind="about" />;
 }
 
-const MOBILE_SHELL_PREFIXES = ['/packages', '/package/', '/login', '/profile', '/admin', '/blog', '/news'];
-
-function AppShell({ user, profile }: { user: User | null; profile: UserProfile | null }) {
-  const { isMobileView } = useDeviceView();
-  const { pathname } = useLocation();
-
-  const hasDedicatedMobileShell =
-    isMobileView &&
-    (pathname === '/' || MOBILE_SHELL_PREFIXES.some((prefix) => pathname.startsWith(prefix)));
-
+function NotFoundPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#E6ECF2] text-[#1E293B] font-sans selection:bg-orange-100 selection:text-orange-900">
-      {!hasDedicatedMobileShell && <Navbar />}
-      <main className={hasDedicatedMobileShell ? 'flex-grow' : 'flex-grow pb-24 md:pb-0'}>
+    <div className="min-h-[75vh] bg-[#E6ECF2] pt-28 pb-20 px-4 flex items-center justify-center">
+      <div className="max-w-xl w-full neu-surface-lg rounded-[2rem] p-8 md:p-12 text-center space-y-6">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 neu-surface-sm rounded-full text-[11px] font-extrabold uppercase tracking-widest text-[#C2410C]">
+          404 • Page Not Found
+        </span>
+        <h1 className="text-3xl md:text-4xl font-black text-[#111827] tracking-tight">
+          We couldn&apos;t find that route
+        </h1>
+        <p className="text-sm text-slate-600 font-medium leading-relaxed">
+          The page you requested may have moved or expired. Explore our 2026 Umrah packages, Dubai &amp; Saudi visit visas, or speak directly with our Lahore desk.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            to="/"
+            className="neu-orange-btn px-6 py-3 rounded-full text-white text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"
+          >
+            <span>Return Home</span>
+            <ArrowRight size={14} />
+          </Link>
+          <Link
+            to="/packages/umrah"
+            className="neu-btn px-6 py-3 rounded-full text-[#111827] text-xs font-extrabold uppercase tracking-wider"
+          >
+            Umrah Packages
+          </Link>
+          <Link
+            to="/packages/visa"
+            className="neu-btn px-6 py-3 rounded-full text-[#111827] text-xs font-extrabold uppercase tracking-wider"
+          >
+            Dubai &amp; Saudi Visas
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AppShell({
+  user,
+  profile,
+  authLoading,
+}: {
+  user: User | null;
+  profile: UserProfile | null;
+  authLoading: boolean;
+}) {
+  return (
+    <div className="min-h-screen flex flex-col bg-[#E6ECF2] text-[#1E293B] font-sans selection:bg-orange-100 selection:text-orange-900 overflow-x-clip">
+      <Navbar />
+      <main className="flex-grow pb-28 lg:pb-0">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -223,26 +266,51 @@ function AppShell({ user, profile }: { user: User | null; profile: UserProfile |
             <Route path="/trip" element={<TripItinerary />} />
             <Route path="/visa-status" element={<VisaTracking />} />
             <Route path="/visa-application" element={<VisaApplication />} />
+            <Route path="/umrah-golden-visa" element={<UmrahGoldenVisa />} />
+            <Route path="/umrah-without-ticket" element={<UmrahWithoutTicket />} />
+            <Route path="/umrah-suspension-2026" element={<UmrahSuspensionPolicy />} />
+            <Route path="/nusuk-umrah-2026" element={<NusukGuide2026 />} />
             <Route path="/assistant" element={<Assistant />} />
-            <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
-            <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+            <Route
+              path="/profile"
+              element={
+                authLoading ? (
+                  <RouteFallback />
+                ) : user ? (
+                  <Profile />
+                ) : (
+                  <Navigate to="/login" />
+                )
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                authLoading ? (
+                  <RouteFallback />
+                ) : profile?.role === 'admin' ? (
+                  <Admin />
+                ) : (
+                  <Navigate to="/" />
+                )
+              }
+            />
             <Route path="/login" element={<Auth />} />
             <Route path="/about" element={<InfoPage kind="about" />} />
             <Route path="/terms" element={<InfoPage kind="terms" />} />
             <Route path="/privacy" element={<InfoPage kind="privacy" />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/placeholder/:name" element={<PlaceholderRoute />} />
-            <Route path="*" element={<Navigate to="/" />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </main>
-      {!hasDedicatedMobileShell && (
-        <div className="mt-auto">
-          <Footer />
-        </div>
-      )}
-      {!hasDedicatedMobileShell && <MobileBottomNav />}
+      <div className="mt-auto">
+        <Footer />
+      </div>
+      <MobileBottomNav />
       <SupportChat />
+      <ContextWhatsAppButton />
       <ControlCenterTray />
     </div>
   );
@@ -289,23 +357,13 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#E6ECF2]">
-        <div className="w-20 h-20 rounded-3xl neu-surface flex items-center justify-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-[3px] border-[#DCE3EC] border-t-[#F97316]" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <ToastProvider>
       <DeviceViewProvider>
         <Router>
           <ScrollToTop />
           <SEOHandler />
-          <AppShell user={user} profile={profile} />
+          <AppShell user={user} profile={profile} authLoading={loading} />
         </Router>
       </DeviceViewProvider>
     </ToastProvider>

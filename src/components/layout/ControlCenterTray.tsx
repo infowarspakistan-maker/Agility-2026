@@ -61,7 +61,7 @@ export default function ControlCenterTray() {
       <button
         id="btn-control-center-trigger"
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-24 right-4 lg:bottom-8 lg:right-8 z-[9990] w-12 h-12 rounded-full neu-dark-panel text-white flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+        className="fixed bottom-24 right-4 lg:bottom-8 lg:right-8 z-[55] w-12 h-12 rounded-full neu-dark-panel text-white flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
         aria-label="Open Control Center & Settings"
         title="Quick Controls & Support Tray"
       >
@@ -76,7 +76,7 @@ export default function ControlCenterTray() {
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-[9995] transition-opacity duration-300"
+          className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-[95] transition-opacity duration-300"
           aria-hidden="true"
         />
       )}
@@ -84,7 +84,7 @@ export default function ControlCenterTray() {
       {/* Neumorphic Control Center Drawer (matching reference image_51d58333) */}
       <div
         ref={trayRef}
-        className={`fixed top-4 right-4 bottom-4 z-[9999] w-[320px] sm:w-[370px] max-w-[calc(100vw-2rem)] bg-[#E6ECF2] text-[#1E293B] rounded-[28px] shadow-2xl border border-white/70 overflow-hidden flex flex-col transition-transform duration-300 ease-out transform ${
+        className={`fixed top-4 right-4 bottom-4 z-[99] w-[320px] sm:w-[370px] max-w-[calc(100vw-2rem)] bg-[#E6ECF2] text-[#1E293B] rounded-[28px] shadow-2xl border border-white/70 overflow-hidden flex flex-col transition-transform duration-300 ease-out transform ${
           isOpen ? 'translate-x-0' : 'translate-x-[120%]'
         }`}
         aria-label="Control Tray Panel"
@@ -166,7 +166,7 @@ export default function ControlCenterTray() {
             </div>
 
             <a
-              href="tel:03154256263"
+              href="tel:+923154256263"
               onClick={() => setIsOpen(false)}
               className="w-full p-3.5 neu-btn rounded-2xl flex items-center justify-between text-[#111827]"
             >

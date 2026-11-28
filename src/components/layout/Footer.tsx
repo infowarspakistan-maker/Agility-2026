@@ -64,13 +64,14 @@ export default function Footer() {
             <h4 className="text-white font-bold text-sm tracking-wide">Discovery</h4>
             <ul className="space-y-3 text-sm">
               <li><Link to="/packages/umrah" className="hover:text-[#F97316] transition-colors">Umrah Packages</Link></li>
+              <li><Link to="/umrah-golden-visa" className="hover:text-[#F97316] transition-colors">1-Year Umrah Golden Visa</Link></li>
+              <li><Link to="/umrah-without-ticket" className="hover:text-[#F97316] transition-colors">Umrah Without Ticket 2026</Link></li>
+              <li><Link to="/nusuk-umrah-2026" className="hover:text-[#F97316] transition-colors">Nusuk App Requirements 2026</Link></li>
+              <li><Link to="/umrah-suspension-2026" className="hover:text-[#F97316] transition-colors">2026 Dhu al-Hijjah Rules</Link></li>
               <li><Link to="/packages/haj" className="hover:text-[#F97316] transition-colors">Haj 2026 Registry</Link></li>
-              <li><Link to="/packages/domestic-group" className="hover:text-[#F97316] transition-colors">Northern Pakistan</Link></li>
-              <li><Link to="/packages/visa" className="hover:text-[#F97316] transition-colors">Visa Services</Link></li>
+              <li><Link to="/packages/visa" className="hover:text-[#F97316] transition-colors">Dubai &amp; Saudi Visa Services</Link></li>
               <li><Link to="/packages/study-abroad" className="hover:text-[#F97316] transition-colors">Study Abroad</Link></li>
               <li><Link to="/rituals" className="hover:text-[#F97316] transition-colors">Umrah &amp; Haj Ritual Guide</Link></li>
-              <li><Link to="/blog" className="hover:text-[#F97316] transition-colors">Travel Guides &amp; Blog</Link></li>
-              <li><Link to="/news" className="hover:text-[#F97316] transition-colors">Travel Alerts &amp; News</Link></li>
             </ul>
           </div>
 
@@ -123,8 +124,8 @@ export default function Footer() {
               </li>
               <li className="flex items-center space-x-3">
                 <Mail size={17} className="text-[#F97316] shrink-0" />
-                <a href="mailto:contact@agilitytravels.pk" className="hover:text-white transition-colors">
-                  contact@agilitytravels.pk
+                <a href="mailto:contact@agilitytravels.com" className="hover:text-white transition-colors">
+                  contact@agilitytravels.com
                 </a>
               </li>
             </ul>

@@ -6,7 +6,7 @@ import { Resend } from 'resend';
 import dotenv from 'dotenv';
 import Stripe from 'stripe';
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
+import { getFirestore, collection, getDocs, doc, getDoc } from "firebase/firestore";
 import fs from "fs";
 import { GoogleGenAI, Type } from "@google/genai";
 
@@ -551,110 +551,528 @@ Output a JSON response with the following structure exactly:
     }
   });
 
-  const ROUTE_SEO_MAP: Record<string, { title: string; description: string; keywords: string }> = {
+  interface ServerRouteSEO {
+    title: string;
+    description: string;
+    keywords: string;
+    noindex?: boolean;
+    ogType?: string;
+    products?: Array<{
+      id: string;
+      name: string;
+      description: string;
+      price: number;
+      url: string;
+      duration?: string;
+    }>;
+  }
+
+  const ROUTE_SEO_MAP: Record<string, ServerRouteSEO> = {
     '/': {
-      title: 'Agility Travels | Premium Umrah, Saudi Arab & Dubai Visa Packages',
-      description: 'Book customized Umrah packages, Saudi Arab Visa, Dubai Visit visa, and Study in Finland with Agility Travels. Call 03154256263 for premium travel guidance today!',
-      keywords: 'Umrah Visa, Saudi Arab Visa, Dubai Visit visa, UAE visa, study in Finland, study abroad, Agility Travels, premium pilgrimage'
-    },
-    '/packages/umrah': {
-      title: 'Umrah Visa & Premium Packages 2026 Lahore | Agility Travels',
-      description: 'Book luxury Umrah packages with 5-star hotels. Get your Umrah Visa or Saudi Arab Visa processed quickly from Lahore. Call Agility Travels at 03154256263.',
-      keywords: 'Umrah Visa, Saudi Arab Visa, Umrah 2026, premium Umrah packages, luxury Umrah, 5 star hotels Makkah Madinah, Umrah visa Pakistan'
-    },
-    '/packages/haj': {
-      title: 'Haj 2026 Packages & Expert Pilgrim Guide | Agility Travels',
-      description: 'Register for VIP Haj 2026 with certified guidance. Call Agility Travels at 03154256263 for premium Mina tents and flight bookings. Secure your spot now.',
-      keywords: 'Haj 2026 registration, VIP Haj packages, Haj guides, government scheme Haj, private Haj package'
-    },
-    '/packages/domestic-group': {
-      title: 'Domestic & International Tours Lahore | Agility Travels',
-      description: 'Explore Dubai, Malaysia, and Northern Pakistan with custom group adventures. Call Agility Travels at 03154256263 to plan your dream holiday today!',
-      keywords: 'Dubai Visit visa, international tours, family holiday packages, Northern Pakistan tours, corporate adventure travel'
-    },
-    '/packages/visa': {
-      title: 'Dubai, Saudi Arab & UAE Visa Services Lahore | Agility Travels',
-      description: 'Get your Dubai Visit visa, Saudi Arab Visa, or UAE visa fast from Lahore. Trusted processing and expert guidance. Call Agility Travels at 03154256263.',
-      keywords: 'Dubai visa Lahore, Saudi Arab Visa, UAE visa, Dubai Visit visa, Malaysia visa, Umrah Visa, fast visa processing Pakistan'
-    },
-    '/packages/expo': {
-      title: 'Global EXPO & Business Travel Packages | Agility Travels',
-      description: 'Seamless business travel for global corporate expos and trade shows. Call Agility Travels at 03154256263 for hotel, flight, and trade pass bookings.',
-      keywords: 'Corporate travel agency, international business tours, trade expo packages, Canton fair booking'
-    },
-    '/packages/study-abroad': {
-      title: 'Study in Finland & International Student Visas | Agility Travels',
-      description: 'Expert admission and student visa guidance for Study in Finland, UK, USA, and Canada. Call Agility Travels at 03154256263 to unlock your educational future.',
-      keywords: 'Study in Finland, study abroad, student visa, study in Canada, university admissions counselor, Finland student visa'
-    },
-    '/faq': {
-      title: 'FAQs & Travel Requirements Guide | Agility Travels',
-      description: 'Find answers on Umrah requirements, Saudi Arab Visa, and Dubai visa documents. Call Agility Travels at 03154256263 for 24/7 travel support.',
-      keywords: 'Umrah requirements, Saudi Arab Visa documents, Dubai visa validity, travel insurance, flight cancellation'
-    },
-    '/contact': {
-      title: 'Contact Agility Travels Lahore | 24/7 Support Desk',
-      description: 'Have a travel question? Contact Agility Travels Lahore at 03154256263 or visit us. Let our experts plan your Umrah, Visa, or Study Abroad trip today!',
-      keywords: 'Agility Travels contact number, travel agent Lahore, WhatsApp travel help, booking address Lahore'
-    },
-    '/blog': {
-      title: 'Travel News, Insights & Guides | Agility Travels Blog',
-      description: 'Stay updated with the latest travel insights, visa processing tips, and corporate news from Agility Travels.',
-      keywords: 'travel blog, Umrah guide, Dubai visa tips, study abroad news, Agility Travels insights'
+      title: 'Agility Travels | Umrah, Visa & Global Tour Experts',
+      description: 'Book Umrah packages, Saudi & Dubai visit visas, Study in Finland admissions, and Northern Pakistan tours with Agility Travels. Call 0315 425 6263 today.',
+      keywords: 'Umrah packages Lahore, Saudi Arab visa, Dubai visit visa, UAE visa, Study in Finland, Haj 2026, Northern Pakistan tours, Agility Travels',
+      products: [
+        {
+          id: '7-day-budget-umrah',
+          name: '7-Day Budget Umrah Package',
+          description: '7-day all-inclusive Umrah package from Lahore with visa, return flights, hotel, and Saudi AC transport.',
+          price: 195000,
+          url: '/packages/umrah',
+          duration: '7 Days'
+        },
+        {
+          id: '1-year-umrah-golden-visa',
+          name: '1-Year Multiple-Entry Umrah Golden Visa',
+          description: '365-day multiple-entry Saudi Tourist & Umrah e-visa with 90-day max stay rules.',
+          price: 45000,
+          url: '/umrah-golden-visa',
+          duration: '365 Days'
+        },
+        {
+          id: 'dubai-visit-visa-30',
+          name: 'Dubai Visit Visa (UAE) 30 Days',
+          description: 'Express 24-48 hour UAE Dubai Tourist Visa processed from Lahore.',
+          price: 29500,
+          url: '/packages/visa',
+          duration: '30 Days'
+        }
+      ]
     },
     '/packages/all': {
       title: 'All Travel Packages & Visa Services | Agility Travels',
-      description: 'Explore our complete catalog of Umrah packages, international holiday tours, study abroad programs, and fast-track visa services.',
-      keywords: 'travel packages, all tours, visa services, Agility Travels catalog'
+      description: 'Browse all Umrah packages, Haj 2026 deals, Saudi & Dubai visit visas, Corporate Expo tours, and Study Abroad programs. Book online or call 0315 425 6263.',
+      keywords: 'travel packages Pakistan, all tours Lahore, visa services, Umrah packages, Agility Travels catalog'
+    },
+    '/packages/umrah': {
+      title: 'Umrah Packages & Visa 2026 Lahore | Agility Travels',
+      description: 'Book 5-star Umrah packages from Lahore with Haram courtyard hotels, private transfers, and fast Umrah visa processing. Call 0315 425 6263 to reserve.',
+      keywords: 'Umrah Visa, Saudi Arab Visa, Umrah 2026, luxury Umrah packages Lahore, 5 star hotels Makkah Madinah',
+      products: [
+        {
+          id: '7-day-budget-umrah',
+          name: '7-Day Budget Umrah Package (Lahore)',
+          description: '7-day Umrah package from Lahore including visa, return flights, hotel, and Saudi AC transport.',
+          price: 195000,
+          url: '/packages/umrah',
+          duration: '7 Days'
+        },
+        {
+          id: '15-day-luxury-umrah',
+          name: '15-Day Luxury 5-Star Umrah Package (Lahore)',
+          description: '15-day 5-star Clock Tower & Courtyard Umrah package with direct flights and private transport.',
+          price: 465000,
+          url: '/packages/umrah',
+          duration: '15 Days'
+        }
+      ]
+    },
+    '/packages/haj': {
+      title: 'Haj 2026 Packages & Pilgrim Guide | Agility Travels',
+      description: 'Register early for VIP Haj 2026 packages with certified scholars, premium Mina tents, and direct flights from Pakistan. Call 0315 425 6263 today.',
+      keywords: 'Haj 2026 registration, VIP Haj packages Pakistan, private Haj package, Haj guidance Lahore'
+    },
+    '/packages/domestic-group': {
+      title: 'Northern Pakistan & Group Tours | Agility Travels',
+      description: 'Explore Hunza, Skardu, Swat, and international group holidays with experienced guides and verified hotels. Book your trip at 0315 425 6263.',
+      keywords: 'Northern Pakistan tours, Hunza tour packages, Skardu group tours, family holiday packages Lahore'
+    },
+    '/packages/visa': {
+      title: 'Dubai, Saudi & UAE Visa Services | Agility Travels',
+      description: 'Apply for Dubai Visit Visa (30/60 days), Saudi Tourist & Business E-Visa, and Schengen guidance fast from Lahore. Call 0315 425 6263 now.',
+      keywords: 'Dubai visa Lahore, Saudi Arab Visa, UAE visit visa, Malaysia visa, fast visa processing Pakistan',
+      products: [
+        {
+          id: 'dubai-30-day-visa',
+          name: 'Dubai Tourist Visa 30 Days (UAE)',
+          description: '24-48 hour Dubai Visit Visa from Lahore with transparent PKR pricing.',
+          price: 29500,
+          url: '/packages/visa',
+          duration: '30 Days'
+        },
+        {
+          id: 'dubai-60-day-visa',
+          name: 'Dubai Tourist Visa 60 Days (UAE)',
+          description: 'Extended 60-day UAE visit and family tourist visa processed from Lahore.',
+          price: 44000,
+          url: '/packages/visa',
+          duration: '60 Days'
+        },
+        {
+          id: '1-year-saudi-evisa',
+          name: '1-Year Multiple-Entry Saudi Tourist & Umrah Visa',
+          description: '365-day multiple entry Saudi e-visa with 90-day max stay rules.',
+          price: 45000,
+          url: '/umrah-golden-visa',
+          duration: '365 Days'
+        }
+      ]
+    },
+    '/packages/expo': {
+      title: 'Global EXPO & Corporate Business Travel | Agility Travels',
+      description: 'Book exhibitor stalls, trade show badges, business flights, and executive stays for GITEX and global expos. Contact Agility Travels at 0315 425 6263.',
+      keywords: 'Corporate travel agency Lahore, GITEX travel package, international business tours, trade expo delegations'
+    },
+    '/packages/study-abroad': {
+      title: 'Study in Finland & Student Visas | Agility Travels',
+      description: 'Get expert admission placement and student visa support for Finland, UK, Germany, and Europe. Book a pathway consultation at 0315 425 6263.',
+      keywords: 'Study in Finland, study abroad consultant Lahore, Finland student visa, European university admissions'
+    },
+    '/visa-application': {
+      title: 'Apply Online for Umrah & UAE Visit Visa | Agility Travels',
+      description: 'Submit your Umrah Visa or Dubai / UAE Visit Visa online with required documents (Passport scan, 1 white-background picture, CNIC) or add a visa query instantly.',
+      keywords: 'Umrah Visa online apply, UAE Visit Visa online, Dubai visa documents, white background passport photo, Agility Travels'
+    },
+    '/visa-status': {
+      title: 'Live Visa Status Tracker | Agility Travels',
+      description: 'Check real-time embassy and e-visa application milestones with Agility Travels.',
+      keywords: 'visa status tracker, Saudi visa tracking, Dubai visa status'
+    },
+    '/umrah-golden-visa': {
+      title: '1-Year Multiple Entry Umrah Visa Pakistan | Agility Travels',
+      description: 'Check 365 day Umrah visa cost Lahore, 90 day stay rules, and Nusuk requirements for the 1-year multiple-entry Saudi Golden Visa. Call 0315 425 6263.',
+      keywords: '1 year multiple entry Umrah visa Pakistan, 365 day Umrah visa cost Lahore, Umrah visa 90 day stay rules, Nusuk app requirements',
+      products: [
+        {
+          id: 'umrah-golden-visa-365',
+          name: '1-Year Multiple-Entry Umrah Golden Visa (365 Days)',
+          description: '365-day Saudi multiple-entry tourist & Umrah e-visa from Lahore allowing up to 90 days stay per year.',
+          price: 45000,
+          url: '/umrah-golden-visa',
+          duration: '365 Days'
+        }
+      ]
+    },
+    '/umrah-without-ticket': {
+      title: 'Umrah Package Without Ticket & Visa Only 2026 | Agility',
+      description: 'Book Umrah package from Lahore without ticket or check Umrah visa only price 2026 (PKR 56,000) with Makkah/Madinah BRN hotels and transport.',
+      keywords: 'Umrah package from Lahore without ticket, Umrah visa only price 2026, land only Umrah Lahore, Umrah visa BRN',
+      products: [
+        {
+          id: 'umrah-visa-only-2026',
+          name: 'Umrah Visa Only Price 2026 (Without Ticket)',
+          description: 'Official 2026 Saudi Umrah e-visa filing from Lahore with mandatory Saudi health insurance.',
+          price: 56000,
+          url: '/umrah-without-ticket',
+          duration: '90 Days'
+        },
+        {
+          id: 'umrah-land-only-14d',
+          name: '14-Day Economy Land-Only Umrah Package (Without Ticket)',
+          description: 'Visa, Makkah & Madinah hotels, and AC intercity transport without airfare.',
+          price: 118000,
+          url: '/umrah-without-ticket',
+          duration: '14 Days'
+        }
+      ]
+    },
+    '/umrah-suspension-2026': {
+      title: 'Hajj Season Dhu al-Hijjah Umrah Suspensions 2026 | Agility',
+      description: 'Latest 2026 Hajj season Dhu al-Hijjah Umrah visa cutoff dates, Nusuk rules, and post-Hajj Umrah pre-booking packages from Lahore.',
+      keywords: 'Hajj Season Dhu al-Hijjah Umrah Suspensions 2026, Umrah last date 2026 Pakistan, post Hajj Umrah booking'
+    },
+    '/nusuk-umrah-2026': {
+      title: 'Nusuk App Requirements for Umrah 2026 | Agility Travels',
+      description: 'Step-by-step guide to Nusuk app requirements for Umrah 2026, Rawdah permit registration, QR checkpoints, and Saudi e-visa linking from Lahore.',
+      keywords: 'Nusuk app requirements for Umrah 2026, Rawdah permit booking Pakistan, Nusuk Umrah 2026 guide'
+    },
+    '/rituals': {
+      title: 'Step-by-Step Umrah & Haj Ritual Guide | Agility Travels',
+      description: 'Follow our interactive Umrah and Haj ritual checklist with Ihram, Tawaf, Sa’i, and essential Duas. Prepare with confidence before departure.',
+      keywords: 'Umrah ritual guide, step by step Umrah, Haj guide, Tawaf and Sai checklist, Ihram rules'
+    },
+    '/faq': {
+      title: 'Travel FAQs & Visa Requirements | Agility Travels',
+      description: 'Find clear answers on Umrah passport validity, Saudi & Dubai visa documents, vaccinations, and payment policies. Call 0315 425 6263 for help.',
+      keywords: 'Umrah requirements, Saudi Arab Visa documents, Dubai visa processing time, Agility Travels FAQ'
+    },
+    '/contact': {
+      title: 'Contact Agility Travels Johar Town Lahore | 24/7 Desk',
+      description: 'Visit Agility Travels at 2nd Floor 315 Block N, Johar Town, Lahore or call 0315 425 6263 on WhatsApp for instant Umrah, visa, and tour quotes.',
+      keywords: 'Agility Travels contact number, travel agency Johar Town Lahore, WhatsApp travel help, Lahore office map'
+    },
+    '/assistant': {
+      title: '24/7 Travel & Visa Concierge Desk | Agility Travels',
+      description: 'Get instant answers on Umrah packages, visa document checklists, and custom itineraries with the Agility Travels smart concierge.',
+      keywords: 'travel assistant, visa document help, Umrah inquiry desk, Agility Travels support'
+    },
+    '/blog': {
+      title: 'Travel Guides, Tips & Insights | Agility Travels',
+      description: 'Read practical Umrah preparation checklists, Study in Finland guides, Dubai visa tips, and travel insights curated by Agility Travels Lahore.',
+      keywords: 'travel guides Pakistan, Umrah preparation tips, Dubai travel blog, study abroad guides'
+    },
+    '/news': {
+      title: 'Travel Alerts & Visa Policy Updates | Agility Travels',
+      description: 'Stay informed on Saudi Umrah regulations, UAE visa updates, flight schedules, and embassy announcements curated daily by Agility Travels.',
+      keywords: 'Saudi visa news, UAE visa updates, Umrah policy alerts, travel advisories Pakistan'
+    },
+    '/about': {
+      title: 'About Agility Travels Lahore | Trusted Since 2018',
+      description: 'Learn how Agility Travels serves 10,000+ travelers from Johar Town, Lahore across Umrah, Haj, global visas, corporate expos, and study abroad.',
+      keywords: 'About Agility Travels, Lahore travel agency since 2018, licensed travel consultant Pakistan'
+    },
+    '/terms': {
+      title: 'Terms of Service & Booking Policy | Agility Travels',
+      description: 'Review Agility Travels booking terms, refund timelines, passport requirements, and travel service policies for packages and visas.',
+      keywords: 'Agility Travels terms of service, booking cancellation policy, Umrah refund policy'
+    },
+    '/privacy': {
+      title: 'Privacy Policy & Data Protection | Agility Travels',
+      description: 'Learn how Agility Travels protects your passport copies, personal travel records, and booking details with strict confidentiality.',
+      keywords: 'Agility Travels privacy policy, travel document security, passport data protection'
+    },
+    '/login': {
+      title: 'Traveler Portal Sign-In | Agility Travels',
+      description: 'Sign in securely to view bookings, track visa status, and manage travel documents with Agility Travels.',
+      keywords: 'Agility Travels login, traveler portal',
+      noindex: true
+    },
+    '/profile': {
+      title: 'My Profile & Bookings | Agility Travels',
+      description: 'Manage your active bookings, upload travel documents, and track visa requests in your Agility Travels portal.',
+      keywords: 'my travels dashboard, user booking record',
+      noindex: true
+    },
+    '/wallet': {
+      title: 'Travel Document Wallet | Agility Travels',
+      description: 'Access your securely stored passports, visas, and travel vouchers.',
+      keywords: 'document wallet, digital visa vault',
+      noindex: true
+    },
+    '/trip': {
+      title: 'My Trip Itinerary | Agility Travels',
+      description: 'View and export your confirmed daily flights, hotels, and travel schedule.',
+      keywords: 'trip itinerary, travel schedule',
+      noindex: true
+    },
+    '/admin': {
+      title: 'Admin Operations Cockpit | Agility Travels',
+      description: 'Internal agency operations and booking administration.',
+      keywords: 'admin dashboard',
+      noindex: true
     }
   };
 
+  function escapeHtmlAttr(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function buildServerJsonLd(
+    domain: string,
+    canonicalUrl: string,
+    seoData: ServerRouteSEO,
+    dynamicPackage: any | null
+  ) {
+    const travelAgencyNode = {
+      '@type': ['TravelAgency', 'LocalBusiness'],
+      '@id': `${domain}/#organization`,
+      name: 'Agility Travels',
+      alternateName: 'Agility Travels - Umrah & Dubai Visas Johar Town',
+      image: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200',
+      url: domain,
+      email: 'contact@agilitytravels.com',
+      telephone: '+923154256263',
+      priceRange: 'PKR 29,500 - PKR 1,500,000',
+      hasMap: 'https://maps.app.goo.gl/24hdbwgyJhLuvWg97',
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 31.4697,
+        longitude: 74.2728
+      },
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '09:00',
+        closes: '18:00'
+      },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '2nd Floor 315 Block N, Johar Town',
+        addressLocality: 'Lahore',
+        addressRegion: 'Punjab',
+        postalCode: '54782',
+        addressCountry: 'PK'
+      },
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          telephone: '+923154256263',
+          contactType: 'customer service',
+          contactOption: 'WhatsAppAvailable',
+          areaServed: 'PK',
+          availableLanguage: ['English', 'Urdu', 'Arabic']
+        },
+        {
+          '@type': 'ContactPoint',
+          telephone: '+924232334872',
+          contactType: 'landline office'
+        }
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: '2026 Umrah Packages & UAE/Saudi Visa Services',
+        itemListElement: [
+          {
+            '@type': 'Offer',
+            name: '7-Day Budget Umrah Package',
+            price: 195000,
+            priceCurrency: 'PKR',
+            url: `${domain}/packages/umrah`
+          },
+          {
+            '@type': 'Offer',
+            name: '15-Day Luxury 5-Star Umrah Package',
+            price: 465000,
+            priceCurrency: 'PKR',
+            url: `${domain}/packages/umrah`
+          },
+          {
+            '@type': 'Offer',
+            name: '1-Year Multiple-Entry Umrah Golden Visa',
+            price: 45000,
+            priceCurrency: 'PKR',
+            url: `${domain}/umrah-golden-visa`
+          },
+          {
+            '@type': 'Offer',
+            name: 'Umrah Visa Only Price 2026 (Without Ticket)',
+            price: 56000,
+            priceCurrency: 'PKR',
+            url: `${domain}/umrah-without-ticket`
+          },
+          {
+            '@type': 'Offer',
+            name: 'Dubai Visit Visa (UAE) 30 Days',
+            price: 29500,
+            priceCurrency: 'PKR',
+            url: `${domain}/packages/visa`
+          }
+        ]
+      },
+      description: seoData.description,
+      sameAs: [
+        'https://www.facebook.com/agilitytravels29',
+        'https://www.instagram.com/agilitytravels29',
+        'https://www.tiktok.com/@agilitytravels'
+      ]
+    };
+
+    const graph: any[] = [travelAgencyNode];
+
+    if (dynamicPackage) {
+      graph.push({
+        '@type': ['Product', 'TouristTrip'],
+        '@id': `${canonicalUrl}#package`,
+        name: dynamicPackage.title || dynamicPackage.packageName,
+        description: dynamicPackage.description || seoData.description,
+        category: dynamicPackage.category || 'Travel Package',
+        sku: dynamicPackage.id,
+        image:
+          Array.isArray(dynamicPackage.images) && dynamicPackage.images.length > 0
+            ? dynamicPackage.images
+            : ['https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200'],
+        brand: {
+          '@type': ['TravelAgency', 'LocalBusiness'],
+          name: 'Agility Travels',
+          alternateName: 'Agility Travels - Umrah & Dubai Visas Johar Town',
+          url: domain
+        },
+        offers: {
+          '@type': 'Offer',
+          url: canonicalUrl,
+          price: dynamicPackage.price || 0,
+          priceCurrency: dynamicPackage.currency || 'PKR',
+          priceValidUntil: '2027-12-31',
+          availability:
+            typeof dynamicPackage.inventoryCount === 'number' && dynamicPackage.inventoryCount <= 0
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+          seller: {
+            '@type': 'TravelAgency',
+            name: 'Agility Travels',
+            url: domain
+          }
+        }
+      });
+    } else if (seoData.products && seoData.products.length > 0) {
+      for (const item of seoData.products) {
+        graph.push({
+          '@type': 'Product',
+          '@id': `${domain}${item.url}#${item.id}`,
+          name: item.name,
+          description: item.description,
+          category: 'Travel & Visa Services',
+          image: `${domain}/icon-512.jpg`,
+          brand: {
+            '@type': ['TravelAgency', 'LocalBusiness'],
+            name: 'Agility Travels',
+            alternateName: 'Agility Travels - Umrah & Dubai Visas Johar Town',
+            url: domain
+          },
+          offers: {
+            '@type': 'Offer',
+            url: `${domain}${item.url}`,
+            price: item.price,
+            priceCurrency: 'PKR',
+            priceValidUntil: '2027-12-31',
+            availability: 'https://schema.org/InStock',
+            seller: {
+              '@type': ['TravelAgency', 'LocalBusiness'],
+              name: 'Agility Travels - Umrah & Dubai Visas Johar Town',
+              telephone: '+923154256263'
+            }
+          }
+        });
+      }
+    }
+
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${domain}/`
+        },
+        ...(canonicalUrl !== `${domain}/`
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: seoData.title.split('|')[0].trim(),
+                item: canonicalUrl
+              }
+            ]
+          : [])
+      ]
+    });
+
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': graph
+    });
+  }
+
   app.get("/sitemap.xml", async (req, res) => {
     res.header("Content-Type", "application/xml");
-    
-    // Fallback static URL list in case Firebase connection fails
-    const staticUrls = [
-      "",
-      "/faq",
-      "/contact",
-      "/about",
-      "/login",
-      "/blog",
-      "/packages/umrah",
-      "/packages/haj",
-      "/packages/expo",
-      "/packages/visa",
-      "/packages/study-abroad",
-      "/packages/domestic-group",
+
+    const staticEntries = [
+      { path: "/", changefreq: "daily", priority: "1.0" },
+      { path: "/packages/all", changefreq: "daily", priority: "0.9" },
+      { path: "/packages/umrah", changefreq: "daily", priority: "0.9" },
+      { path: "/packages/haj", changefreq: "weekly", priority: "0.8" },
+      { path: "/packages/visa", changefreq: "daily", priority: "0.9" },
+      { path: "/visa-application", changefreq: "daily", priority: "0.9" },
+      { path: "/umrah-golden-visa", changefreq: "weekly", priority: "0.9" },
+      { path: "/umrah-without-ticket", changefreq: "weekly", priority: "0.9" },
+      { path: "/umrah-suspension-2026", changefreq: "weekly", priority: "0.8" },
+      { path: "/nusuk-umrah-2026", changefreq: "weekly", priority: "0.9" },
+      { path: "/packages/study-abroad", changefreq: "weekly", priority: "0.8" },
+      { path: "/packages/expo", changefreq: "weekly", priority: "0.8" },
+      { path: "/packages/domestic-group", changefreq: "weekly", priority: "0.8" },
+      { path: "/rituals", changefreq: "monthly", priority: "0.7" },
+      { path: "/about", changefreq: "monthly", priority: "0.7" },
+      { path: "/contact", changefreq: "monthly", priority: "0.8" },
+      { path: "/faq", changefreq: "weekly", priority: "0.7" },
+      { path: "/news", changefreq: "daily", priority: "0.7" },
+      { path: "/blog", changefreq: "daily", priority: "0.7" },
+      { path: "/terms", changefreq: "yearly", priority: "0.3" },
+      { path: "/privacy", changefreq: "yearly", priority: "0.3" }
     ];
-    
+
     const domain = "https://agilitytravels.com";
-    
-    let dynamicUrls: string[] = [];
+    const today = new Date().toISOString().split('T')[0];
+
+    const dynamicEntries: Array<{ path: string; changefreq: string; priority: string }> = [];
     try {
       const db = getFirestoreDb();
       if (db) {
         const querySnapshot = await getDocs(collection(db, "packages"));
-        querySnapshot.forEach((doc) => {
-          dynamicUrls.push(`/package/${doc.id}`);
+        querySnapshot.forEach((d) => {
+          dynamicEntries.push({ path: `/package/${d.id}`, changefreq: "weekly", priority: "0.8" });
         });
         const blogSnapshot = await getDocs(collection(db, "blogs"));
-        blogSnapshot.forEach((doc) => {
-          dynamicUrls.push(`/blog/${doc.id}`);
+        blogSnapshot.forEach((d) => {
+          dynamicEntries.push({ path: `/blog/${d.id}`, changefreq: "weekly", priority: "0.6" });
         });
       }
     } catch (err) {
       console.error("Failed to fetch dynamic items for sitemap.xml:", err);
     }
-    
-    const allUrls = [...staticUrls, ...dynamicUrls];
+
+    const allEntries = [...staticEntries, ...dynamicEntries];
     const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allUrls.map(urlPath => `  <url>
-    <loc>${domain}${urlPath}</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>${urlPath === "" ? "daily" : "weekly"}</changefreq>
-    <priority>${urlPath === "" ? "1.0" : urlPath.startsWith("/package/") ? "0.8" : "0.5"}</priority>
+${allEntries.map(entry => `  <url>
+    <loc>${domain}${entry.path}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
   </url>`).join("\n")}
 </urlset>`;
 
@@ -665,6 +1083,12 @@ ${allUrls.map(urlPath => `  <url>
     res.header("Content-Type", "text/plain");
     res.send(`User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /profile
+Disallow: /wallet
+Disallow: /trip
+Disallow: /login
+Disallow: /api/
 
 Sitemap: https://agilitytravels.com/sitemap.xml
 `);
@@ -679,63 +1103,120 @@ Sitemap: https://agilitytravels.com/sitemap.xml
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    // Serve static files with aggressive caching (1 year for assets since Vite hashes them)
+    // Serve static assets with index: false so "/" also passes through dynamic SSR meta & schema injection
     app.use(express.static(distPath, {
+      index: false,
       maxAge: '1y',
       etag: true,
       immutable: true,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html')) {
-          // Keep HTML fresh so users get the latest app version
           res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         } else if (filePath.endsWith('.json') || filePath.endsWith('.xml') || filePath.endsWith('.txt')) {
-          // Dynamic configurations and sitemaps can be cached briefly (1 hour)
           res.setHeader('Cache-Control', 'public, max-age=3600');
         }
       }
     }));
-    
-    // Server-side meta tag injection handler for SSR / Googlebot / crawlers
+
+    // Server-side meta tag, canonical, JSON-LD, and hard-404 handler
     app.get('*', async (req, res) => {
       const indexPath = path.join(distPath, 'index.html');
+      const domain = 'https://agilitytravels.com';
+      const normalizedPath = req.path !== '/' ? req.path.replace(/\/+$/, '') : '/';
+      const canonicalUrl = `${domain}${normalizedPath === '/' ? '/' : normalizedPath}`;
+
       try {
         let html = fs.readFileSync(indexPath, 'utf-8');
-        const seoData = ROUTE_SEO_MAP[req.path] || {
-          title: 'Agility Travels | Premium Umrah, Saudi Arab & Dubai Visa Packages',
-          description: 'Book customized Umrah packages, Saudi Arab Visa, Dubai Visit visa, and Study in Finland with Agility Travels. Call 03154256263 for premium travel guidance today!',
-          keywords: 'Umrah Visa, Saudi Arab Visa, Dubai Visit visa, UAE visa, study in Finland, study abroad, Agility Travels'
-        };
+        let statusCode = 200;
+        let seoData: ServerRouteSEO | undefined = ROUTE_SEO_MAP[normalizedPath];
+        let dynamicPackage: any | null = null;
 
-        // If it's a dynamic package or blog post route, try fetching from Firestore for perfect SSR title/description
-        if (req.path.startsWith('/package/') || req.path.startsWith('/blog/')) {
-          const parts = req.path.split('/');
-          const id = parts[2];
-          const coll = parts[1] === 'package' ? 'packages' : 'blogs';
-          const db = getFirestoreDb();
-          if (db && id) {
-            const docSnap = await getDocs(collection(db, coll));
-            // find matching doc
-            let foundData: any = null;
-            docSnap.forEach(d => {
-              if (d.id === id) foundData = d.data();
-            });
-            if (foundData) {
-              seoData.title = foundData.seoTitle || `${foundData.title || foundData.packageName} | Agility Travels`;
-              seoData.description = foundData.seoDescription || foundData.description || foundData.excerpt || seoData.description;
+        if (!seoData && (normalizedPath.startsWith('/package/') || normalizedPath.startsWith('/blog/'))) {
+          const parts = normalizedPath.split('/').filter(Boolean);
+          const id = parts[1];
+          const isPackage = parts[0] === 'package';
+          const coll = isPackage ? 'packages' : 'blogs';
+
+          if (parts.length !== 2 || !id) {
+            statusCode = 404;
+          } else {
+            seoData = {
+              title: isPackage
+                ? 'Custom Tour & Visa Package Details | Agility Travels'
+                : 'Travel Guide & Article | Agility Travels',
+              description: isPackage
+                ? 'View full itinerary, hotel inclusions, pricing, and instant booking options with Agility Travels Lahore. Call 0315 425 6263 to reserve.'
+                : 'Read expert travel guides, visa requirements, and pilgrimage advice from Agility Travels Lahore.',
+              keywords: isPackage
+                ? 'Dubai Visit visa, Umrah Visa, Study in Finland, tour package details, Agility Travels'
+                : 'travel guide, Umrah tips, visa article, Agility Travels',
+              ogType: isPackage ? 'product' : 'article'
+            };
+
+            const db = getFirestoreDb();
+            if (db) {
+              try {
+                const snap = await getDoc(doc(db, coll, id));
+                if (snap.exists()) {
+                  const foundData: any = { id: snap.id, ...snap.data() };
+                  if (isPackage) {
+                    dynamicPackage = foundData;
+                  }
+                  seoData.title = foundData.seoTitle || `${foundData.title || foundData.packageName} | Agility Travels`;
+                  seoData.description = foundData.seoDescription || foundData.description || foundData.excerpt || seoData.description;
+                } else {
+                  statusCode = 404;
+                }
+              } catch (dbErr) {
+                console.warn(`Firestore SSR lookup failed for ${coll}/${id}:`, dbErr);
+              }
             }
           }
+        } else if (!seoData && normalizedPath.startsWith('/placeholder/')) {
+          seoData = ROUTE_SEO_MAP['/about'];
+        } else if (!seoData) {
+          statusCode = 404;
         }
 
-        // Replace meta tags in HTML
-        html = html.replace(/<title>.*?<\/title>/, `<title>${seoData.title}</title>`);
-        html = html.replace(/<meta name="description" content=".*?"\s*\/?>/, `<meta name="description" content="${seoData.description}" />`);
-        html = html.replace(/<meta name="keywords" content=".*?"\s*\/?>/, `<meta name="keywords" content="${seoData.keywords}" />`);
-        html = html.replace(/<meta property="og:title" content=".*?"\s*\/?>/, `<meta property="og:title" content="${seoData.title}" />`);
-        html = html.replace(/<meta property="og:description" content=".*?"\s*\/?>/, `<meta property="og:description" content="${seoData.description}" />`);
-        html = html.replace(/<meta property="twitter:title" content=".*?"\s*\/?>/, `<meta property="twitter:title" content="${seoData.title}" />`);
-        html = html.replace(/<meta property="twitter:description" content=".*?"\s*\/?>/, `<meta property="twitter:description" content="${seoData.description}" />`);
+        if (statusCode === 404 || !seoData) {
+          statusCode = 404;
+          seoData = {
+            title: 'Page Not Found (404) | Agility Travels',
+            description: 'The requested page could not be found. Browse Umrah packages, Saudi & Dubai visit visas, or contact Agility Travels Lahore at 0315 425 6263.',
+            keywords: 'Agility Travels',
+            noindex: true
+          };
+        }
 
-        res.send(html);
+        const safeTitle = escapeHtmlAttr(seoData.title);
+        const safeDesc = escapeHtmlAttr(seoData.description);
+        const safeKeywords = escapeHtmlAttr(seoData.keywords);
+        const safeCanonical = escapeHtmlAttr(canonicalUrl);
+        const robotsContent = seoData.noindex ? 'noindex, nofollow' : 'index, follow';
+        const ogType = seoData.ogType || 'website';
+        const jsonLdString = buildServerJsonLd(domain, canonicalUrl, seoData, dynamicPackage);
+
+        html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+        html = html.replace(/<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDesc}" />`);
+        html = html.replace(/<meta name="keywords" content="[^"]*"\s*\/?>/i, `<meta name="keywords" content="${safeKeywords}" />`);
+        html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robotsContent}" />`);
+
+        html = html.replace(/<meta property="og:type" content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="${ogType}" />`);
+        html = html.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${safeCanonical}" />`);
+        html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`);
+        html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`);
+
+        html = html.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${safeCanonical}" />`);
+        html = html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`);
+        html = html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
+
+        html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${safeCanonical}" />`);
+        html = html.replace(
+          /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
+          `<script id="ssr-structured-data" type="application/ld+json">${jsonLdString}</script>`
+        );
+
+        res.status(statusCode).setHeader('Cache-Control', 'no-cache, no-store, must-revalidate').send(html);
       } catch (err) {
         console.error("SSR HTML Injection error:", err);
         res.sendFile(indexPath);

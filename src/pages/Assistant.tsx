@@ -104,7 +104,7 @@ export default function Assistant() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E6ECF2] text-[#111827] flex flex-col pt-28 pb-40 relative overflow-hidden">
+    <div className="min-h-screen bg-[#E6ECF2] text-[#111827] flex flex-col pt-24 md:pt-28 pb-56 lg:pb-40 relative overflow-hidden">
       <NeumorphicCornerContours />
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 space-y-5 relative z-10">
         {/* Header Bar */}
@@ -210,34 +210,34 @@ export default function Assistant() {
       </main>
 
       {/* Bottom Sticky Input Area & Chips */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#E6ECF2]/95 backdrop-blur-md border-t border-white/60 p-4 z-40">
+      <div className="fixed bottom-20 lg:bottom-0 left-0 right-0 bg-[#E6ECF2]/95 backdrop-blur-md border-t border-white/60 p-4 z-40">
         <div className="max-w-2xl mx-auto space-y-3">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex flex-wrap gap-2 pb-1">
             <button
               type="button"
               onClick={() => handleSend('Track my Visa')}
-              className="shrink-0 px-4 py-1.5 neu-btn text-[#1E293B] text-xs font-bold cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full neu-btn text-[#1E293B] text-xs font-bold cursor-pointer whitespace-nowrap"
             >
               Track my Visa
             </button>
             <button
               type="button"
               onClick={() => handleSend('Umrah Packing List')}
-              className="shrink-0 px-4 py-1.5 neu-btn text-[#1E293B] text-xs font-bold cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full neu-btn text-[#1E293B] text-xs font-bold cursor-pointer whitespace-nowrap"
             >
               Umrah Packing List
             </button>
             <button
               type="button"
               onClick={() => handleSend('Flight Status')}
-              className="shrink-0 px-4 py-1.5 neu-btn text-[#1E293B] text-xs font-bold cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full neu-btn text-[#1E293B] text-xs font-bold cursor-pointer whitespace-nowrap"
             >
               Flight Status
             </button>
             <button
               type="button"
               onClick={() => navigate('/rituals')}
-              className="shrink-0 px-4 py-1.5 neu-orange-btn text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full neu-orange-btn text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5" /> Ritual Guide
             </button>

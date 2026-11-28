@@ -33,8 +33,6 @@ import { useToast } from '@/src/components/layout/ToastContext';
 import SEOContentGenerator from '@/src/components/SEOContentGenerator';
 import MediaManager from '@/src/components/MediaManager';
 import UniversitiesManager from '@/src/components/UniversitiesManager';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobileAdminView from '@/src/components/mobile/MobileAdminView';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 import { evaluateVisaDocuments, VISA_PRIORITY_CONFIGS } from '@/src/lib/visaRequirements';
 
@@ -49,7 +47,6 @@ const STANDARD_TIERS: ExpoPass[] = [
 type TabType = 'overview' | 'bookings' | 'packages' | 'users' | 'visas' | 'reviews' | 'chat' | 'sheets' | 'sliders' | 'seo' | 'blogs' | 'media' | 'universities';
 
 export default function Admin() {
-  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [activeCategory, setActiveCategory] = useState<'intel' | 'ops' | 'inventory'>('intel');
@@ -1011,10 +1008,6 @@ export default function Admin() {
     }
   });
 
-  if (isMobileView) {
-    return <MobileAdminView />;
-  }
-
   if (loading && bookings.length === 0) {
     return (
       <div className="min-h-screen bg-[#E6ECF2] flex items-center justify-center">
@@ -1026,7 +1019,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-[#E6ECF2] relative overflow-hidden">
       <NeumorphicCornerContours />
-      <div className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="relative z-10 pt-24 md:pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
         <div>
@@ -1782,10 +1775,25 @@ export default function Admin() {
                               </select>
                               <button 
                                 onClick={() => setSelectedBooking(booking)}
+                                title="View Booking Documents"
                                 className="p-3 bg-orange-50 text-orange-500 rounded-xl hover:bg-orange-500 hover:text-white transition-all shadow-sm"
                               >
                                 <FileText size={14} />
                               </button>
+                              {(booking.status === 'confirmed' || booking.status === 'completed') && (
+                                <a
+                                  href={`https://wa.me/${(booking.contactPhone || '923154256263').replace(/[^0-9]/g, '').replace(/^0/, '92')}?text=${encodeURIComponent(
+                                    `As-salam-alaikum ${booking.contactName || booking.passengers[0]?.name || ''}! Thank you for choosing Agility Travels - Umrah & Dubai Visas Johar Town for your ${booking.packageName}. If you liked our service, please mention your 1-Year Umrah Visa, Umrah package, or Dubai trip in your Google review here: https://maps.app.goo.gl/24hdbwgyJhLuvWg97 JazakAllah Khair!`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Send Post-Trip Google Review WhatsApp Follow-Up"
+                                  className="px-3 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white rounded-xl transition-all shadow-sm text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap"
+                                >
+                                  <MessageSquare size={12} />
+                                  <span>Ask Review</span>
+                                </a>
+                              )}
                            </div>
                         </td>
                       </tr>
@@ -3463,6 +3471,20 @@ export default function Admin() {
                              >
                                Add URL
                              </button>
+                           </div>
+
+                           <div className="pt-4 space-y-2">
+                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center">
+                                 <Activity size={12} className="mr-2 text-orange-500" />
+                                 9:16 Vertical Video / Reel URL (Optional)
+                              </label>
+                              <input
+                                type="url"
+                                placeholder="https://...mp4 (leave blank to auto-render animated 9:16 photo brochure)"
+                                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-xs font-bold outline-none focus:border-orange-500 transition-all shadow-sm"
+                                value={currentPackage.videoUrl || ''}
+                                onChange={(e) => setCurrentPackage({ ...currentPackage, videoUrl: e.target.value })}
+                              />
                            </div>
                         </div>
                      </motion.div>

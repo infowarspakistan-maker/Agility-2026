@@ -15,12 +15,9 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobileAuthView from '@/src/components/mobile/MobileAuthView';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function Auth() {
-  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -30,11 +27,6 @@ export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-
-  // If mobile view is active, render the dedicated Mobile Auth Segment
-  if (isMobileView) {
-    return <MobileAuthView />;
-  }
 
   // Google popup sign-in
   const handleGoogleLogin = async () => {

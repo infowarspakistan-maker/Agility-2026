@@ -28,6 +28,7 @@ export interface TravelPackage {
   programFocus?: string;
   expoPasses?: ExpoPass[];
   images: string[];
+  videoUrl?: string;
   inventoryCount: number;
   locations?: string;
   isTrending?: boolean;

@@ -52,10 +52,10 @@ export default function Contact() {
     {
       icon: Mail,
       title: "Email Us",
-      details: ["contact@agilitytravels.pk"],
+      details: ["contact@agilitytravels.com"],
       description: "We'll respond within 24 hours.",
       iconColor: "text-orange-600",
-      actionUrl: "mailto:contact@agilitytravels.pk",
+      actionUrl: "mailto:contact@agilitytravels.com",
       actionLabel: "Email Support",
       actionColor: "text-[#C2410C]",
       external: false

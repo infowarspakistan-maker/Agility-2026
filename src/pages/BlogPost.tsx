@@ -5,13 +5,10 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 import { motion } from 'motion/react';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobileBlogPostView from '@/src/components/mobile/MobileBlogPostView';
 import { optimizeImageUrl } from '@/src/lib/utils';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function BlogPostPage() {
-  const { isMobileView } = useDeviceView();
   const { id } = useParams<{ id: string }>();
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,12 +83,10 @@ export default function BlogPostPage() {
     </div>
   );
 
-  if (isMobileView) return <MobileBlogPostView post={post} />;
-
   if (!post) return <Navigate to="/news" />;
 
   return (
-    <div className="min-h-screen pt-28 pb-20 bg-[#E6ECF2] relative overflow-hidden">
+    <div className="min-h-screen pt-24 md:pt-28 pb-16 md:pb-20 bg-[#E6ECF2] relative overflow-hidden">
       <NeumorphicCornerContours />
       <div className="max-w-4xl mx-auto px-4 relative z-10">
         <Link to="/news" className="inline-flex items-center text-[#1E293B] hover:text-orange-600 mb-8 font-extrabold text-xs neu-btn px-5 py-2.5">

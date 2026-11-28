@@ -13,8 +13,10 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'almalikaewan@gmail.com' ||
-        request.auth.token.email == 'agilitytravels29@gmail.com'
+        (isEmailVerified() && (
+          request.auth.token.email == 'almalikaewan@gmail.com' ||
+          request.auth.token.email == 'agilitytravels29@gmail.com'
+        ))
       );
     }
     
@@ -23,7 +25,51 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidVisaRequest(data) {
+      return data.keys().hasAll(['userId', 'visaType', 'status', 'submissionDate']) &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.visaType is string && data.visaType.size() > 0 && data.visaType.size() <= 120 &&
+        data.status in ['pending', 'processing', 'approved', 'rejected'] &&
+        data.submissionDate is string && data.submissionDate.size() <= 64 &&
+        (!('applicantName' in data) || (data.applicantName is string && data.applicantName.size() <= 120)) &&
+        (!('applicantPhone' in data) || (data.applicantPhone is string && data.applicantPhone.size() <= 40)) &&
+        (!('applicantEmail' in data) || (data.applicantEmail is string && data.applicantEmail.size() <= 160)) &&
+        (!('passportNumber' in data) || (data.passportNumber is string && data.passportNumber.size() <= 40)) &&
+        (!('visaDuration' in data) || (data.visaDuration is string && data.visaDuration.size() <= 80)) &&
+        (!('preferredTravelDate' in data) || (data.preferredTravelDate is string && data.preferredTravelDate.size() <= 40)) &&
+        (!('priorityLevel' in data) || data.priorityLevel in ['high', 'standard']) &&
+        (!('documentsComplete' in data) || data.documentsComplete is bool) &&
+        (!('missingDocuments' in data) || (data.missingDocuments is list && data.missingDocuments.size() <= 10)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('queryMessage' in data) || (data.queryMessage is string && data.queryMessage.size() <= 3000));
+    }
+
+    function isValidCustomInquiry(data) {
+      return data.keys().hasAll(['service', 'travelers', 'hotelStandard', 'targetMonth', 'fullName', 'phone', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'service', 'travelers', 'hotelStandard', 'targetMonth', 'fullName', 'phone', 'email', 'additionalNotes', 'status', 'createdAt']) &&
+        data['service'] is string && data['service'].size() > 0 && data['service'].size() <= 40 &&
+        data.travelers is int && data.travelers >= 1 && data.travelers <= 500 &&
+        data.hotelStandard is string && data.hotelStandard.size() > 0 && data.hotelStandard.size() <= 40 &&
+        data.targetMonth is string && data.targetMonth.size() > 0 && data.targetMonth.size() <= 80 &&
+        data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120 &&
+        data.phone is string && data.phone.size() > 0 && data.phone.size() <= 40 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        (!('additionalNotes' in data) || (data.additionalNotes is string && data.additionalNotes.size() <= 2000)) &&
+        (!('userId' in data) || (data.userId is string && data.userId.size() <= 128)) &&
+        data.status == 'pending';
+    }
+
+    function isValidPersonalizedItinerary(data, itineraryId) {
+      return data.keys().hasAll(['text', 'bookingId', 'userId']) &&
+        data.keys().hasOnly(['text', 'updatedAt', 'preferences', 'bookingId', 'userId']) &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.bookingId == itineraryId &&
+        data.text is string && data.text.size() <= 50000 &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('preferences' in data) || data.preferences is map);
     }
 
     // Default deny
@@ -43,7 +89,7 @@ service cloud.firestore {
     // Admin Markers (Read only by system/admins)
     match /admins/{userId} {
       allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && isOwner(userId) && (
+      allow create, update: if isSignedIn() && isOwner(userId) && isEmailVerified() && (
         request.auth.token.email == 'almalikaewan@gmail.com' ||
         request.auth.token.email == 'agilitytravels29@gmail.com'
       );
@@ -64,25 +110,6 @@ service cloud.firestore {
         request.resource.data.status == 'cancelled' // User can only cancel
       ) || isAdmin();
       allow delete: if isAdmin();
-    }
-
-    function isValidVisaRequest(data) {
-      return data.keys().hasAll(['userId', 'visaType', 'status', 'submissionDate']) &&
-        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
-        data.visaType is string && data.visaType.size() > 0 && data.visaType.size() <= 120 &&
-        data.status in ['pending', 'processing', 'approved', 'rejected'] &&
-        data.submissionDate is string && data.submissionDate.size() <= 64 &&
-        (!('applicantName' in data) || (data.applicantName is string && data.applicantName.size() <= 120)) &&
-        (!('applicantPhone' in data) || (data.applicantPhone is string && data.applicantPhone.size() <= 40)) &&
-        (!('applicantEmail' in data) || (data.applicantEmail is string && data.applicantEmail.size() <= 160)) &&
-        (!('passportNumber' in data) || (data.passportNumber is string && data.passportNumber.size() <= 40)) &&
-        (!('visaDuration' in data) || (data.visaDuration is string && data.visaDuration.size() <= 80)) &&
-        (!('preferredTravelDate' in data) || (data.preferredTravelDate is string && data.preferredTravelDate.size() <= 40)) &&
-        (!('priorityLevel' in data) || data.priorityLevel in ['high', 'standard']) &&
-        (!('documentsComplete' in data) || data.documentsComplete is bool) &&
-        (!('missingDocuments' in data) || (data.missingDocuments is list && data.missingDocuments.size() <= 10)) &&
-        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
-        (!('queryMessage' in data) || (data.queryMessage is string && data.queryMessage.size() <= 3000));
     }
 
     // Visa Requests
@@ -174,6 +201,43 @@ service cloud.firestore {
     match /slides/{slideId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // Custom Tour Planner Inquiries
+    match /customInquiries/{inquiryId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidCustomInquiry(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        (!('userId' in request.resource.data) || (isSignedIn() && request.resource.data.userId == request.auth.uid));
+    }
+
+    // Personalized Itineraries (keyed by bookingId)
+    match /personalizedItineraries/{itineraryId} {
+      allow get: if isSignedIn() && isValidId(itineraryId) && (
+        isAdmin() ||
+        (resource != null && isOwner(resource.data.userId)) ||
+        (resource == null &&
+          exists(/databases/$(database)/documents/bookings/$(itineraryId)) &&
+          get(/databases/$(database)/documents/bookings/$(itineraryId)).data.userId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && (isAdmin() || isOwner(resource.data.userId));
+      allow create: if isSignedIn() && isValidId(itineraryId) && (
+        isAdmin() ||
+        (
+          isOwner(request.resource.data.userId) &&
+          isValidPersonalizedItinerary(request.resource.data, itineraryId)
+        )
+      );
+      allow update: if isSignedIn() && isValidId(itineraryId) && (
+        isAdmin() ||
+        (
+          isOwner(resource.data.userId) &&
+          isOwner(request.resource.data.userId) &&
+          isValidPersonalizedItinerary(request.resource.data, itineraryId)
+        )
+      );
+      allow delete: if isAdmin();
     }
   }
 }

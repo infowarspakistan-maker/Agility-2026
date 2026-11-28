@@ -54,12 +54,30 @@ export default function SEOContentGenerator() {
           <div className="max-w-2xl">
             <h2 className="text-4xl font-black mb-4 tracking-tight flex items-center gap-3">
               <Sparkles className="text-emerald-400" size={32} />
-              SEO AI Content Generator
+              SEO AI Content Generator &amp; Indexing Readiness
             </h2>
             <p className="text-slate-400 font-medium leading-relaxed">
-              Generate semantically optimized content, metadata, and topical outlines. 
-              Powered by advanced AI models tailored for high-ranking service, category, and product pages.
+              Generate semantically optimized content, metadata, and verify Google Search Console XML sitemap readiness for agilitytravels.com.
             </p>
+          </div>
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2 text-xs shrink-0 max-w-sm">
+            <p className="font-extrabold uppercase tracking-widest text-emerald-300">
+              Google Search Console Checklist
+            </p>
+            <p className="text-slate-300">
+              1. Verify property in Google Search Console.
+            </p>
+            <p className="text-slate-300">
+              2. Submit XML Sitemap: <span className="font-mono text-white">https://agilitytravels.com/sitemap.xml</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => copyToClipboard('https://agilitytravels.com/sitemap.xml', 'sitemap')}
+              className="mt-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {copied === 'sitemap' ? <Check size={13} /> : <Copy size={13} />}
+              <span>{copied === 'sitemap' ? 'Sitemap URL Copied' : 'Copy Sitemap URL'}</span>
+            </button>
           </div>
         </div>
       </div>

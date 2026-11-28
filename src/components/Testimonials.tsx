@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Star, CheckCircle2, PlusCircle, X, ShieldCheck, Trash2, User, Sparkles } from 'lucide-react';
+import { Star, CheckCircle2, PlusCircle, X, ShieldCheck, Trash2, User, Sparkles, MapPin, MessageCircle } from 'lucide-react';
 import { auth, db } from '@/src/lib/firebase';
 import { collection, addDoc, query, orderBy, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
 import { cn } from '@/src/lib/utils';
@@ -233,6 +233,44 @@ export default function Testimonials() {
               </div>
               <span className="text-xs font-extrabold text-[#111827] w-10 text-right">0%</span>
             </div>
+          </div>
+        </div>
+
+        {/* Google Business Profile Review Callout */}
+        <div className="neu-dark-panel rounded-[28px] p-6 sm:p-7 mb-10 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#FB923C]">
+              Agility Travels - Umrah &amp; Dubai Visas Johar Town
+            </p>
+            <h3 className="text-lg sm:text-xl font-black">
+              Recently Returned From Umrah or Received Your UAE / Saudi Visa?
+            </h3>
+            <p className="text-xs text-slate-300 font-medium leading-relaxed">
+              If you liked our service, please mention your <strong>1-Year Umrah Visa</strong> or{' '}
+              <strong>Dubai trip</strong> in your Google review! Specific service keywords help local Lahore travelers verify our fast-track support.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="https://maps.app.goo.gl/24hdbwgyJhLuvWg97"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neu-orange-btn px-5 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-2 whitespace-nowrap"
+            >
+              <MapPin size={14} />
+              <span>Review Us on Google Maps</span>
+            </a>
+            <a
+              href={`https://wa.me/923154256263?text=${encodeURIComponent(
+                'As-salam-alaikum Agility Travels! I would like to share my post-trip review and feedback link.'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 rounded-full neu-dark-card hover:bg-white/10 text-emerald-300 text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap transition-colors"
+            >
+              <MessageCircle size={14} />
+              <span>Send WhatsApp Feedback</span>
+            </a>
           </div>
         </div>
 

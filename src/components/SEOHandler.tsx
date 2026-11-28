@@ -129,6 +129,26 @@ const ROUTE_SEO_MAP: Record<string, RouteSEO> = {
     description: 'Check real-time embassy and e-visa application milestones with Agility Travels.',
     keywords: 'visa status tracker, Saudi visa tracking, Dubai visa status'
   },
+  '/umrah-golden-visa': {
+    title: '1-Year Multiple Entry Umrah Visa Pakistan | Agility Travels',
+    description: 'Check 365 day Umrah visa cost Lahore, 90 day stay rules, and Nusuk requirements for the 1-year multiple-entry Saudi Golden Visa. Call 0315 425 6263.',
+    keywords: '1 year multiple entry Umrah visa Pakistan, 365 day Umrah visa cost Lahore, Umrah visa 90 day stay rules, Nusuk app requirements'
+  },
+  '/umrah-without-ticket': {
+    title: 'Umrah Package Without Ticket & Visa Only 2026 | Agility',
+    description: 'Book Umrah package from Lahore without ticket or check Umrah visa only price 2026 (PKR 56,000) with Makkah/Madinah BRN hotels and transport.',
+    keywords: 'Umrah package from Lahore without ticket, Umrah visa only price 2026, land only Umrah Lahore, Umrah visa BRN'
+  },
+  '/umrah-suspension-2026': {
+    title: 'Hajj Season Dhu al-Hijjah Umrah Suspensions 2026 | Agility',
+    description: 'Latest 2026 Hajj season Dhu al-Hijjah Umrah visa cutoff dates, Nusuk rules, and post-Hajj Umrah pre-booking packages from Lahore.',
+    keywords: 'Hajj Season Dhu al-Hijjah Umrah Suspensions 2026, Umrah last date 2026 Pakistan, post Hajj Umrah booking'
+  },
+  '/nusuk-umrah-2026': {
+    title: 'Nusuk App Requirements for Umrah 2026 | Agility Travels',
+    description: 'Step-by-step guide to Nusuk app requirements for Umrah 2026, Rawdah permit registration, QR checkpoints, and Saudi e-visa linking from Lahore.',
+    keywords: 'Nusuk app requirements for Umrah 2026, Rawdah permit booking Pakistan, Nusuk Umrah 2026 guide'
+  },
   '/admin': {
     title: 'Admin Operations Cockpit | Agility Travels',
     description: 'Internal agency operations and booking administration.',
@@ -161,15 +181,22 @@ export default function SEOHandler() {
       };
     }
 
-    if (!seo) {
-      seo = ROUTE_SEO_MAP['/'];
+    if (!seo && pathname.startsWith('/placeholder/')) {
+      seo = ROUTE_SEO_MAP['/about'];
     }
 
-    const currentDomain =
-      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'https://agilitytravels.com'
-        : window.location.origin;
-    const canonicalUrl = `${currentDomain}${pathname}`;
+    if (!seo) {
+      seo = {
+        title: 'Page Not Found (404) | Agility Travels',
+        description: 'The requested page could not be found. Browse Umrah packages, Saudi & Dubai visit visas, or call Agility Travels Lahore at 0315 425 6263.',
+        keywords: 'Agility Travels',
+        noindex: true
+      };
+    }
+
+    const currentDomain = 'https://agilitytravels.com';
+    const normalizedPath = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
+    const canonicalUrl = `${currentDomain}${normalizedPath}`;
 
     const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
       let el = document.querySelector(`meta[${attr}="${key}"]`);
@@ -205,6 +232,10 @@ export default function SEOHandler() {
     }
     canonical.setAttribute('href', canonicalUrl);
 
+    const oldSsrJsonLd = document.getElementById('ssr-structured-data');
+    if (oldSsrJsonLd) {
+      oldSsrJsonLd.remove();
+    }
     const oldJsonLd = document.getElementById('seo-structured-data');
     if (oldJsonLd) {
       oldJsonLd.remove();
@@ -218,15 +249,26 @@ export default function SEOHandler() {
       '@context': 'https://schema.org',
       '@graph': [
         {
-          '@type': 'TravelAgency',
+          '@type': ['TravelAgency', 'LocalBusiness'],
           'name': 'Agility Travels',
-          'alternateName': 'Agility Travels (Pvt) Ltd',
+          'alternateName': 'Agility Travels - Umrah & Dubai Visas Johar Town',
           'image': 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200',
           'url': currentDomain,
-          'email': 'contact@agilitytravels.pk',
+          'email': 'contact@agilitytravels.com',
           'telephone': '+92-315-4256263',
-          'priceRange': '$$$',
+          'priceRange': 'PKR 29,500 - PKR 1,500,000',
           'hasMap': 'https://maps.app.goo.gl/24hdbwgyJhLuvWg97',
+          'geo': {
+            '@type': 'GeoCoordinates',
+            'latitude': 31.4697,
+            'longitude': 74.2728
+          },
+          'openingHoursSpecification': {
+            '@type': 'OpeningHoursSpecification',
+            'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            'opens': '09:00',
+            'closes': '18:00'
+          },
           'address': {
             '@type': 'PostalAddress',
             'streetAddress': '2nd Floor 315 Block N, Johar Town',
@@ -241,6 +283,54 @@ export default function SEOHandler() {
             'contactType': 'customer service',
             'areaServed': 'PK',
             'availableLanguage': ['English', 'Arabic', 'Urdu']
+          },
+          'hasOfferCatalog': {
+            '@type': 'OfferCatalog',
+            'name': '2026 Umrah Packages & UAE/Saudi Visa Services',
+            'itemListElement': [
+              {
+                '@type': 'Offer',
+                'name': '7-Day Budget Umrah Package',
+                'price': 195000,
+                'priceCurrency': 'PKR',
+                'url': `${currentDomain}/packages/umrah`
+              },
+              {
+                '@type': 'Offer',
+                'name': '15-Day Luxury 5-Star Umrah Package',
+                'price': 465000,
+                'priceCurrency': 'PKR',
+                'url': `${currentDomain}/packages/umrah`
+              },
+              {
+                '@type': 'Offer',
+                'name': '1-Year Multiple-Entry Umrah Golden Visa',
+                'price': 45000,
+                'priceCurrency': 'PKR',
+                'url': `${currentDomain}/umrah-golden-visa`
+              },
+              {
+                '@type': 'Offer',
+                'name': 'Umrah Visa Only Price 2026 (Without Ticket)',
+                'price': 56000,
+                'priceCurrency': 'PKR',
+                'url': `${currentDomain}/umrah-without-ticket`
+              },
+              {
+                '@type': 'Offer',
+                'name': 'Dubai Visit Visa (UAE) 30 Days',
+                'price': 29500,
+                'priceCurrency': 'PKR',
+                'url': `${currentDomain}/packages/visa`
+              },
+              {
+                '@type': 'Offer',
+                'name': 'Dubai Visit Visa (UAE) 60 Days',
+                'price': 44000,
+                'priceCurrency': 'PKR',
+                'url': `${currentDomain}/packages/visa`
+              }
+            ]
           },
           'description': seo.description
         },

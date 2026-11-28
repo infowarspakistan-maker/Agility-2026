@@ -121,6 +121,38 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["packageId", "userId", "rating"]
+    },
+    "CustomInquiry": {
+      "title": "Custom Travel Inquiry",
+      "description": "Custom quote request submitted through the interactive tour planner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "service": { "type": "string", "maxLength": 40 },
+        "travelers": { "type": "integer" },
+        "hotelStandard": { "type": "string", "maxLength": 40 },
+        "targetMonth": { "type": "string", "maxLength": 80 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "additionalNotes": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "quoted", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["service", "travelers", "hotelStandard", "targetMonth", "fullName", "phone", "status", "createdAt"]
+    },
+    "PersonalizedItinerary": {
+      "title": "Personalized Itinerary",
+      "description": "Saved AI-generated day-by-day itinerary associated with a user booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 50000 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "preferences": { "type": "object" }
+      },
+      "required": ["bookingId", "userId", "text", "updatedAt"]
     }
   },
   "firestore": {
@@ -179,6 +211,14 @@
         "required": ["tagline", "title", "description", "image", "actionText", "href"]
       },
       "description": "Dynamic homepage hero slides."
+    },
+    "/customInquiries/{inquiryId}": {
+      "schema": "CustomInquiry",
+      "description": "Custom tour planner quote inquiries submitted by visitors and travelers."
+    },
+    "/personalizedItineraries/{itineraryId}": {
+      "schema": "PersonalizedItinerary",
+      "description": "Saved personalized itineraries keyed by booking ID."
     }
   }
 }

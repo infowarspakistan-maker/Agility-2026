@@ -5,13 +5,10 @@ import { Link } from 'react-router-dom';
 import { collection, query, onSnapshot } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobileBlogView from '@/src/components/mobile/MobileBlogView';
 import { optimizeImageUrl } from '@/src/lib/utils';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function Blog() {
-  const { isMobileView } = useDeviceView();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,12 +23,8 @@ export default function Blog() {
     return () => unsub();
   }, []);
 
-  if (isMobileView) {
-    return <MobileBlogView />;
-  }
-
   return (
-    <main className="min-h-screen pt-28 pb-20 px-4 bg-[#E6ECF2] relative overflow-hidden" aria-label="News and Articles">
+    <main className="min-h-screen pt-24 md:pt-28 pb-16 md:pb-20 px-4 bg-[#E6ECF2] relative overflow-hidden" aria-label="News and Articles">
       <NeumorphicCornerContours />
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">

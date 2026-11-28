@@ -17,8 +17,6 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '@/src/lib/firebase';
 import { authorizeGoogleSheets, exportPersonalItinerarySheet } from '@/src/services/googleSheetsService';
 import { useToast } from '@/src/components/layout/ToastContext';
-import { useDeviceView } from '@/src/context/DeviceViewContext';
-import MobileProfileView from '@/src/components/mobile/MobileProfileView';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 import VisaApplicationForm from '@/src/components/VisaApplicationForm';
 import {
@@ -30,7 +28,6 @@ import {
 } from '@/src/lib/visaRequirements';
 
 export default function Profile() {
-  const { isMobileView } = useDeviceView();
   const toast = useToast();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -430,18 +427,8 @@ export default function Profile() {
     </div>
   );
 
-  if (isMobileView) {
-    return (
-      <MobileProfileView
-        profile={profile}
-        bookings={bookings}
-        visaRequests={visaRequests}
-      />
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-[#E6ECF2] relative overflow-hidden pt-28 pb-24">
+    <div className="min-h-screen bg-[#E6ECF2] relative overflow-hidden pt-24 md:pt-28 pb-20 md:pb-24">
       <NeumorphicCornerContours />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Verification Banner */}

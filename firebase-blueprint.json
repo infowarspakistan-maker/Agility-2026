@@ -11,7 +11,14 @@
         "role": { "type": "string", "enum": ["user", "admin"] },
         "phoneNumber": { "type": "string" },
         "address": { "type": "string" },
+        "passportNumber": { "type": "string" },
         "passportCopyUrl": { "type": "string" },
+        "photoWhiteBgUrl": { "type": "string" },
+        "idCardUrl": { "type": "string" },
+        "bankStatementUrl": { "type": "string" },
+        "employmentLetterUrl": { "type": "string" },
+        "educationDegreeUrl": { "type": "string" },
+        "vaccinationCertUrl": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "role"]
@@ -70,7 +77,7 @@
     },
     "VisaRequest": {
       "title": "Visa Request",
-      "description": "Specific request for visa services.",
+      "description": "Specific request and required document checklist for visa services.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -78,10 +85,24 @@
         "applicantName": { "type": "string" },
         "applicantPhone": { "type": "string" },
         "applicantEmail": { "type": "string" },
+        "passportNumber": { "type": "string" },
         "visaType": { "type": "string" },
+        "visaDuration": { "type": "string" },
+        "preferredTravelDate": { "type": "string" },
+        "priorityLevel": { "type": "string", "enum": ["high", "standard"] },
         "status": { "type": "string", "enum": ["pending", "processing", "approved", "rejected"] },
         "passportCopyUrl": { "type": "string" },
+        "photoWhiteBgUrl": { "type": "string" },
+        "idCardUrl": { "type": "string" },
+        "bankStatementUrl": { "type": "string" },
+        "employmentLetterUrl": { "type": "string" },
+        "educationDegreeUrl": { "type": "string" },
+        "vaccinationCertUrl": { "type": "string" },
+        "documentsComplete": { "type": "boolean" },
+        "missingDocuments": { "type": "array", "items": { "type": "string" } },
+        "queryMessage": { "type": "string" },
         "submissionDate": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
         "notes": { "type": "string" }
       },
       "required": ["userId", "visaType", "status"]

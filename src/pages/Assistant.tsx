@@ -1,14 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  Search, 
-  Bot, 
-  Headphones, 
-  Send, 
-  Sparkles, 
-  MessageSquare 
+import {
+  ArrowLeft,
+  Bot,
+  Headphones,
+  Send,
+  Sparkles,
+  MessageSquare
 } from 'lucide-react';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 interface ChatMessage {
   id: string;
@@ -104,152 +104,159 @@ export default function Assistant() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] text-[#191c1e] flex flex-col pb-36">
-      {/* TopAppBar */}
-      <header className="sticky top-0 z-50 flex justify-between items-center px-5 h-14 bg-[#131b2e] text-white shadow-md">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="p-1 hover:bg-white/10 rounded-full transition-colors">
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#fd761a] text-white flex items-center justify-center relative">
-              <Bot className="w-5 h-5" />
-              <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#131b2e]" />
+    <div className="min-h-screen bg-[#E6ECF2] text-[#111827] flex flex-col pt-28 pb-40 relative overflow-hidden">
+      <NeumorphicCornerContours />
+      <main className="flex-1 max-w-2xl mx-auto w-full px-4 space-y-5 relative z-10">
+        {/* Header Bar */}
+        <div className="neu-surface p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="w-9 h-9 neu-btn flex items-center justify-center text-[#1E293B] cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="w-10 h-10 rounded-2xl bg-[#111827] text-white flex items-center justify-center relative">
+              <Bot className="w-5 h-5 text-orange-400" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#E6ECF2]" />
             </div>
             <div>
-              <h1 className="font-bold text-sm text-white font-['Plus_Jakarta_Sans']">Travel Assistant</h1>
-              <p className="text-[10px] text-[#6ffbbe] font-semibold">Online • AI Active</p>
+              <h1 className="font-extrabold text-sm text-[#111827]">Travel Assistant</h1>
+              <p className="text-[11px] text-emerald-700 font-bold">Online • AI Active</p>
             </div>
           </div>
+          <span className="neu-inset-sm px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-orange-600 rounded-full">
+            Concierge
+          </span>
         </div>
-        <button onClick={() => navigate('/packages/all')} className="p-2 hover:bg-white/10 rounded-full text-white">
-          <Search className="w-5 h-5" />
-        </button>
-      </header>
 
-      {/* Main Chat Area */}
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 pt-4 space-y-4">
         {/* Human Support Bridge Banner */}
-        <div className="bg-emerald-50 border border-emerald-200 shadow-sm rounded-2xl p-4 flex items-center justify-between">
+        <div className="neu-dark-panel rounded-3xl p-4 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+            <div className="w-10 h-10 rounded-2xl neu-dark-card flex items-center justify-center text-emerald-400">
               <Headphones className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-emerald-900">Need human expert help?</p>
-              <p className="text-[10px] text-emerald-700 font-semibold">Direct line to Lahore Travel Consultants</p>
+              <p className="text-xs font-extrabold text-white">Need human expert help?</p>
+              <p className="text-[11px] text-slate-300 font-medium">Direct line to Lahore Travel Consultants</p>
             </div>
           </div>
-          <a 
+          <a
             href="https://wa.me/923154256263"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-colors shadow-sm flex items-center gap-1"
+            className="px-4 py-2 bg-[#10B981] hover:bg-emerald-600 text-white font-extrabold text-xs rounded-full transition-colors flex items-center gap-1.5 shrink-0"
           >
             <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
           </a>
         </div>
 
         {/* Message Feed */}
-        {messages.map((msg) => (
-          <div 
-            key={msg.id}
-            className={`flex gap-3 max-w-[88%] ${msg.sender === 'user' ? 'ml-auto justify-end' : ''}`}
-          >
-            {msg.sender === 'assistant' && (
-              <div className="w-8 h-8 rounded-full bg-[#131b2e] text-white flex-shrink-0 flex items-center justify-center mt-1">
-                <Bot className="w-4 h-4" />
-              </div>
-            )}
-            <div 
-              className={`p-4 rounded-2xl text-xs leading-relaxed shadow-sm space-y-2 ${
-                msg.sender === 'user' 
-                  ? 'bg-[#131b2e] text-white rounded-tr-none' 
-                  : 'bg-white border border-[#e0e3e5] text-[#191c1e] rounded-tl-none'
-              }`}
+        <div className="space-y-4">
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex gap-3 max-w-[88%] ${msg.sender === 'user' ? 'ml-auto justify-end' : ''}`}
             >
-              <p>{msg.text}</p>
-
-              {msg.card && (
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center gap-3 mt-2">
-                  <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                    ✓
-                  </div>
-                  <div>
-                    <p className="font-bold text-xs text-[#131b2e]">{msg.card.title}</p>
-                    <p className="text-[10px] text-slate-500 font-semibold">{msg.card.subtitle}</p>
-                  </div>
+              {msg.sender === 'assistant' && (
+                <div className="w-9 h-9 rounded-2xl bg-[#111827] text-white flex-shrink-0 flex items-center justify-center mt-1 shadow-sm">
+                  <Bot className="w-4 h-4 text-orange-400" />
                 </div>
               )}
+              <div
+                className={`p-4 text-xs leading-relaxed space-y-2 ${
+                  msg.sender === 'user'
+                    ? 'neu-dark-panel text-white rounded-3xl rounded-tr-sm'
+                    : 'neu-surface text-[#111827] rounded-3xl rounded-tl-sm'
+                }`}
+              >
+                <p className="font-medium">{msg.text}</p>
 
-              <span className={`block text-[9px] text-right ${msg.sender === 'user' ? 'text-slate-300' : 'text-slate-400'}`}>
-                {msg.timestamp}
-              </span>
-            </div>
-          </div>
-        ))}
+                {msg.card && (
+                  <div className="neu-inset-sm p-3 flex items-center gap-3 mt-2 text-[#111827]">
+                    <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold">
+                      ✓
+                    </div>
+                    <div>
+                      <p className="font-extrabold text-xs text-[#111827]">{msg.card.title}</p>
+                      <p className="text-[10px] text-slate-500 font-bold">{msg.card.subtitle}</p>
+                    </div>
+                  </div>
+                )}
 
-        {isTyping && (
-          <div className="flex gap-3 max-w-[85%] items-center">
-            <div className="w-8 h-8 rounded-full bg-[#131b2e] text-white flex items-center justify-center">
-              <Bot className="w-4 h-4" />
+                <span className={`block text-[10px] text-right font-semibold ${msg.sender === 'user' ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {msg.timestamp}
+                </span>
+              </div>
             </div>
-            <div className="bg-white border border-[#e0e3e5] p-3 rounded-2xl flex items-center gap-1.5">
-              <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" />
-              <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:0.2s]" />
-              <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce [animation-delay:0.4s]" />
-            </div>
-          </div>
-        )}
+          ))}
 
-        <div ref={chatEndRef} />
+          {isTyping && (
+            <div className="flex gap-3 max-w-[85%] items-center">
+              <div className="w-9 h-9 rounded-2xl bg-[#111827] text-white flex items-center justify-center">
+                <Bot className="w-4 h-4 text-orange-400" />
+              </div>
+              <div className="neu-surface p-3.5 rounded-2xl flex items-center gap-1.5">
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce" />
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce [animation-delay:0.2s]" />
+                <div className="w-2 h-2 bg-orange-500 rounded-full animate-bounce [animation-delay:0.4s]" />
+              </div>
+            </div>
+          )}
+
+          <div ref={chatEndRef} />
+        </div>
       </main>
 
       {/* Bottom Sticky Input Area & Chips */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#e0e3e5] p-4 z-40 space-y-3">
+      <div className="fixed bottom-0 left-0 right-0 bg-[#E6ECF2]/95 backdrop-blur-md border-t border-white/60 p-4 z-40">
         <div className="max-w-2xl mx-auto space-y-3">
-          {/* Quick Action Chips */}
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button 
+            <button
+              type="button"
               onClick={() => handleSend('Track my Visa')}
-              className="shrink-0 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-[#191c1e] text-xs font-semibold rounded-full border border-slate-300 transition-colors"
+              className="shrink-0 px-4 py-1.5 neu-btn text-[#1E293B] text-xs font-bold cursor-pointer"
             >
               Track my Visa
             </button>
-            <button 
+            <button
+              type="button"
               onClick={() => handleSend('Umrah Packing List')}
-              className="shrink-0 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-[#191c1e] text-xs font-semibold rounded-full border border-slate-300 transition-colors"
+              className="shrink-0 px-4 py-1.5 neu-btn text-[#1E293B] text-xs font-bold cursor-pointer"
             >
               Umrah Packing List
             </button>
-            <button 
+            <button
+              type="button"
               onClick={() => handleSend('Flight Status')}
-              className="shrink-0 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-[#191c1e] text-xs font-semibold rounded-full border border-slate-300 transition-colors"
+              className="shrink-0 px-4 py-1.5 neu-btn text-[#1E293B] text-xs font-bold cursor-pointer"
             >
               Flight Status
             </button>
-            <button 
+            <button
+              type="button"
               onClick={() => navigate('/rituals')}
-              className="shrink-0 px-3.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#9d4300] text-xs font-bold rounded-full border border-orange-200 transition-colors flex items-center gap-1"
+              className="shrink-0 px-4 py-1.5 neu-orange-btn text-xs font-extrabold flex items-center gap-1 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" /> Ritual Guide
             </button>
           </div>
 
-          {/* Text Input */}
-          <div className="flex items-center gap-2 bg-[#f7f9fb] border border-[#c6c6cd] rounded-2xl p-2 shadow-inner focus-within:border-[#9d4300] focus-within:ring-1 focus-within:ring-[#9d4300]">
-            <input 
+          <div className="flex items-center gap-2 neu-inset p-2 rounded-full">
+            <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Ask about requirements, flights, rituals..."
-              className="flex-1 bg-transparent border-none text-xs text-[#191c1e] placeholder:text-slate-400 focus:outline-none px-2"
+              className="flex-1 bg-transparent border-none text-xs font-semibold text-[#111827] placeholder:text-slate-500 focus:outline-none px-3"
             />
-            <button 
+            <button
+              type="button"
               onClick={() => handleSend()}
               disabled={!input.trim()}
-              className="p-2.5 bg-[#fd761a] hover:bg-[#9d4300] disabled:opacity-40 text-white rounded-xl transition-colors shadow-sm"
+              className="w-10 h-10 neu-orange-btn disabled:opacity-40 flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

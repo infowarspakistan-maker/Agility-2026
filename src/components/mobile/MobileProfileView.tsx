@@ -1,24 +1,27 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
-  User, 
-  Search, 
-  Star, 
-  Building2, 
-  CheckCircle2, 
-  Clock, 
-  Plane, 
-  Hotel, 
-  FileText, 
-  Eye, 
-  Bot, 
-  Send, 
-  Home as HomeIcon, 
-  Compass, 
-  Ticket 
+import {
+  User,
+  Search,
+  Star,
+  Building2,
+  CheckCircle2,
+  Plane,
+  Hotel,
+  FileText,
+  Eye,
+  Bot,
+  Send,
+  Home as HomeIcon,
+  Compass,
+  Ticket,
+  AlertTriangle,
+  Upload
 } from 'lucide-react';
 import { Booking, UserProfile, VisaRequest } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
+import { evaluateVisaDocuments } from '@/src/lib/visaRequirements';
 
 interface MobileProfileViewProps {
   profile?: UserProfile | null;
@@ -54,7 +57,7 @@ export default function MobileProfileView({
     const newMsg = { sender: 'user', text: chatMessage };
     setMessages(prev => [...prev, newMsg]);
     setChatMessage('');
-    
+
     setTimeout(() => {
       setMessages(prev => [
         ...prev,
@@ -66,39 +69,50 @@ export default function MobileProfileView({
     }, 1000);
   };
 
+  const activeVisa = visaRequests[0];
+
   return (
-    <div className="bg-[#f7f9fb] text-[#191c1e] font-sans min-h-screen pt-14 pb-24">
+    <div className="bg-[#E6ECF2] text-[#111827] font-sans min-h-screen pt-14 pb-28 relative overflow-x-hidden">
+      <NeumorphicCornerContours />
+
       {/* TopAppBar (Mobile) */}
-      <header className="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-14 bg-[#131b2e]/90 backdrop-blur-xl shadow-sm text-white transition-opacity duration-200">
-        <div className="flex items-center gap-2">
-          <User className="w-5 h-5 text-white" />
+      <header className="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-5 h-14 bg-[#0F172A]/95 backdrop-blur-xl border-b border-white/10 shadow-md text-white">
+        <div className="flex items-center gap-2.5">
+          <User className="w-5 h-5 text-[#FB923C]" />
           <span className="font-bold text-lg text-white font-['Plus_Jakarta_Sans']">Agility Travels</span>
         </div>
-        <button onClick={() => navigate('/packages/all')} className="text-white hover:opacity-80">
+        <button
+          onClick={() => navigate('/packages/all')}
+          className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/10 text-white cursor-pointer"
+          aria-label="Explore packages"
+        >
           <Search className="w-5 h-5" />
         </button>
       </header>
 
       {/* Main Content */}
-      <main className="p-5 max-w-7xl mx-auto space-y-6">
+      <main className="p-5 max-w-7xl mx-auto space-y-6 relative z-10">
         {/* Welcome Banner */}
-        <section className="relative rounded-3xl overflow-hidden shadow-lg h-64 flex items-end p-6 border border-white/50 bg-white/70 backdrop-blur-md">
-          <div className="absolute inset-0 z-0">
-            <img 
-              alt="Mecca Kaaba" 
-              className="w-full h-full object-cover" 
-              src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#131b2e]/90 to-transparent"></div>
-          </div>
-          <div className="relative z-10 w-full flex justify-between items-end">
-            <div>
-              <h1 className="font-extrabold text-2xl text-white font-['Plus_Jakarta_Sans'] mb-2">
-                Welcome Back, {profile?.displayName || 'Tariq'}
-              </h1>
-              <div className="inline-flex items-center gap-2 bg-[#fd761a]/90 backdrop-blur-sm px-3 py-1 rounded-full">
-                <Star className="w-3.5 h-3.5 text-white fill-current" />
-                <span className="text-[11px] font-semibold text-white uppercase tracking-wider">Gold Tier Traveler</span>
+        <section className="neu-surface-lg p-1.5 rounded-[30px]">
+          <div className="relative rounded-[24px] overflow-hidden h-60 flex items-end p-5 bg-[#0F172A]">
+            <div className="absolute inset-0 z-0">
+              <img
+                alt="Mecca Kaaba"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+                src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/60 to-transparent" />
+            </div>
+            <div className="relative z-10 w-full flex justify-between items-end">
+              <div>
+                <h1 className="font-extrabold text-2xl text-white font-['Plus_Jakarta_Sans'] mb-2">
+                  Welcome Back, {profile?.displayName || 'Tariq'}
+                </h1>
+                <div className="inline-flex items-center gap-2 bg-[#EA580C] px-3 py-1 rounded-full shadow-sm">
+                  <Star className="w-3.5 h-3.5 text-white fill-current" />
+                  <span className="text-[11px] font-bold text-white uppercase tracking-wider">Gold Tier Traveler</span>
+                </div>
               </div>
             </div>
           </div>
@@ -106,158 +120,244 @@ export default function MobileProfileView({
 
         <div className="grid grid-cols-1 gap-6">
           {/* Active Bookings Tab */}
-          <section className="space-y-6">
+          <section className="space-y-5">
             <div className="flex justify-between items-center">
-              <h2 className="font-bold text-xl text-[#131b2e] font-['Plus_Jakarta_Sans']">Active Itineraries</h2>
-              <button onClick={() => navigate('/trip')} className="text-[#9d4300] font-semibold text-xs hover:underline">
+              <h2 className="font-bold text-xl text-[#111827] font-['Plus_Jakarta_Sans']">Active Itineraries</h2>
+              <button
+                onClick={() => navigate('/trip')}
+                className="text-[#C2410C] font-bold text-xs hover:underline py-1 cursor-pointer"
+              >
                 View Full Itinerary
               </button>
             </div>
 
             {/* Quick Portal Navigation Grid */}
-            <div className="grid grid-cols-2 gap-3">
-              <Link to="/rituals" className="bg-orange-50 border border-orange-200 p-3 rounded-2xl flex items-center gap-2 hover:bg-orange-100 transition-colors">
-                <span className="material-symbols-outlined text-[#9d4300]">mosque</span>
-                <div>
-                  <p className="text-xs font-bold text-[#131b2e]">Ritual Guide</p>
-                  <p className="text-[10px] text-slate-500 font-medium">Umrah & Haj Rites</p>
+            <div className="grid grid-cols-2 gap-3.5">
+              <Link to="/rituals" className="neu-btn p-3.5 rounded-2xl flex items-center gap-2.5 min-h-[64px]">
+                <div className="w-10 h-10 rounded-xl neu-inset-sm flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[#EA580C]">mosque</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#111827] truncate">Ritual Guide</p>
+                  <p className="text-[10px] text-[#475569] font-medium truncate">Umrah & Haj Rites</p>
                 </div>
               </Link>
-              <Link to="/wallet" className="bg-slate-50 border border-slate-200 p-3 rounded-2xl flex items-center gap-2 hover:bg-slate-100 transition-colors">
-                <span className="material-symbols-outlined text-[#131b2e]">folder_shared</span>
-                <div>
-                  <p className="text-xs font-bold text-[#131b2e]">Document Wallet</p>
-                  <p className="text-[10px] text-slate-500 font-medium">Visas & Passports</p>
+              <Link to="/wallet" className="neu-btn p-3.5 rounded-2xl flex items-center gap-2.5 min-h-[64px]">
+                <div className="w-10 h-10 rounded-xl neu-inset-sm flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-[#0F172A]">folder_shared</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#111827] truncate">Document Wallet</p>
+                  <p className="text-[10px] text-[#475569] font-medium truncate">Visas &amp; Passports</p>
+                </div>
+              </Link>
+              <Link to="/visa-application?type=umrah" className="neu-orange-btn p-3.5 rounded-2xl flex items-center gap-2.5 min-h-[60px] text-white">
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold truncate">Apply Umrah Visa</p>
+                  <p className="text-[10px] text-orange-100 font-semibold truncate">Priority • Passport + White Photo</p>
+                </div>
+              </Link>
+              <Link to="/visa-application?type=uae" className="neu-btn p-3.5 rounded-2xl flex items-center gap-2.5 min-h-[60px]">
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#111827] truncate">Apply UAE / Dubai</p>
+                  <p className="text-[10px] text-[#475569] font-semibold truncate">30 / 60 Days Express</p>
                 </div>
               </Link>
             </div>
 
-            {/* Booking Card 1 */}
+            {/* Booking Cards */}
             {bookings.length > 0 ? (
               bookings.map((booking) => (
-                <div key={booking.id} className="bg-white rounded-2xl p-4 shadow-[0px_4px_20px_rgba(15,23,42,0.05)] border border-[#e0e3e5]">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-[#f2f4f6] flex items-center justify-center text-[#131b2e]">
-                        <Building2 className="w-6 h-6" />
+                <div key={booking.id} className="neu-surface rounded-[24px] p-4">
+                  <div className="flex justify-between items-start mb-4 gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-2xl neu-inset-sm flex items-center justify-center text-[#0F172A] shrink-0">
+                        <Building2 className="w-6 h-6 text-[#EA580C]" />
                       </div>
-                      <div>
-                        <h3 className="font-bold text-base text-[#131b2e] font-['Plus_Jakarta_Sans']">{booking.packageName}</h3>
-                        <p className="text-xs text-[#45464d]">{new Date(booking.bookingDate).toLocaleDateString()}</p>
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-base text-[#111827] font-['Plus_Jakarta_Sans'] truncate">{booking.packageName}</h3>
+                        <p className="text-xs text-[#475569] tabular-nums">{new Date(booking.bookingDate).toLocaleDateString()}</p>
                       </div>
                     </div>
-                    <span className="bg-[#6ffbbe] text-[#002113] font-semibold text-[11px] px-3 py-1 rounded-full flex items-center gap-1">
+                    <span className="bg-[#10B981]/15 text-[#065F46] border border-[#10B981]/30 font-bold text-[11px] px-3 py-1 rounded-full flex items-center gap-1 shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 mt-4">
-                    <div className="bg-[#f7f9fb] p-3 rounded-lg border border-[#e0e3e5] flex items-center gap-3">
-                      <Plane className="w-4 h-4 text-[#45464d]" />
-                      <div>
-                        <p className="text-[10px] font-semibold text-[#45464d]">Outbound Flight</p>
-                        <p className="text-xs font-semibold text-[#131b2e]">SV 731 - 14:30</p>
+                  <div className="grid grid-cols-2 gap-3 mt-3">
+                    <div className="neu-inset-sm p-3 rounded-xl flex items-center gap-2.5">
+                      <Plane className="w-4 h-4 text-[#EA580C] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold text-[#475569]">Outbound Flight</p>
+                        <p className="text-xs font-bold text-[#111827] truncate">SV 731 - 14:30</p>
                       </div>
                     </div>
-                    <div className="bg-[#f7f9fb] p-3 rounded-lg border border-[#e0e3e5] flex items-center gap-3">
-                      <Hotel className="w-4 h-4 text-[#45464d]" />
-                      <div>
-                        <p className="text-[10px] font-semibold text-[#45464d]">Accommodation</p>
-                        <p className="text-xs font-semibold text-[#131b2e]">Fairmont Makkah</p>
+                    <div className="neu-inset-sm p-3 rounded-xl flex items-center gap-2.5">
+                      <Hotel className="w-4 h-4 text-[#EA580C] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold text-[#475569]">Accommodation</p>
+                        <p className="text-xs font-bold text-[#111827] truncate">Fairmont Makkah</p>
                       </div>
                     </div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="bg-white rounded-2xl p-4 shadow-[0px_4px_20px_rgba(15,23,42,0.05)] border border-[#e0e3e5]">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-[#f2f4f6] flex items-center justify-center text-[#131b2e]">
-                      <Building2 className="w-6 h-6" />
+              <div className="neu-surface rounded-[24px] p-4">
+                <div className="flex justify-between items-start mb-4 gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl neu-inset-sm flex items-center justify-center text-[#0F172A] shrink-0">
+                      <Building2 className="w-6 h-6 text-[#EA580C]" />
                     </div>
-                    <div>
-                      <h3 className="font-bold text-base text-[#131b2e] font-['Plus_Jakarta_Sans']">Premium Umrah Package 2026</h3>
-                      <p className="text-xs text-[#45464d]">Nov 12 - Nov 26, 2026</p>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-base text-[#111827] font-['Plus_Jakarta_Sans'] truncate">Premium Umrah Package 2026</h3>
+                      <p className="text-xs text-[#475569] tabular-nums">Nov 12 - Nov 26, 2026</p>
                     </div>
                   </div>
-                  <span className="bg-[#6ffbbe] text-[#002113] font-semibold text-[11px] px-3 py-1 rounded-full flex items-center gap-1">
+                  <span className="bg-[#10B981]/15 text-[#065F46] border border-[#10B981]/30 font-bold text-[11px] px-3 py-1 rounded-full flex items-center gap-1 shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Confirmed
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3 mt-4">
-                  <div className="bg-[#f7f9fb] p-3 rounded-lg border border-[#e0e3e5] flex items-center gap-3">
-                    <Plane className="w-4 h-4 text-[#45464d]" />
-                    <div>
-                      <p className="text-[10px] font-semibold text-[#45464d]">Outbound Flight</p>
-                      <p className="text-xs font-semibold text-[#131b2e]">SV 731 - 14:30</p>
+                <div className="grid grid-cols-2 gap-3 mt-3">
+                  <div className="neu-inset-sm p-3 rounded-xl flex items-center gap-2.5">
+                    <Plane className="w-4 h-4 text-[#EA580C] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold text-[#475569]">Outbound Flight</p>
+                      <p className="text-xs font-bold text-[#111827] truncate">SV 731 - 14:30</p>
                     </div>
                   </div>
-                  <div className="bg-[#f7f9fb] p-3 rounded-lg border border-[#e0e3e5] flex items-center gap-3">
-                    <Hotel className="w-4 h-4 text-[#45464d]" />
-                    <div>
-                      <p className="text-[10px] font-semibold text-[#45464d]">Accommodation</p>
-                      <p className="text-xs font-semibold text-[#131b2e]">Fairmont Makkah</p>
+                  <div className="neu-inset-sm p-3 rounded-xl flex items-center gap-2.5">
+                    <Hotel className="w-4 h-4 text-[#EA580C] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold text-[#475569]">Accommodation</p>
+                      <p className="text-xs font-bold text-[#111827] truncate">Fairmont Makkah</p>
                     </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Booking Card 2: Visa status */}
-            <div className="bg-white rounded-2xl p-4 shadow-[0px_4px_20px_rgba(15,23,42,0.05)] border border-[#e0e3e5] cursor-pointer" onClick={() => navigate('/visa-status')}>
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#f2f4f6] flex items-center justify-center text-[#131b2e]">
-                    <FileText className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-base text-[#131b2e] font-['Plus_Jakarta_Sans']">Saudi Business eVisa</h3>
-                    <p className="text-xs text-[#45464d]">Application ID: #SA-8992-BX • <span className="text-[#9d4300] font-semibold underline">Track Journey</span></p>
-                  </div>
-                </div>
-                <span className="bg-[#6ffbbe] text-[#002113] font-semibold text-[11px] px-3 py-1 rounded-full flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Approved
-                </span>
-              </div>
-              <div className="mt-4 p-4 bg-[#f7f9fb] rounded-xl border border-dashed border-[#c6c6cd] flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <FileText className="w-8 h-8 text-[#131b2e]" />
-                  <div>
-                    <p className="text-xs font-semibold text-[#131b2e]">Passport_Scan.pdf</p>
-                    <p className="text-[10px] text-[#45464d]">Uploaded 2 days ago</p>
-                  </div>
-                </div>
-                <button 
-                  onClick={() => toast.info('Document preview open')}
-                  className="text-[#9d4300] hover:text-[#fd761a] transition-colors"
+            {/* Visa Status Card */}
+            {activeVisa ? (() => {
+              const docEval = evaluateVisaDocuments(activeVisa.visaType, {
+                passportCopyUrl: activeVisa.passportCopyUrl || profile?.passportCopyUrl,
+                photoWhiteBgUrl: activeVisa.photoWhiteBgUrl || profile?.photoWhiteBgUrl,
+                idCardUrl: activeVisa.idCardUrl || profile?.idCardUrl,
+                vaccinationCertUrl: activeVisa.vaccinationCertUrl || profile?.vaccinationCertUrl,
+                bankStatementUrl: activeVisa.bankStatementUrl || profile?.bankStatementUrl,
+                employmentLetterUrl: activeVisa.employmentLetterUrl || profile?.employmentLetterUrl,
+                educationDegreeUrl: activeVisa.educationDegreeUrl || profile?.educationDegreeUrl,
+              });
+              const previewUrl =
+                activeVisa.passportCopyUrl ||
+                profile?.passportCopyUrl ||
+                activeVisa.photoWhiteBgUrl ||
+                profile?.photoWhiteBgUrl;
+
+              return (
+                <div
+                  className="neu-surface rounded-[24px] p-4 cursor-pointer"
+                  onClick={() => navigate('/visa-status')}
                 >
-                  <Eye className="w-5 h-5" />
+                  <div className="flex justify-between items-start mb-3 gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-2xl neu-inset-sm flex items-center justify-center text-[#0F172A] shrink-0">
+                        <FileText className="w-6 h-6 text-[#EA580C]" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-base text-[#111827] font-['Plus_Jakarta_Sans'] truncate">
+                          {activeVisa.visaType}
+                        </h3>
+                        <p className="text-xs text-[#475569]">
+                          #{activeVisa.id.slice(0, 8).toUpperCase()} •{' '}
+                          <span className="text-[#C2410C] font-bold underline">Track &amp; Upload</span>
+                        </p>
+                      </div>
+                    </div>
+                    <span className="bg-[#10B981]/15 text-[#065F46] border border-[#10B981]/30 font-bold text-[11px] px-3 py-1 rounded-full flex items-center gap-1 shrink-0 capitalize">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {activeVisa.status}
+                    </span>
+                  </div>
+
+                  {!docEval.isComplete && (
+                    <div className="mb-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-2 text-xs text-amber-950">
+                      <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-extrabold">Missing Required Docs:</p>
+                        <p className="text-[11px] font-medium">
+                          {docEval.missingRequired.map((m) => m.label).join(', ')}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-2 p-3.5 neu-inset rounded-2xl flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <FileText className="w-6 h-6 text-[#0F172A] shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#111827] truncate">
+                          {docEval.uploadedRequiredCount}/{docEval.totalRequiredCount} Required Docs Ready
+                        </p>
+                        <p className="text-[10px] text-[#475569] truncate">
+                          {docEval.isComplete ? 'Tap to track embassy milestone' : 'Tap to upload Passport / White-BG Photo'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (previewUrl) {
+                          window.open(previewUrl, '_blank', 'noopener,noreferrer');
+                        } else {
+                          navigate('/visa-status');
+                        }
+                      }}
+                      className="w-11 h-11 rounded-xl neu-btn flex items-center justify-center text-[#EA580C] cursor-pointer shrink-0"
+                      aria-label={previewUrl ? 'Preview uploaded document' : 'Upload missing documents'}
+                    >
+                      {previewUrl ? <Eye className="w-5 h-5" /> : <Upload className="w-5 h-5" />}
+                    </button>
+                  </div>
+                </div>
+              );
+            })() : (
+              <div className="neu-surface rounded-[24px] p-5 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold text-sm text-[#111827]">Need Umrah or UAE Visa?</h3>
+                  <p className="text-xs text-[#475569] mt-0.5">Upload passport scan &amp; 1 white-bg picture online.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/visa-application?type=umrah')}
+                  className="neu-orange-btn px-4 py-2.5 rounded-full text-xs font-extrabold text-white shrink-0 cursor-pointer"
+                >
+                  Apply Now
                 </button>
               </div>
-            </div>
+            )}
           </section>
 
           {/* AI Travel Intelligence Section */}
           <section className="h-[420px]">
-            <div className="bg-[#131b2e] rounded-3xl h-full flex flex-col overflow-hidden shadow-xl">
-              <div className="p-4 bg-[#131b2e]/95 border-b border-white/10 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#9d4300] flex items-center justify-center">
+            <div className="neu-dark-panel rounded-[28px] h-full flex flex-col overflow-hidden">
+              <div className="p-4 border-b border-white/10 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl neu-orange-btn flex items-center justify-center">
                   <Bot className="w-5 h-5 text-white" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-white font-['Plus_Jakarta_Sans']">Travel Assistant</h3>
-                  <p className="text-[10px] text-[#bec6e0]">AI-Powered Support</p>
+                  <p className="text-[11px] text-slate-300">AI-Powered Support</p>
                 </div>
               </div>
 
-              <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-3 bg-[#131b2e]/50">
+              <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-3">
                 {messages.map((msg, idx) => (
-                  <div 
+                  <div
                     key={idx}
-                    className={`max-w-[85%] p-3.5 rounded-2xl text-xs font-medium ${
-                      msg.sender === 'user' 
-                        ? 'self-end bg-[#9d4300] text-white rounded-tr-sm' 
-                        : 'self-start bg-[#565e74]/20 text-white rounded-tl-sm backdrop-blur-md'
+                    className={`max-w-[85%] p-3.5 rounded-2xl text-xs font-medium leading-relaxed ${
+                      msg.sender === 'user'
+                        ? 'self-end neu-orange-btn text-white rounded-tr-sm'
+                        : 'self-start neu-dark-card text-slate-100 rounded-tl-sm'
                     }`}
                   >
                     {msg.text}
@@ -265,21 +365,22 @@ export default function MobileProfileView({
                 ))}
               </div>
 
-              <div className="p-3 bg-[#131b2e]/95 border-t border-white/10">
+              <div className="p-3 border-t border-white/10">
                 <div className="relative">
-                  <input 
-                    className="w-full bg-[#2d3133]/50 border-none rounded-full py-2.5 pl-4 pr-10 text-xs text-white placeholder:text-[#7c839b] focus:ring-2 focus:ring-[#9d4300] outline-none" 
-                    placeholder="Ask about requirements, flights..." 
+                  <input
+                    className="w-full neu-dark-inset rounded-full py-3 pl-4 pr-12 text-xs text-white placeholder:text-slate-400 focus:ring-2 focus:ring-[#F97316] outline-none"
+                    placeholder="Ask about requirements, flights..."
                     type="text"
                     value={chatMessage}
                     onChange={(e) => setChatMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   />
-                  <button 
+                  <button
                     onClick={handleSendMessage}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 bg-[#9d4300] rounded-full flex items-center justify-center text-white hover:bg-[#fd761a] transition-colors"
+                    aria-label="Send message"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 neu-orange-btn rounded-full flex items-center justify-center text-white cursor-pointer"
                   >
-                    <Send className="w-3.5 h-3.5" />
+                    <Send className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -289,22 +390,22 @@ export default function MobileProfileView({
       </main>
 
       {/* BottomNavBar */}
-      <nav className="fixed bottom-4 left-4 right-4 z-50 flex justify-around items-center h-16 px-4 bg-[#131b2e]/95 backdrop-blur-md shadow-xl rounded-full">
-        <Link to="/" className="flex flex-col items-center justify-center text-[#7c839b] hover:text-[#fd761a] transition-all">
+      <nav className="fixed bottom-4 left-4 right-4 z-50 flex justify-around items-center h-16 px-4 neu-dark-panel rounded-full">
+        <Link to="/" className="flex flex-col items-center justify-center text-slate-300 hover:text-[#FB923C] transition-colors min-w-[44px] min-h-[44px]">
           <HomeIcon className="w-5 h-5" />
           <span className="text-[10px] mt-1 font-semibold">Home</span>
         </Link>
-        <Link to="/packages/all" className="flex flex-col items-center justify-center text-[#7c839b] hover:text-[#fd761a] transition-all">
+        <Link to="/packages/all" className="flex flex-col items-center justify-center text-slate-300 hover:text-[#FB923C] transition-colors min-w-[44px] min-h-[44px]">
           <Compass className="w-5 h-5" />
           <span className="text-[10px] mt-1 font-semibold">Explore</span>
         </Link>
-        <Link to="/profile" className="flex flex-col items-center justify-center text-[#7c839b] hover:text-[#fd761a] transition-all">
+        <Link to="/profile" className="flex flex-col items-center justify-center text-slate-300 hover:text-[#FB923C] transition-colors min-w-[44px] min-h-[44px]">
           <Bot className="w-5 h-5" />
           <span className="text-[10px] mt-1 font-semibold">Assistant</span>
         </Link>
-        <Link to="/profile" className="flex flex-col items-center justify-center text-[#fd761a] scale-110 transition-all">
+        <Link to="/profile" className="flex flex-col items-center justify-center text-[#FB923C] min-w-[44px] min-h-[44px]">
           <Ticket className="w-5 h-5" />
-          <span className="text-[10px] mt-1 font-semibold">Portal</span>
+          <span className="text-[10px] mt-1 font-bold">Portal</span>
         </Link>
       </nav>
     </div>

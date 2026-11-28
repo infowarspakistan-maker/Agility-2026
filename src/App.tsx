@@ -1,11 +1,12 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, db } from '@/src/lib/firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { UserProfile } from '@/src/types';
 import { ToastProvider } from '@/src/components/layout/ToastContext';
-import { DeviceViewProvider } from '@/src/context/DeviceViewContext';
+import { DeviceViewProvider, useDeviceView } from '@/src/context/DeviceViewContext';
+import { ShieldCheck, FileText, Landmark, ArrowRight, Phone, MapPin, MessageCircle } from 'lucide-react';
 
 import Navbar from '@/src/components/layout/Navbar';
 import Footer from '@/src/components/layout/Footer';
@@ -31,27 +32,221 @@ const RitualGuide = lazy(() => import('@/src/pages/RitualGuide'));
 const DocumentWallet = lazy(() => import('@/src/pages/DocumentWallet'));
 const TripItinerary = lazy(() => import('@/src/pages/TripItinerary'));
 const VisaTracking = lazy(() => import('@/src/pages/VisaTracking'));
+const VisaApplication = lazy(() => import('@/src/pages/VisaApplication'));
 const Assistant = lazy(() => import('@/src/pages/Assistant'));
 
 const RouteFallback = () => (
-  <div className="min-h-[60vh] flex items-center justify-center bg-white">
+  <div className="min-h-[60vh] flex items-center justify-center bg-[#E6ECF2]">
     <div className="relative flex flex-col items-center gap-3">
-      <div className="animate-spin rounded-full h-12 w-12 border-[3px] border-slate-100 border-t-orange-500 shadow-lg" />
-      <span className="text-xs font-bold text-slate-400 uppercase tracking-widest animate-pulse">Loading...</span>
+      <div className="w-14 h-14 rounded-2xl neu-surface flex items-center justify-center">
+        <div className="animate-spin rounded-full h-7 w-7 border-[3px] border-[#DCE3EC] border-t-[#F97316]" />
+      </div>
+      <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Loading...</span>
     </div>
   </div>
 );
 
-const Placeholder = ({ name }: { name: string }) => (
-  <div className="min-h-screen flex flex-col items-center justify-center pt-32 pb-20 px-4 text-center">
-    <div className="w-24 h-24 bg-orange-100 text-orange-600 rounded-[2rem] flex items-center justify-center mb-8">
-       <span className="text-4xl">🚀</span>
+type InfoPageKind = 'about' | 'terms' | 'privacy';
+
+const INFO_CONTENT: Record<
+  InfoPageKind,
+  {
+    badge: string;
+    title: string;
+    subtitle: string;
+    sections: { heading: string; body: string }[];
+  }
+> = {
+  about: {
+    badge: 'Trusted Since 2018 • Lahore',
+    title: 'About Agility Travels',
+    subtitle:
+      'Licensed pilgrimage, visa advisory, study abroad, corporate expo, and Northern Pakistan expedition specialists based in Johar Town, Lahore.',
+    sections: [
+      {
+        heading: 'Our Mission & Standards',
+        body: 'Founded in 2018, Agility Travels (Pvt) Ltd delivers transparent pricing, verified hotel allotments within walking distance of Masjid al-Haram and Masjid an-Nabawi, and dedicated visa desk case managers.'
+      },
+      {
+        heading: 'Core Specialties',
+        body: 'We coordinate customized Umrah and Haj 2026 packages, express Saudi and UAE visit visas, European study abroad admissions (including Finland), global business expo delegations, and guided family tours across Hunza and Skardu.'
+      },
+      {
+        heading: 'Visit Our Lahore Office',
+        body: 'Meet our consultants in person at 2nd Floor 315 Block N, Johar Town, Lahore, Pakistan 54782, or call +92 315 425 6263 / +92 42 3233 4872 Monday through Saturday, 9:00 AM to 6:00 PM.'
+      }
+    ]
+  },
+  terms: {
+    badge: 'Booking Guidelines',
+    title: 'Terms of Service',
+    subtitle:
+      'Clear booking, documentation, and cancellation policies governing reservations with Agility Travels (Pvt) Ltd.',
+    sections: [
+      {
+        heading: '1. Bookings & Verification',
+        body: 'All package reservations require accurate passport details matching the machine-readable zone (at least 6 months validity from departure) and payment proof submission within 48 hours of reservation.'
+      },
+      {
+        heading: '2. Visa Processing Responsibility',
+        body: 'While our visa desk reviews every document against current embassy checklists, final visa issuance and processing timelines remain at the discretion of the respective embassy or consulate.'
+      },
+      {
+        heading: '3. Cancellations & Refunds',
+        body: 'Standard refundable bookings cancelled 30+ days before departure qualify for up to a 75% refund, and 15–30 days prior qualify for up to 50%, subject to airline and hotel supplier rules.'
+      }
+    ]
+  },
+  privacy: {
+    badge: 'Data Protection',
+    title: 'Privacy Policy',
+    subtitle:
+      'How Agility Travels protects your passport scans, travel records, and personal contact information.',
+    sections: [
+      {
+        heading: '1. Information We Collect',
+        body: 'We collect passenger identity details, passport copies, photographs, and contact information strictly for booking flights, hotels, visas, and university applications requested by you.'
+      },
+      {
+        heading: '2. Secure Storage & Access',
+        body: 'Documents uploaded to your traveler profile or digital wallet are transmitted over encrypted TLS connections and accessed solely by authorized case managers processing your application.'
+      },
+      {
+        heading: '3. Data Inquiries',
+        body: 'You may request updates or deletion of your traveler profile records at any time by emailing contact@agilitytravels.pk or calling +92 315 425 6263.'
+      }
+    ]
+  }
+};
+
+function InfoPage({ kind }: { kind: InfoPageKind }) {
+  const data = INFO_CONTENT[kind];
+  const Icon = kind === 'about' ? Landmark : kind === 'terms' ? FileText : ShieldCheck;
+
+  return (
+    <div className="min-h-screen bg-[#E6ECF2] pt-28 pb-20 px-4">
+      <div className="max-w-4xl mx-auto space-y-8">
+        <div className="neu-surface-lg rounded-[2rem] p-8 md:p-12">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 neu-surface-sm rounded-full text-[11px] font-extrabold uppercase tracking-widest text-[#C2410C] mb-5">
+            <Icon size={14} />
+            <span>{data.badge}</span>
+          </span>
+          <h1 className="text-3xl md:text-5xl font-black text-[#111827] tracking-tight mb-4">
+            {data.title}
+          </h1>
+          <p className="text-slate-600 text-base md:text-lg font-medium leading-relaxed">
+            {data.subtitle}
+          </p>
+
+          <div className="mt-8 space-y-5">
+            {data.sections.map((section) => (
+              <section key={section.heading} className="neu-inset-sm rounded-2xl p-6">
+                <h2 className="text-lg font-extrabold text-[#111827] mb-2">{section.heading}</h2>
+                <p className="text-sm text-slate-600 leading-relaxed font-medium">{section.body}</p>
+              </section>
+            ))}
+          </div>
+
+          <div className="mt-10 pt-8 border-t border-slate-300/60 flex flex-wrap items-center gap-4">
+            <Link
+              to="/packages/all"
+              className="neu-orange-btn px-7 py-3.5 rounded-full text-white text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"
+            >
+              <span>Explore Packages</span>
+              <ArrowRight size={14} />
+            </Link>
+            <a
+              href="https://wa.me/923154256263"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neu-btn px-6 py-3.5 rounded-full text-[#111827] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"
+            >
+              <MessageCircle size={14} className="text-emerald-600" />
+              <span>WhatsApp 0315 425 6263</span>
+            </a>
+            <a
+              href="https://maps.app.goo.gl/24hdbwgyJhLuvWg97"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neu-btn px-6 py-3.5 rounded-full text-[#111827] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"
+            >
+              <MapPin size={14} className="text-blue-600" />
+              <span>Lahore Office Map</span>
+            </a>
+            <a
+              href="tel:+923154256263"
+              className="neu-btn px-6 py-3.5 rounded-full text-[#111827] text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"
+            >
+              <Phone size={14} className="text-[#EA580C]" />
+              <span>Call Desk</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
-    <h1 className="text-5xl font-bold mb-4">{name}</h1>
-    <p className="text-slate-500 max-w-md mx-auto text-lg">We are finalizing this module to ensure a premium experience. Stay tuned!</p>
-    <button onClick={() => window.history.back()} className="mt-10 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold">Go Back</button>
-  </div>
-);
+  );
+}
+
+function PlaceholderRoute() {
+  const { pathname } = useLocation();
+  const slug = pathname.split('/').pop()?.toLowerCase() || '';
+  if (slug.includes('term')) return <InfoPage kind="terms" />;
+  if (slug.includes('privacy')) return <InfoPage kind="privacy" />;
+  return <InfoPage kind="about" />;
+}
+
+const MOBILE_SHELL_PREFIXES = ['/packages', '/package/', '/login', '/profile', '/admin', '/blog', '/news'];
+
+function AppShell({ user, profile }: { user: User | null; profile: UserProfile | null }) {
+  const { isMobileView } = useDeviceView();
+  const { pathname } = useLocation();
+
+  const hasDedicatedMobileShell =
+    isMobileView &&
+    (pathname === '/' || MOBILE_SHELL_PREFIXES.some((prefix) => pathname.startsWith(prefix)));
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#E6ECF2] text-[#1E293B] font-sans selection:bg-orange-100 selection:text-orange-900">
+      {!hasDedicatedMobileShell && <Navbar />}
+      <main className={hasDedicatedMobileShell ? 'flex-grow' : 'flex-grow pb-24 md:pb-0'}>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/packages/:type" element={<Packages />} />
+            <Route path="/package/:id" element={<PackageDetails />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:id" element={<BlogPost />} />
+            <Route path="/news" element={<News />} />
+            <Route path="/rituals" element={<RitualGuide />} />
+            <Route path="/wallet" element={<DocumentWallet />} />
+            <Route path="/trip" element={<TripItinerary />} />
+            <Route path="/visa-status" element={<VisaTracking />} />
+            <Route path="/visa-application" element={<VisaApplication />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
+            <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+            <Route path="/login" element={<Auth />} />
+            <Route path="/about" element={<InfoPage kind="about" />} />
+            <Route path="/terms" element={<InfoPage kind="terms" />} />
+            <Route path="/privacy" element={<InfoPage kind="privacy" />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/placeholder/:name" element={<PlaceholderRoute />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </Suspense>
+      </main>
+      {!hasDedicatedMobileShell && (
+        <div className="mt-auto">
+          <Footer />
+        </div>
+      )}
+      {!hasDedicatedMobileShell && <MobileBottomNav />}
+      <SupportChat />
+      <ControlCenterTray />
+    </div>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -64,14 +259,13 @@ export default function App() {
       if (u) {
         const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
         const isCurrentAdmin = u.email ? ADMIN_EMAILS.includes(u.email) : false;
-        
+
         const docRef = doc(db, 'users', u.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           const profileData = docSnap.data() as UserProfile;
           if (isCurrentAdmin && profileData.role !== 'admin') {
             profileData.role = 'admin';
-            // Also update Firestore to keep it in sync
             setDoc(docRef, { role: 'admin' }, { merge: true }).catch(console.error);
           }
           setProfile(profileData);
@@ -84,7 +278,6 @@ export default function App() {
             createdAt: new Date().toISOString()
           };
           setProfile(newProfile);
-          // And create it in Firestore
           setDoc(docRef, newProfile).catch(console.error);
         }
       } else {
@@ -98,12 +291,9 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="relative">
-          <div className="animate-spin rounded-full h-16 w-16 border-[3px] border-slate-100 border-t-orange-500 shadow-xl"></div>
-          <div className="absolute inset-0 flex items-center justify-center">
-             <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-          </div>
+      <div className="min-h-screen flex items-center justify-center bg-[#E6ECF2]">
+        <div className="w-20 h-20 rounded-3xl neu-surface flex items-center justify-center">
+          <div className="animate-spin rounded-full h-10 w-10 border-[3px] border-[#DCE3EC] border-t-[#F97316]" />
         </div>
       </div>
     );
@@ -115,40 +305,7 @@ export default function App() {
         <Router>
           <ScrollToTop />
           <SEOHandler />
-          <div className="min-h-screen flex flex-col bg-white font-sans selection:bg-orange-100 selection:text-orange-900">
-            <Navbar />
-            <main className="flex-grow pb-24 md:pb-0">
-              <Suspense fallback={<RouteFallback />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/packages/:type" element={<Packages />} />
-                  <Route path="/package/:id" element={<PackageDetails />} />
-                  <Route path="/faq" element={<FAQ />} />
-                  <Route path="/blog" element={<Blog />} />
-                  <Route path="/blog/:id" element={<BlogPost />} />
-                  <Route path="/news" element={<News />} />
-                  <Route path="/rituals" element={<RitualGuide />} />
-                  <Route path="/wallet" element={<DocumentWallet />} />
-                  <Route path="/trip" element={<TripItinerary />} />
-                  <Route path="/visa-status" element={<VisaTracking />} />
-                  <Route path="/assistant" element={<Assistant />} />
-                  <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
-                  <Route path="/admin" element={profile?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
-                  <Route path="/login" element={<Auth />} />
-                  <Route path="/about" element={<Placeholder name="Our Story" />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/placeholder/:name" element={<Placeholder name="System Update" />} />
-                  <Route path="*" element={<Navigate to="/" />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <div className="mt-auto">
-              <Footer />
-            </div>
-            <MobileBottomNav />
-            <SupportChat />
-            <ControlCenterTray />
-          </div>
+          <AppShell user={user} profile={profile} />
         </Router>
       </DeviceViewProvider>
     </ToastProvider>

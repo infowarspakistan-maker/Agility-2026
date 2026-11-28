@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronDown, HelpCircle, Landmark, ShieldCheck, Map, Clock } from 'lucide-react';
+import { ChevronDown, HelpCircle, Landmark, ShieldCheck, Map, Clock, ArrowRight } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 interface FAQItem {
   question: string;
@@ -83,19 +85,22 @@ const FAQ_DATA: FAQSection[] = [
 
 function AccordionItem({ item, isOpen, onClick }: { item: FAQItem; isOpen: boolean; onClick: () => void }) {
   return (
-    <div className="border-b border-slate-100 last:border-0">
+    <div className="border-b border-slate-300/60 last:border-0">
       <button
+        type="button"
         onClick={onClick}
-        className="w-full py-6 flex justify-between items-center text-left hover:text-orange-500 transition-colors group"
+        className="w-full py-5 flex justify-between items-center text-left hover:text-orange-600 transition-colors group cursor-pointer"
       >
-        <span className="font-bold text-slate-900 group-hover:text-orange-600 transition-colors">{item.question}</span>
-        <ChevronDown 
-          className={cn(
-            "text-slate-300 transition-transform duration-300 shrink-0 ml-4",
-            isOpen && "rotate-180 text-orange-500"
-          )} 
-          size={20} 
-        />
+        <span className="font-bold text-[#111827] group-hover:text-orange-600 transition-colors pr-4">{item.question}</span>
+        <div className="w-9 h-9 rounded-full neu-btn flex items-center justify-center shrink-0">
+          <ChevronDown
+            className={cn(
+              "text-slate-600 transition-transform duration-300",
+              isOpen && "rotate-180 text-orange-600"
+            )}
+            size={18}
+          />
+        </div>
       </button>
       <AnimatePresence>
         {isOpen && (
@@ -105,9 +110,11 @@ function AccordionItem({ item, isOpen, onClick }: { item: FAQItem; isOpen: boole
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <p className="pb-6 text-slate-500 leading-relaxed">
-              {item.answer}
-            </p>
+            <div className="pb-5">
+              <p className="neu-inset-sm p-4 text-sm text-[#334155] leading-relaxed font-medium">
+                {item.answer}
+              </p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -118,66 +125,113 @@ function AccordionItem({ item, isOpen, onClick }: { item: FAQItem; isOpen: boole
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<string | null>(null);
 
+  useEffect(() => {
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_DATA.flatMap((section) =>
+        section.items.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }))
+      )
+    };
+
+    const scriptId = 'faq-jsonld-schema';
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = scriptId;
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(schema);
+
+    return () => {
+      document.getElementById(scriptId)?.remove();
+    };
+  }, []);
+
   const toggle = (id: string) => {
     setOpenIndex(openIndex === id ? null : id);
   };
 
   return (
-    <div className="pt-32 pb-20 px-4 max-w-4xl mx-auto">
-      <div className="text-center mb-16">
-         <motion.div 
-           initial={{ scale: 0.9, opacity: 0 }}
-           animate={{ scale: 1, opacity: 1 }}
-           className="w-16 h-16 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-6"
-         >
-            <HelpCircle size={32} />
-         </motion.div>
-         <h1 className="text-4xl md:text-5xl font-bold mb-4">Frequently Asked <span className="text-orange-500">Questions</span></h1>
-         <p className="text-slate-500 max-w-md mx-auto">Everything you need to know about your next spiritual or leisure journey with Agility Travels.</p>
-      </div>
+    <div className="min-h-screen bg-[#E6ECF2] pt-28 pb-20 px-4 relative overflow-hidden">
+      <NeumorphicCornerContours />
+      <div className="max-w-4xl mx-auto relative z-10">
+        <div className="text-center mb-14">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="w-16 h-16 neu-surface-sm text-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-6"
+          >
+            <HelpCircle size={30} />
+          </motion.div>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-[#111827] tracking-tight mb-4">
+            Frequently Asked <span className="text-orange-500">Questions</span>
+          </h1>
+          <p className="text-slate-600 max-w-md mx-auto font-medium">
+            Everything you need to know about your next spiritual or leisure journey with Agility Travels.
+          </p>
+        </div>
 
-      <div className="space-y-12">
-        {FAQ_DATA.map((section, sIdx) => (
-          <div key={section.title} className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-8 md:p-10">
-            <div className="flex items-center space-x-4 mb-8">
-               <div className="p-3 bg-slate-50 rounded-xl text-orange-500">
-                  <section.icon size={24} />
-               </div>
-               <h3 className="text-xl font-bold">{section.title}</h3>
+        <div className="space-y-8">
+          {FAQ_DATA.map((section, sIdx) => (
+            <div key={section.title} className="neu-surface p-7 md:p-10">
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="w-12 h-12 neu-inset-sm rounded-2xl flex items-center justify-center text-orange-600">
+                  <section.icon size={22} />
+                </div>
+                <h2 className="text-xl font-extrabold text-[#111827]">{section.title}</h2>
+              </div>
+
+              <div>
+                {section.items.map((item, iIdx) => {
+                  const id = `${sIdx}-${iIdx}`;
+                  return (
+                    <AccordionItem
+                      key={id}
+                      item={item}
+                      isOpen={openIndex === id}
+                      onClick={() => toggle(id)}
+                    />
+                  );
+                })}
+              </div>
             </div>
-            
-            <div className="divide-y divide-slate-50">
-               {section.items.map((item, iIdx) => {
-                 const id = `${sIdx}-${iIdx}`;
-                 return (
-                   <div key={id}>
-                     <AccordionItem 
-                      item={item} 
-                      isOpen={openIndex === id} 
-                      onClick={() => toggle(id)} 
-                     />
-                   </div>
-                 );
-               })}
+          ))}
+        </div>
+
+        <div className="mt-14 neu-dark-panel rounded-[2.5rem] p-10 text-center text-white relative overflow-hidden">
+          <div className="relative z-10">
+            <h3 className="text-2xl font-extrabold mb-3">Still have questions?</h3>
+            <p className="text-slate-300 mb-8 max-w-sm mx-auto text-sm font-medium">
+              Our travel experts are available on WhatsApp 24/7 to help you with your specific queries.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <a
+                href="https://wa.me/923154256263"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center space-x-2 neu-orange-btn px-8 py-4 text-sm font-extrabold"
+              >
+                <span>Chat on WhatsApp</span>
+              </a>
+              <Link
+                to="/packages/umrah"
+                className="inline-flex items-center gap-2 px-7 py-4 rounded-full neu-dark-card hover:bg-white/10 text-white text-sm font-extrabold transition-colors"
+              >
+                <span>Explore Umrah Packages</span>
+                <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
-        ))}
-      </div>
-
-      <div className="mt-16 bg-slate-900 rounded-[2.5rem] p-10 text-center text-white relative overflow-hidden">
-         <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/20 rounded-full translate-x-1/2 -translate-y-1/2 blur-2xl" />
-         <div className="relative z-10">
-           <h3 className="text-2xl font-bold mb-4">Still have questions?</h3>
-           <p className="text-slate-400 mb-8 max-w-sm mx-auto text-sm">Our travel experts are available on WhatsApp 24/7 to help you with your specific queries.</p>
-           <a 
-            href="https://wa.me/923154256263" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="inline-flex items-center space-x-2 bg-orange-500 text-white px-8 py-4 rounded-2xl font-bold hover:bg-orange-600 transition-all shadow-xl shadow-orange-500/20"
-           >
-             <span>Chat on WhatsApp</span>
-           </a>
-         </div>
+        </div>
       </div>
     </div>
   );

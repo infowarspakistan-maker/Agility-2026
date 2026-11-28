@@ -1,66 +1,139 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const ROUTE_SEO_MAP: Record<string, { title: string; description: string; keywords: string }> = {
+interface RouteSEO {
+  title: string;
+  description: string;
+  keywords: string;
+  noindex?: boolean;
+  ogType?: string;
+}
+
+const ROUTE_SEO_MAP: Record<string, RouteSEO> = {
   '/': {
-    title: 'Agility Travels | Premium Umrah, Saudi Arab & Dubai Visa Packages',
-    description: 'Book customized Umrah packages, Saudi Arab Visa, Dubai Visit visa, and Study in Finland with Agility Travels. Call 03154256263 for premium travel guidance today!',
-    keywords: 'Umrah Visa, Saudi Arab Visa, Dubai Visit visa, UAE visa, study in Finland, study abroad, Agility Travels, premium pilgrimage'
-  },
-  '/packages/umrah': {
-    title: 'Umrah Visa & Premium Packages 2026 Lahore | Agility Travels',
-    description: 'Book luxury Umrah packages with 5-star hotels. Get your Umrah Visa or Saudi Arab Visa processed quickly from Lahore. Call Agility Travels at 03154256263.',
-    keywords: 'Umrah Visa, Saudi Arab Visa, Umrah 2026, premium Umrah packages, luxury Umrah, 5 star hotels Makkah Madinah, Umrah visa Pakistan'
-  },
-  '/packages/haj': {
-    title: 'Haj 2026 Packages & Expert Pilgrim Guide | Agility Travels',
-    description: 'Register for VIP Haj 2026 with certified guidance. Call Agility Travels at 03154256263 for premium Mina tents and flight bookings. Secure your spot now.',
-    keywords: 'Haj 2026 registration, VIP Haj packages, Haj guides, government scheme Haj, private Haj package'
-  },
-  '/packages/domestic-group': {
-    title: 'Domestic & International Tours Lahore | Agility Travels',
-    description: 'Explore Dubai, Malaysia, and Northern Pakistan with custom group adventures. Call Agility Travels at 03154256263 to plan your dream holiday today!',
-    keywords: 'Dubai Visit visa, international tours, family holiday packages, Northern Pakistan tours, corporate adventure travel'
-  },
-  '/packages/visa': {
-    title: 'Dubai, Saudi Arab & UAE Visa Services Lahore | Agility Travels',
-    description: 'Get your Dubai Visit visa, Saudi Arab Visa, or UAE visa fast from Lahore. Trusted processing and expert guidance. Call Agility Travels at 03154256263.',
-    keywords: 'Dubai visa Lahore, Saudi Arab Visa, UAE visa, Dubai Visit visa, Malaysia visa, Umrah Visa, fast visa processing Pakistan'
-  },
-  '/packages/expo': {
-    title: 'Global EXPO & Business Travel Packages | Agility Travels',
-    description: 'Seamless business travel for global corporate expos and trade shows. Call Agility Travels at 03154256263 for hotel, flight, and trade pass bookings.',
-    keywords: 'Corporate travel agency, international business tours, trade expo packages, Canton fair booking'
-  },
-  '/packages/study-abroad': {
-    title: 'Study in Finland & International Student Visas | Agility Travels',
-    description: 'Expert admission and student visa guidance for Study in Finland, UK, USA, and Canada. Call Agility Travels at 03154256263 to unlock your educational future.',
-    keywords: 'Study in Finland, study abroad, student visa, study in Canada, university admissions counselor, Finland student visa'
-  },
-  '/faq': {
-    title: 'FAQs & Travel Requirements Guide | Agility Travels',
-    description: 'Find answers on Umrah requirements, Saudi Arab Visa, and Dubai visa documents. Call Agility Travels at 03154256263 for 24/7 travel support.',
-    keywords: 'Umrah requirements, Saudi Arab Visa documents, Dubai visa validity, travel insurance, flight cancellation'
-  },
-  '/contact': {
-    title: 'Contact Agility Travels Lahore | 24/7 Support Desk',
-    description: 'Have a travel question? Contact Agility Travels Lahore at 03154256263 or visit us. Let our experts plan your Umrah, Visa, or Study Abroad trip today!',
-    keywords: 'Agility Travels contact number, travel agent Lahore, WhatsApp travel help, booking address Lahore'
-  },
-  '/login': {
-    title: 'Traveler Portal Sign-In | Manage Your Bookings | Agility Travels',
-    description: 'Access your Agility Travels booking orders and visa status securely. Call 03154256263 if you need assistance with your traveler portal sign-in.',
-    keywords: 'Agility Travels login, traveler portal, check booking status, upload passport'
-  },
-  '/profile': {
-    title: 'My Profile & Bookings Dashboard | Agility Travels',
-    description: 'Manage your active tour reservations and Saudi Arab Visa or Dubai visa status. Review your travel communication history securely with Agility Travels.',
-    keywords: 'my travels dashboard, user booking record, update passport information'
+    title: 'Agility Travels | Umrah, Visa & Global Tour Experts',
+    description: 'Book Umrah packages, Saudi & Dubai visit visas, Study in Finland admissions, and Northern Pakistan tours with Agility Travels. Call 0315 425 6263 today.',
+    keywords: 'Umrah Visa, Saudi Arab Visa, Dubai Visit visa, UAE visa, study in Finland, study abroad, Agility Travels, Lahore travel agency'
   },
   '/packages/all': {
     title: 'All Travel Packages & Visa Services | Agility Travels',
-    description: 'Explore our complete catalog of Umrah packages, international holiday tours, study abroad programs, and fast-track visa services.',
-    keywords: 'travel packages, all tours, visa services, Agility Travels catalog'
+    description: 'Browse all Umrah packages, Haj 2026 deals, Saudi & Dubai visit visas, Corporate Expo tours, and Study Abroad programs. Book online or call 0315 425 6263.',
+    keywords: 'travel packages Pakistan, all tours Lahore, visa services, Umrah packages, Agility Travels catalog'
+  },
+  '/packages/umrah': {
+    title: 'Umrah Packages & Visa 2026 Lahore | Agility Travels',
+    description: 'Book 5-star Umrah packages from Lahore with Haram courtyard hotels, private transfers, and fast Umrah visa processing. Call 0315 425 6263 to reserve.',
+    keywords: 'Umrah Visa, Saudi Arab Visa, Umrah 2026, luxury Umrah packages Lahore, 5 star hotels Makkah Madinah'
+  },
+  '/packages/haj': {
+    title: 'Haj 2026 Packages & Pilgrim Guide | Agility Travels',
+    description: 'Register early for VIP Haj 2026 packages with certified scholars, premium Mina tents, and direct flights from Pakistan. Call 0315 425 6263 today.',
+    keywords: 'Haj 2026 registration, VIP Haj packages Pakistan, private Haj package, Haj guidance Lahore'
+  },
+  '/packages/domestic-group': {
+    title: 'Northern Pakistan & Group Tours | Agility Travels',
+    description: 'Explore Hunza, Skardu, Swat, and international group holidays with experienced guides and verified hotels. Book your trip at 0315 425 6263.',
+    keywords: 'Northern Pakistan tours, Hunza tour packages, Skardu group tours, family holiday packages Lahore'
+  },
+  '/packages/visa': {
+    title: 'Dubai, Saudi & UAE Visa Services | Agility Travels',
+    description: 'Apply for Dubai Visit Visa (30/60 days), Saudi Tourist & Business E-Visa, and Schengen guidance fast from Lahore. Call 0315 425 6263 now.',
+    keywords: 'Dubai visa Lahore, Saudi Arab Visa, UAE visit visa, Malaysia visa, fast visa processing Pakistan'
+  },
+  '/packages/expo': {
+    title: 'Global EXPO & Corporate Business Travel | Agility Travels',
+    description: 'Book exhibitor stalls, trade show badges, business flights, and executive stays for GITEX and global expos. Contact Agility Travels at 0315 425 6263.',
+    keywords: 'Corporate travel agency Lahore, GITEX travel package, international business tours, trade expo delegations'
+  },
+  '/packages/study-abroad': {
+    title: 'Study in Finland & Student Visas | Agility Travels',
+    description: 'Get expert admission placement and student visa support for Finland, UK, Germany, and Europe. Book a pathway consultation at 0315 425 6263.',
+    keywords: 'Study in Finland, study abroad consultant Lahore, Finland student visa, European university admissions'
+  },
+  '/rituals': {
+    title: 'Step-by-Step Umrah & Haj Ritual Guide | Agility Travels',
+    description: 'Follow our interactive Umrah and Haj ritual checklist with Ihram, Tawaf, Sa’i, and essential Duas. Prepare with confidence before departure.',
+    keywords: 'Umrah ritual guide, step by step Umrah, Haj guide, Tawaf and Sai checklist, Ihram rules'
+  },
+  '/blog': {
+    title: 'Travel Guides, Tips & Insights | Agility Travels',
+    description: 'Read practical Umrah preparation checklists, Study in Finland guides, Dubai visa tips, and travel insights curated by Agility Travels Lahore.',
+    keywords: 'travel guides Pakistan, Umrah preparation tips, Dubai travel blog, study abroad guides'
+  },
+  '/news': {
+    title: 'Travel Alerts & Visa Policy Updates | Agility Travels',
+    description: 'Stay informed on Saudi Umrah regulations, UAE visa updates, flight schedules, and embassy announcements curated daily by Agility Travels.',
+    keywords: 'Saudi visa news, UAE visa updates, Umrah policy alerts, travel advisories Pakistan'
+  },
+  '/faq': {
+    title: 'Travel FAQs & Visa Requirements | Agility Travels',
+    description: 'Find clear answers on Umrah passport validity, Saudi & Dubai visa documents, vaccinations, and payment policies. Call 0315 425 6263 for help.',
+    keywords: 'Umrah requirements, Saudi Arab Visa documents, Dubai visa processing time, Agility Travels FAQ'
+  },
+  '/contact': {
+    title: 'Contact Agility Travels Johar Town Lahore | 24/7 Desk',
+    description: 'Visit Agility Travels at 2nd Floor 315 Block N, Johar Town, Lahore or call 0315 425 6263 on WhatsApp for instant Umrah, visa, and tour quotes.',
+    keywords: 'Agility Travels contact number, travel agency Johar Town Lahore, WhatsApp travel help, Lahore office map'
+  },
+  '/assistant': {
+    title: '24/7 Travel & Visa Concierge Desk | Agility Travels',
+    description: 'Get instant answers on Umrah packages, visa document checklists, and custom itineraries with the Agility Travels smart concierge.',
+    keywords: 'travel assistant, visa document help, Umrah inquiry desk, Agility Travels support'
+  },
+  '/about': {
+    title: 'About Agility Travels Lahore | Trusted Since 2018',
+    description: 'Learn how Agility Travels serves 10,000+ travelers from Johar Town, Lahore across Umrah, Haj, global visas, corporate expos, and study abroad.',
+    keywords: 'About Agility Travels, Lahore travel agency since 2018, licensed travel consultant Pakistan'
+  },
+  '/terms': {
+    title: 'Terms of Service & Booking Policy | Agility Travels',
+    description: 'Review Agility Travels booking terms, refund timelines, passport requirements, and travel service policies for packages and visas.',
+    keywords: 'Agility Travels terms of service, booking cancellation policy, Umrah refund policy'
+  },
+  '/privacy': {
+    title: 'Privacy Policy & Data Protection | Agility Travels',
+    description: 'Learn how Agility Travels protects your passport copies, personal travel records, and booking details with strict confidentiality.',
+    keywords: 'Agility Travels privacy policy, travel document security, passport data protection'
+  },
+  '/login': {
+    title: 'Traveler Portal Sign-In | Agility Travels',
+    description: 'Sign in securely to view bookings, track visa status, and manage travel documents with Agility Travels.',
+    keywords: 'Agility Travels login, traveler portal',
+    noindex: true
+  },
+  '/profile': {
+    title: 'My Profile & Bookings | Agility Travels',
+    description: 'Manage your active bookings, upload travel documents, and track visa requests in your Agility Travels portal.',
+    keywords: 'my travels dashboard, user booking record',
+    noindex: true
+  },
+  '/wallet': {
+    title: 'Travel Document Wallet | Agility Travels',
+    description: 'Access your securely stored passports, visas, and travel vouchers.',
+    keywords: 'document wallet, digital visa vault',
+    noindex: true
+  },
+  '/trip': {
+    title: 'My Trip Itinerary | Agility Travels',
+    description: 'View and export your confirmed daily flights, hotels, and travel schedule.',
+    keywords: 'trip itinerary, travel schedule',
+    noindex: true
+  },
+  '/visa-application': {
+    title: 'Apply Online for Umrah & UAE Visit Visa | Agility Travels',
+    description: 'Submit your Umrah Visa or Dubai / UAE Visit Visa online with required documents (Passport scan, 1 white-background picture, CNIC) or add a visa query instantly.',
+    keywords: 'Umrah Visa online apply, UAE Visit Visa online, Dubai visa documents, white background passport photo, Agility Travels'
+  },
+  '/visa-status': {
+    title: 'Live Visa Status Tracker | Agility Travels',
+    description: 'Check real-time embassy and e-visa application milestones with Agility Travels.',
+    keywords: 'visa status tracker, Saudi visa tracking, Dubai visa status'
+  },
+  '/admin': {
+    title: 'Admin Operations Cockpit | Agility Travels',
+    description: 'Internal agency operations and booking administration.',
+    keywords: 'admin dashboard',
+    noindex: true
   }
 };
 
@@ -68,16 +141,23 @@ export default function SEOHandler() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // 1. Fetch metadata based on matching path or default fallback
-    let seo = ROUTE_SEO_MAP[pathname];
+    let seo: RouteSEO | undefined = ROUTE_SEO_MAP[pathname];
 
-    // If it's a dynamic package route like /package/:id, it will be handled by PackageDetails.tsx
-    // directly, but we can set a generic fallback here first
     if (!seo && pathname.startsWith('/package/')) {
       seo = {
-        title: 'Premium Custom Tour Package Details | Agility Travels',
-        description: 'Explore our tailored flight options, premium 5-Star accommodations, day-by-day itineraries, and inclusions. Get your Dubai Visit Visa, Umrah Visa, malaysia visa, or study abroad consultation today.',
-        keywords: 'Dubai Visit visa, Umrah Visa, malaysia visa, study abroad, tour package details, luxury itinerary, hotel inclusions'
+        title: 'Custom Tour & Visa Package Details | Agility Travels',
+        description: 'View full itinerary, hotel inclusions, pricing, and instant booking options with Agility Travels Lahore. Call 0315 425 6263 to reserve.',
+        keywords: 'Dubai Visit visa, Umrah Visa, Study in Finland, tour package details, Agility Travels',
+        ogType: 'product'
+      };
+    }
+
+    if (!seo && pathname.startsWith('/blog/')) {
+      seo = {
+        title: 'Travel Guide & Article | Agility Travels',
+        description: 'Read expert travel guides, visa requirements, and pilgrimage advice from Agility Travels Lahore.',
+        keywords: 'travel guide, Umrah tips, visa article, Agility Travels',
+        ogType: 'article'
       };
     }
 
@@ -85,50 +165,51 @@ export default function SEOHandler() {
       seo = ROUTE_SEO_MAP['/'];
     }
 
-    // 2. Update Document Head properties
+    const currentDomain =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'https://agilitytravels.com'
+        : window.location.origin;
+    const canonicalUrl = `${currentDomain}${pathname}`;
+
+    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
     document.title = seo.title;
+    setMeta('name', 'description', seo.description);
+    setMeta('name', 'keywords', seo.keywords);
+    setMeta('name', 'robots', seo.noindex ? 'noindex, nofollow' : 'index, follow');
 
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) {
-      descMeta.setAttribute('content', seo.description);
-    }
+    setMeta('property', 'og:type', seo.ogType || 'website');
+    setMeta('property', 'og:site_name', 'Agility Travels');
+    setMeta('property', 'og:url', canonicalUrl);
+    setMeta('property', 'og:title', seo.title);
+    setMeta('property', 'og:description', seo.description);
 
-    const keywordsMeta = document.querySelector('meta[name="keywords"]');
-    if (keywordsMeta) {
-      keywordsMeta.setAttribute('content', seo.keywords);
-    }
+    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:url', canonicalUrl);
+    setMeta('name', 'twitter:title', seo.title);
+    setMeta('name', 'twitter:description', seo.description);
 
-    // Update Open Graph tags for rich previews
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', seo.title);
-
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) ogDesc.setAttribute('content', seo.description);
-
-    const twitterTitle = document.querySelector('meta[property="twitter:title"]');
-    if (twitterTitle) twitterTitle.setAttribute('content', seo.title);
-
-    const twitterDesc = document.querySelector('meta[property="twitter:description"]');
-    if (twitterDesc) twitterDesc.setAttribute('content', seo.description);
-
-    // Update Canonical URL
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
-    const currentDomain = window.location.origin || 'https://agilitytravels.pk';
-    canonical.setAttribute('href', `${currentDomain}${pathname}`);
+    canonical.setAttribute('href', canonicalUrl);
 
-    // 3. Inject Structured Data JSON-LD for Search Engines
-    // Remove any previously injected structured data tag
     const oldJsonLd = document.getElementById('seo-structured-data');
     if (oldJsonLd) {
       oldJsonLd.remove();
     }
 
-    // Create fresh Schema
     const script = document.createElement('script');
     script.id = 'seo-structured-data';
     script.type = 'application/ld+json';
@@ -139,17 +220,19 @@ export default function SEOHandler() {
         {
           '@type': 'TravelAgency',
           'name': 'Agility Travels',
-          'alternateName': 'Agility Tour & Travels',
-          'image': 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800',
+          'alternateName': 'Agility Travels (Pvt) Ltd',
+          'image': 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200',
           'url': currentDomain,
+          'email': 'contact@agilitytravels.pk',
           'telephone': '+92-315-4256263',
           'priceRange': '$$$',
+          'hasMap': 'https://maps.app.goo.gl/24hdbwgyJhLuvWg97',
           'address': {
             '@type': 'PostalAddress',
-            'streetAddress': 'Agility Travels Headquarters, Main Boulevard, Gulberg III',
+            'streetAddress': '2nd Floor 315 Block N, Johar Town',
             'addressLocality': 'Lahore',
             'addressRegion': 'Punjab',
-            'postalCode': '54000',
+            'postalCode': '54782',
             'addressCountry': 'PK'
           },
           'contactPoint': {
@@ -174,7 +257,7 @@ export default function SEOHandler() {
               '@type': 'ListItem',
               'position': 2,
               'name': seo.title.split('|')[0].trim(),
-              'item': `${currentDomain}${pathname}`
+              'item': canonicalUrl
             }
           ]
         }
@@ -183,7 +266,6 @@ export default function SEOHandler() {
 
     script.text = JSON.stringify(travelAgencySchema);
     document.head.appendChild(script);
-
   }, [pathname]);
 
   return null;

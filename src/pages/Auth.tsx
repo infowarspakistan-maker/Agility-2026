@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import { auth, db } from '@/src/lib/firebase';
-import { 
-  signInWithPopup, 
-  GoogleAuthProvider, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword 
+import {
+  signInWithPopup,
+  GoogleAuthProvider,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ShieldCheck, Landmark, CheckCircle2, Mail, Lock, 
-  Sparkles, User, KeyRound, ArrowRight, UserCheck, HelpCircle 
+import { motion } from 'motion/react';
+import {
+  ShieldCheck, Landmark, Mail, Lock,
+  Sparkles, User, ArrowRight, UserCheck
 } from 'lucide-react';
 import { UserProfile } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
 import { useDeviceView } from '@/src/context/DeviceViewContext';
 import MobileAuthView from '@/src/components/mobile/MobileAuthView';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function Auth() {
   const { isMobileView } = useDeviceView();
@@ -24,16 +25,16 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // If mobile view is active, render the dedicated Mobile Auth Segment
-  if (isMobileView) {
-    return <MobileAuthView />;
-  }
-
   // Email login / register states
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+
+  // If mobile view is active, render the dedicated Mobile Auth Segment
+  if (isMobileView) {
+    return <MobileAuthView />;
+  }
 
   // Google popup sign-in
   const handleGoogleLogin = async () => {
@@ -41,13 +42,13 @@ export default function Auth() {
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      
+
       const userRef = doc(db, 'users', result.user.uid);
       const userSnap = await getDoc(userRef);
-      
+
       const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
       const isAdmin = result.user.email ? ADMIN_EMAILS.includes(result.user.email) : false;
-      
+
       const profileUpdates: Partial<UserProfile> = {
         uid: result.user.uid,
         email: result.user.email,
@@ -67,15 +68,14 @@ export default function Auth() {
       } else if (isAdmin) {
         await setDoc(userRef, { role: 'admin' }, { merge: true });
       }
-      
+
       if (isAdmin) {
-        // Force sync with admins collection for absolute security in rules
-        await setDoc(doc(db, 'admins', result.user.uid), { 
+        await setDoc(doc(db, 'admins', result.user.uid), {
           active: true,
-          email: result.user.email 
+          email: result.user.email
         }, { merge: true });
       }
-      
+
       toast.success("Welcome to Agility Travels!");
       navigate('/');
     } catch (e: any) {
@@ -116,7 +116,7 @@ export default function Auth() {
       const user = userCredential.user;
       const userRef = doc(db, 'users', user.uid);
       const userSnap = await getDoc(userRef);
-      
+
       const ADMIN_EMAILS = ['almalikaewan@gmail.com', 'agilitytravels29@gmail.com'];
       const isAdmin = user.email ? ADMIN_EMAILS.includes(user.email) : false;
 
@@ -141,9 +141,9 @@ export default function Auth() {
       }
 
       if (isAdmin) {
-        await setDoc(doc(db, 'admins', user.uid), { 
+        await setDoc(doc(db, 'admins', user.uid), {
           active: true,
-          email: user.email 
+          email: user.email
         }, { merge: true });
       }
 
@@ -170,15 +170,13 @@ export default function Auth() {
     try {
       const sandboxPassword = 'Password123!';
       let userCredential;
-      
+
       try {
-        // Try sign in first
         userCredential = await signInWithEmailAndPassword(auth, targetEmail, sandboxPassword);
       } catch (signInErr: any) {
-        // If user doesn't exist, register them automatically
         if (
-          signInErr.code === 'auth/user-not-found' || 
-          signInErr.code === 'auth/invalid-credential' || 
+          signInErr.code === 'auth/user-not-found' ||
+          signInErr.code === 'auth/invalid-credential' ||
           signInErr.code === 'auth/wrong-password'
         ) {
           try {
@@ -217,9 +215,9 @@ export default function Auth() {
       }
 
       if (role === 'admin') {
-        await setDoc(doc(db, 'admins', user.uid), { 
+        await setDoc(doc(db, 'admins', user.uid), {
           active: true,
-          email: user.email 
+          email: user.email
         }, { merge: true });
       }
 
@@ -234,36 +232,39 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center pt-28 pb-16 px-4 bg-slate-50/50">
-      <motion.div 
-        initial={{ opacity: 0, y: 30 }}
+    <div className="min-h-screen flex items-center justify-center pt-28 pb-16 px-4 bg-[#E6ECF2] relative overflow-hidden">
+      <NeumorphicCornerContours />
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 80 }}
-        className="max-w-md w-full bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/50 overflow-hidden"
+        transition={{ type: "spring", stiffness: 90 }}
+        className="max-w-md w-full neu-surface-lg overflow-hidden relative z-10"
       >
         <div className="p-8 md:p-10">
           <div className="text-center mb-8">
-             <div className="w-16 h-16 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
-                <Landmark size={30} />
-             </div>
-             <h2 className="text-2xl font-black text-slate-900 tracking-tight">Agility Travels</h2>
-             <p className="text-slate-400 text-xs font-semibold mt-2">Sign in to access your travel portfolio.</p>
+            <div className="w-16 h-16 neu-surface-sm text-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Landmark size={28} />
+            </div>
+            <h1 className="text-2xl font-extrabold text-[#111827] tracking-tight">Agility Travels</h1>
+            <p className="text-slate-600 text-xs font-semibold mt-1.5">Sign in to access your travel portfolio.</p>
           </div>
 
           {/* Mode Switcher */}
-          <div className="flex bg-slate-100 p-1.5 rounded-2xl mb-6">
+          <div className="flex neu-inset-sm p-1.5 rounded-full mb-6">
             <button
+              type="button"
               onClick={() => setAuthMode('login')}
-              className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all ${
-                authMode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all cursor-pointer ${
+                authMode === 'login' ? 'neu-orange-btn' : 'text-[#475569] hover:text-[#111827]'
               }`}
             >
               Sign In
             </button>
             <button
+              type="button"
               onClick={() => setAuthMode('register')}
-              className={`flex-1 py-2.5 text-xs font-bold rounded-xl transition-all ${
-                authMode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all cursor-pointer ${
+                authMode === 'register' ? 'neu-orange-btn' : 'text-[#475569] hover:text-[#111827]'
               }`}
             >
               Register
@@ -274,9 +275,9 @@ export default function Auth() {
           <form onSubmit={handleEmailAuth} className="space-y-4">
             {authMode === 'register' && (
               <div>
-                <label htmlFor="displayName" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Full Name</label>
+                <label htmlFor="displayName" className="block text-[10px] font-extrabold text-[#475569] uppercase tracking-wider mb-1.5 ml-1">Full Name</label>
                 <div className="relative">
-                  <User size={16} className="absolute left-4 top-3.5 text-slate-400" />
+                  <User size={16} className="absolute left-4 top-3.5 text-slate-500" />
                   <input
                     id="displayName"
                     type="text"
@@ -284,16 +285,16 @@ export default function Auth() {
                     placeholder="John Doe"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full text-xs font-medium pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-slate-800"
+                    className="w-full text-xs font-semibold pl-11 pr-4 py-3.5 neu-inset text-[#111827] placeholder:text-slate-400 focus:outline-none"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label htmlFor="email" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Email Address</label>
+              <label htmlFor="email" className="block text-[10px] font-extrabold text-[#475569] uppercase tracking-wider mb-1.5 ml-1">Email Address</label>
               <div className="relative">
-                <Mail size={16} className="absolute left-4 top-3.5 text-slate-400" />
+                <Mail size={16} className="absolute left-4 top-3.5 text-slate-500" />
                 <input
                   id="email"
                   type="email"
@@ -301,15 +302,15 @@ export default function Auth() {
                   placeholder="yourname@domain.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full text-xs font-medium pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-slate-800"
+                  className="w-full text-xs font-semibold pl-11 pr-4 py-3.5 neu-inset text-[#111827] placeholder:text-slate-400 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Password</label>
+              <label htmlFor="password" className="block text-[10px] font-extrabold text-[#475569] uppercase tracking-wider mb-1.5 ml-1">Password</label>
               <div className="relative">
-                <Lock size={16} className="absolute left-4 top-3.5 text-slate-400" />
+                <Lock size={16} className="absolute left-4 top-3.5 text-slate-500" />
                 <input
                   id="password"
                   type="password"
@@ -317,7 +318,7 @@ export default function Auth() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full text-xs font-medium pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-slate-800"
+                  className="w-full text-xs font-semibold pl-11 pr-4 py-3.5 neu-inset text-[#111827] placeholder:text-slate-400 focus:outline-none"
                 />
               </div>
             </div>
@@ -325,7 +326,7 @@ export default function Auth() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-orange-500 hover:bg-orange-600 active:scale-[0.98] transition-all text-white text-xs font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-orange-500/15 flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-4 neu-orange-btn text-xs uppercase tracking-widest flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-60"
             >
               <span>{loading ? 'Processing...' : authMode === 'login' ? 'Sign In' : 'Create Account'}</span>
               <ArrowRight size={14} />
@@ -334,88 +335,85 @@ export default function Auth() {
 
           {/* Divider */}
           <div className="relative my-6 text-center">
-            <hr className="border-slate-100" />
-            <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 text-[9px] font-black uppercase tracking-widest text-slate-300">
+            <hr className="border-slate-300/70" />
+            <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#E6ECF2] px-3 text-[9px] font-black uppercase tracking-widest text-slate-500 rounded-full">
               OR
             </span>
           </div>
 
           {/* Google Sign-in */}
-          <button 
+          <button
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full flex items-center justify-center space-x-2.5 px-4 py-3.5 border border-slate-200 hover:border-slate-300 rounded-2xl font-bold text-xs text-slate-600 bg-white hover:bg-slate-50 transition-all active:scale-[0.98] shadow-sm cursor-pointer"
+            className="w-full flex items-center justify-center space-x-2.5 px-4 py-3.5 neu-btn font-bold text-xs text-[#1E293B] cursor-pointer"
           >
             <img src="https://www.google.com/favicon.ico" className="w-4 h-4" alt="Google" />
             <span>Continue with Google</span>
           </button>
 
-          {/* SANDBOX SECTION: This solves iframe cookie restrictions & speeds up applet review */}
-          <div className="mt-8 bg-gradient-to-br from-slate-900 to-slate-950 p-6 rounded-3xl text-white shadow-xl relative overflow-hidden">
-             <div className="absolute top-0 right-0 p-3 text-orange-500/15 select-none pointer-events-none">
-               <Sparkles size={110} className="transform rotate-12Translate" />
-             </div>
-             
-             <div className="flex items-center space-x-2 mb-3.5">
-               <span className="flex h-2 w-2 relative">
-                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                 <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
-               </span>
-               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-400">
-                 Interactive Dev Sandbox
-               </p>
-             </div>
-             
-             <p className="text-[10px] text-white/75 leading-relaxed font-medium mb-4">
-               Standard popup logins may be blocked by your browser inside cross-origin preview frames. Log in instantly below:
-             </p>
+          {/* SANDBOX SECTION */}
+          <div className="mt-8 neu-dark-panel p-6 rounded-3xl text-white relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-3 text-orange-500/10 select-none pointer-events-none">
+              <Sparkles size={100} />
+            </div>
 
-             <div className="grid grid-cols-3 gap-2">
-               <button
-                 type="button"
-                 onClick={() => handleSandboxLogin('almalikaewan@gmail.com', 'admin')}
-                 disabled={loading}
-                 className="py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-[9px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex flex-col items-center justify-center text-center font-semibold"
-               >
-                 <UserCheck size={12} className="text-orange-400 mb-1" />
-                 <span>Admin 1</span>
-               </button>
+            <div className="flex items-center space-x-2 mb-3">
+              <span className="inline-flex rounded-full h-2 w-2 bg-orange-500" />
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-400">
+                Interactive Dev Sandbox
+              </p>
+            </div>
 
-               <button
-                 type="button"
-                 onClick={() => handleSandboxLogin('agilitytravels29@gmail.com', 'admin')}
-                 disabled={loading}
-                 className="py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-[9px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex flex-col items-center justify-center text-center font-semibold"
-               >
-                 <UserCheck size={12} className="text-orange-400 mb-1" />
-                 <span>Admin 2</span>
-               </button>
+            <p className="text-[11px] text-slate-300 leading-relaxed font-medium mb-4">
+              Standard popup logins may be blocked inside preview frames. Log in instantly below:
+            </p>
 
-               <button
-                 type="button"
-                 onClick={() => handleSandboxLogin('traveler@agility.com', 'user')}
-                 disabled={loading}
-                 className="py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-[9px] font-bold tracking-wider text-white uppercase rounded-xl transition-all border border-white/5 hover:border-white/15 cursor-pointer flex flex-col items-center justify-center text-center font-semibold"
-               >
-                 <User size={12} className="text-orange-400 mb-1" />
-                 <span>Customer</span>
-               </button>
-             </div>
+            <div className="grid grid-cols-3 gap-2 relative z-10">
+              <button
+                type="button"
+                onClick={() => handleSandboxLogin('almalikaewan@gmail.com', 'admin')}
+                disabled={loading}
+                className="py-2.5 neu-dark-card hover:border-orange-500/40 active:scale-95 text-[10px] font-bold tracking-wider text-white uppercase rounded-xl transition-all cursor-pointer flex flex-col items-center justify-center text-center"
+              >
+                <UserCheck size={13} className="text-orange-400 mb-1" />
+                <span>Admin 1</span>
+              </button>
 
-             <p className="text-[9px] text-center text-white/40 mt-3 font-medium">
-               Quick-injects proper secure Firebase Auth roles.
-             </p>
+              <button
+                type="button"
+                onClick={() => handleSandboxLogin('agilitytravels29@gmail.com', 'admin')}
+                disabled={loading}
+                className="py-2.5 neu-dark-card hover:border-orange-500/40 active:scale-95 text-[10px] font-bold tracking-wider text-white uppercase rounded-xl transition-all cursor-pointer flex flex-col items-center justify-center text-center"
+              >
+                <UserCheck size={13} className="text-orange-400 mb-1" />
+                <span>Admin 2</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSandboxLogin('traveler@agility.com', 'user')}
+                disabled={loading}
+                className="py-2.5 neu-dark-card hover:border-orange-500/40 active:scale-95 text-[10px] font-bold tracking-wider text-white uppercase rounded-xl transition-all cursor-pointer flex flex-col items-center justify-center text-center"
+              >
+                <User size={13} className="text-orange-400 mb-1" />
+                <span>Customer</span>
+              </button>
+            </div>
+
+            <p className="text-[9px] text-center text-slate-400 mt-3 font-medium">
+              Quick-injects proper secure Firebase Auth roles.
+            </p>
           </div>
 
-          <p className="text-center text-[9px] text-slate-400 leading-relaxed mt-6">
+          <p className="text-center text-[10px] text-slate-500 font-medium leading-relaxed mt-6">
             By authenticating, you agree to Agility Travels Terms of Service.
           </p>
         </div>
 
-        <div className="bg-slate-900 py-4 flex items-center justify-center space-x-2 text-white/40 border-t border-white/5">
-           <ShieldCheck size={14} />
-           <span className="text-[9px] font-black uppercase tracking-[0.2em]">Secure Session Shielded</span>
+        <div className="bg-[#0F172A] py-4 flex items-center justify-center space-x-2 text-slate-300 border-t border-white/10">
+          <ShieldCheck size={14} className="text-emerald-400" />
+          <span className="text-[10px] font-black uppercase tracking-[0.2em]">Secure Session Shielded</span>
         </div>
       </motion.div>
     </div>

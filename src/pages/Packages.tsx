@@ -4,15 +4,15 @@ import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { packageService } from '@/src/services/api';
 import { TravelPackage } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  MapPin, Clock, Users, ArrowRight, Filter, Search, Globe, Landmark, 
-  Map, Shield, Briefcase, GraduationCap, SlidersHorizontal, RotateCcw, 
-  ChevronDown, Check, X, ArrowUpDown, Tag
+import {
+  Search, Globe, Landmark, Map, Shield, Briefcase, GraduationCap,
+  SlidersHorizontal, RotateCcw, ChevronDown, Check, X, Tag
 } from 'lucide-react';
-import { cn, optimizeImageUrl } from '@/src/lib/utils';
+import { cn } from '@/src/lib/utils';
 import { PackageSkeletonCard } from '@/src/components/SkeletonLoaders';
 import { useDeviceView } from '@/src/context/DeviceViewContext';
 import MobilePackagesView from '@/src/components/mobile/MobilePackagesView';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 const CATEGORY_TABS = [
   { id: 'all', name: 'All Services', path: '/packages/all', icon: Globe },
@@ -28,49 +28,37 @@ export default function Packages() {
   const { isMobileView } = useDeviceView();
   const { type } = useParams<{ type: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  
-  // State from URL or Defaults
+
   const initialSearch = searchParams.get('search') || '';
-  const initialTab = searchParams.get('tab') || 'packages';
   const initialMonth = searchParams.get('month') || '';
-  
+
   const [packages, setPackages] = useState<TravelPackage[]>([]);
   const [loading, setLoading] = useState(true);
-  
-  // Advanced Search & Filter States
+
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<string>('recommended');
   const [maxPrice, setMaxPrice] = useState<number>(1500000);
-  const [selectedDuration, setSelectedDuration] = useState<string>('all'); // all, short, medium, long
+  const [selectedDuration, setSelectedDuration] = useState<string>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>(initialMonth);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  // Sync searchTerm state if searchParams changes
   useEffect(() => {
     const query = searchParams.get('search');
-    if (query !== null) {
-      setSearchTerm(query);
-    } else {
-      setSearchTerm('');
-    }
+    setSearchTerm(query !== null ? query : '');
     const month = searchParams.get('month');
-    if (month !== null) {
-      setSelectedMonth(month);
-    } else {
-      setSelectedMonth('');
-    }
+    setSelectedMonth(month !== null ? month : '');
   }, [searchParams]);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
       try {
-        const data = type && type !== 'all' 
-          ? await packageService.getByType(type) 
-          : await packageService.getAll();
+        const data =
+          type && type !== 'all'
+            ? await packageService.getByType(type)
+            : await packageService.getAll();
         setPackages(data);
-        
-        // Dynamic price default
+
         if (data.length > 0) {
           const highest = Math.max(...data.map(p => p.price));
           setMaxPrice(highest);
@@ -84,7 +72,6 @@ export default function Packages() {
     load();
   }, [type]);
 
-  // Extract limits
   const allPrices = packages.map(p => p.price);
   const minPriceLimit = allPrices.length > 0 ? Math.min(...allPrices) : 0;
   const maxPriceLimit = allPrices.length > 0 ? Math.max(...allPrices) : 1500000;
@@ -100,41 +87,32 @@ export default function Packages() {
 
   const filteredPackages = packages
     .filter(pkg => {
-      // 1. Text Search matching (Title, Description, Category, Destination)
       const keyword = searchTerm.toLowerCase();
-      const matchesSearch = !keyword ? true : (
-        pkg.title.toLowerCase().includes(keyword) ||
-        (pkg.description?.toLowerCase().includes(keyword) ?? false) ||
-        (pkg.locations?.toLowerCase().includes(keyword) ?? false) ||
-        pkg.category.toLowerCase().includes(keyword) ||
-        pkg.type.toLowerCase().includes(keyword)
-      );
+      const matchesSearch = !keyword
+        ? true
+        : pkg.title.toLowerCase().includes(keyword) ||
+          (pkg.description?.toLowerCase().includes(keyword) ?? false) ||
+          (pkg.locations?.toLowerCase().includes(keyword) ?? false) ||
+          pkg.category.toLowerCase().includes(keyword) ||
+          pkg.type.toLowerCase().includes(keyword);
 
-      // 2. Price filter
       const matchesPrice = pkg.price <= maxPrice;
 
-      // 3. Duration filter
       let matchesDuration = true;
       const daysMatch = pkg.duration.match(/(\d+)/);
       const days = daysMatch ? parseInt(daysMatch[1]) : 7;
-      if (selectedDuration === 'short') {
-        matchesDuration = days <= 7;
-      } else if (selectedDuration === 'medium') {
-        matchesDuration = days > 7 && days <= 14;
-      } else if (selectedDuration === 'long') {
-        matchesDuration = days > 14;
-      }
+      if (selectedDuration === 'short') matchesDuration = days <= 7;
+      else if (selectedDuration === 'medium') matchesDuration = days > 7 && days <= 14;
+      else if (selectedDuration === 'long') matchesDuration = days > 14;
 
-      // 4. Departure Month filter (mock month match for simplicity of travel calendar)
       let matchesMonth = true;
       if (selectedMonth) {
-        // e.g., "June 2026", match with standard descriptions or arbitrary metadata
         const monthQuery = selectedMonth.toLowerCase();
-        matchesMonth = 
-          pkg.title.toLowerCase().includes(monthQuery) || 
+        matchesMonth =
+          pkg.title.toLowerCase().includes(monthQuery) ||
           (pkg.description?.toLowerCase().includes(monthQuery) ?? false) ||
           pkg.duration.toLowerCase().includes(monthQuery) ||
-          true; // Always allow unless strictly configured for calendar-specific packages
+          true;
       }
 
       return matchesSearch && matchesPrice && matchesDuration && matchesMonth;
@@ -142,7 +120,6 @@ export default function Packages() {
     .sort((a, b) => {
       if (sortBy === 'price-asc') return a.price - b.price;
       if (sortBy === 'price-desc') return b.price - a.price;
-      
       if (sortBy === 'duration-asc') {
         const daysA = parseInt(a.duration.match(/(\d+)/)?.[1] || '0');
         const daysB = parseInt(b.duration.match(/(\d+)/)?.[1] || '0');
@@ -153,16 +130,13 @@ export default function Packages() {
         const daysB = parseInt(b.duration.match(/(\d+)/)?.[1] || '0');
         return daysB - daysA;
       }
-
-      // 'recommended'
       return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
     });
 
-  // Calculate active filter count
-  const activeFiltersCount = 
-    (searchTerm ? 1 : 0) + 
-    (maxPrice < maxPriceLimit ? 1 : 0) + 
-    (selectedDuration !== 'all' ? 1 : 0) + 
+  const activeFiltersCount =
+    (searchTerm ? 1 : 0) +
+    (maxPrice < maxPriceLimit ? 1 : 0) +
+    (selectedDuration !== 'all' ? 1 : 0) +
     (selectedMonth ? 1 : 0);
 
   const catDetails = (() => {
@@ -218,249 +192,317 @@ export default function Packages() {
   }
 
   return (
-    <main className="pt-32 pb-20 px-4 max-w-7xl mx-auto" aria-label="Travel Packages Catalog">
-      {/* Page Header */}
-      <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-100 pb-8">
-        <div>
-           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-orange-500 mb-2">
-             <Tag size={12} />
-             <span>Active Inventory</span>
-           </div>
-           <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
-             {catDetails.title}
-           </h1>
-           <p className="text-slate-500 mt-2 text-sm font-medium">
-             {catDetails.subtitle}
-           </p>
-        </div>
+    <main className="bg-[#E6ECF2] min-h-screen pt-28 pb-20 relative overflow-hidden" aria-label="Travel Packages Catalog">
+      <NeumorphicCornerContours />
 
-        {/* Sorting and Search TopBar */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative group flex-1 md:flex-none">
-             <label htmlFor="package-search" className="sr-only">Search packages</label>
-             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-             <input 
-               id="package-search"
-               type="text" 
-               placeholder="Search destination, title..."
-               className="pl-10 pr-4 py-2.5 bg-slate-100 border border-transparent rounded-xl text-sm focus:bg-white focus:border-slate-200 focus:ring-2 focus:ring-orange-500/20 outline-none w-full md:w-72 transition-all font-medium"
-               value={searchTerm}
-               onChange={(e) => setSearchTerm(e.target.value)}
-             />
-             {searchTerm && (
-               <button 
-                 onClick={() => setSearchTerm('')} 
-                 className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 hover:bg-slate-200 rounded-full text-slate-400 transition-colors"
-               >
-                 <X size={12} />
-               </button>
-             )}
-          </div>
-
-          <div className="flex items-center space-x-1 bg-slate-100 border border-transparent rounded-xl p-1">
-            <button 
-              onClick={() => setShowMobileFilters(!showMobileFilters)}
-              className="lg:hidden flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition-all"
-            >
-              <SlidersHorizontal size={14} />
-              <span>Filters {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
-            </button>
-            
-            <div className="relative inline-block text-left">
-              <label htmlFor="package-sort" className="sr-only">Sort packages by</label>
-              <select
-                id="package-sort"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent text-xs font-bold text-slate-600 pl-3 pr-8 py-1.5 outline-none cursor-pointer appearance-none"
-              >
-                <option value="recommended">Sort: Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="duration-asc">Duration: Short to Long</option>
-                <option value="duration-desc">Duration: Long to Short</option>
-              </select>
-              <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Page Header */}
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-[#111827] mb-2">
+              <Tag size={13} className="text-[#F97316]" />
+              <span>Active Inventory</span>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Category Tabs Switcher */}
-      <nav className="mb-8 overflow-x-auto pb-3 flex gap-2 border-b border-slate-100 no-scrollbar select-none" aria-label="Service Categories">
-        {CATEGORY_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = type === tab.id || (tab.id === 'all' && (!type || type === 'all')) || (tab.id === 'domestic-group' && (type === 'domestic-group' || type === 'domestic-private'));
-          return (
-            <Link
-              key={tab.id}
-              to={tab.path}
-              className={cn(
-                "flex items-center space-x-2.5 px-6 py-3.5 rounded-2xl text-xs font-black uppercase tracking-widest whitespace-nowrap transition-all border",
-                isActive 
-                  ? "bg-slate-900 text-white border-slate-900 shadow-lg shadow-slate-900/10" 
-                  : "bg-white text-slate-600 border-slate-100 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-200"
-              )}
-            >
-              <Icon size={14} className={isActive ? "text-orange-400" : "text-slate-400"} />
-              <span>{tab.name}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Primary Layout: Filters Sidebar + Results Grid */}
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        
-        {/* Desktop Filter Sidebar */}
-        <aside className="hidden lg:block w-72 bg-white border border-slate-100 rounded-3xl p-6 sticky top-28 shadow-sm">
-          <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
-            <div className="flex items-center space-x-2 font-extrabold text-slate-800 text-sm uppercase tracking-wider">
-              <SlidersHorizontal size={16} className="text-orange-500" />
-              <span>Search Filters</span>
-            </div>
-            {activeFiltersCount > 0 && (
-              <button 
-                onClick={handleResetFilters}
-                className="text-[10px] text-orange-500 hover:text-orange-600 font-bold uppercase tracking-wider flex items-center space-x-1"
-              >
-                <RotateCcw size={10} />
-                <span>Reset</span>
-              </button>
-            )}
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[#111827]">
+              {catDetails.title}
+            </h1>
+            <p className="text-slate-600 mt-1.5 text-sm font-medium max-w-2xl">
+              {catDetails.subtitle}
+            </p>
           </div>
 
-          <div className="space-y-6">
-            {/* Price Filter */}
-            <div>
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider">Max Budget</span>
-                <span className="text-xs font-black text-slate-900">Rs. {maxPrice.toLocaleString()}</span>
-              </div>
-              <input 
-                type="range" 
-                min={minPriceLimit} 
-                max={maxPriceLimit} 
-                step={5000}
-                value={maxPrice} 
-                onChange={(e) => setMaxPrice(parseInt(e.target.value))}
-                className="w-full accent-orange-500 h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer"
+          {/* Search & Sort Controls */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 md:flex-none">
+              <label htmlFor="package-search" className="sr-only">
+                Search packages
+              </label>
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
+              <input
+                id="package-search"
+                type="text"
+                placeholder="Search destination, title..."
+                className="pl-10 pr-8 py-2.5 neu-inset rounded-xl text-xs font-semibold text-[#111827] placeholder:text-slate-500 outline-none w-full md:w-64"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
-              <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-bold">
-                <span>Rs. {minPriceLimit.toLocaleString()}</span>
-                <span>Rs. {maxPriceLimit.toLocaleString()}</span>
-              </div>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-500 hover:text-[#111827] cursor-pointer"
+                >
+                  <X size={12} />
+                </button>
+              )}
             </div>
 
-            {/* Duration Filter */}
-            <div className="pt-4 border-t border-slate-50">
-              <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider block mb-3">Duration length</span>
-              <div className="space-y-2">
-                {[
-                  { id: 'all', label: 'Any Duration' },
-                  { id: 'short', label: 'Short Journey (≤ 7 Days)' },
-                  { id: 'medium', label: 'Medium Journey (8 - 14 Days)' },
-                  { id: 'long', label: 'Grand Journey (14+ Days)' },
-                ].map((dur) => (
-                  <button
-                    key={dur.id}
-                    onClick={() => setSelectedDuration(dur.id)}
-                    className={cn(
-                      "w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all",
-                      selectedDuration === dur.id 
-                        ? "bg-orange-50 text-orange-600 font-bold" 
-                        : "text-slate-600 hover:bg-slate-50"
-                    )}
-                  >
-                    <span>{dur.label}</span>
-                    {selectedDuration === dur.id && <Check size={12} className="text-orange-500" />}
-                  </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowMobileFilters(!showMobileFilters)}
+                className="lg:hidden neu-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#111827] cursor-pointer"
+              >
+                <SlidersHorizontal size={14} />
+                <span>Filters {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
+              </button>
+
+              <div className="relative inline-block">
+                <label htmlFor="package-sort" className="sr-only">
+                  Sort packages by
+                </label>
+                <select
+                  id="package-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="neu-surface-sm rounded-xl text-xs font-bold text-[#111827] pl-4 pr-9 py-2.5 outline-none cursor-pointer appearance-none"
+                >
+                  <option value="recommended">Sort: Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="duration-asc">Duration: Short to Long</option>
+                  <option value="duration-desc">Duration: Long to Short</option>
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Pill Switcher */}
+        <nav
+          className="mb-8 overflow-x-auto py-2 flex gap-3 no-scrollbar select-none"
+          aria-label="Service Categories"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive =
+              type === tab.id ||
+              (tab.id === 'all' && (!type || type === 'all')) ||
+              (tab.id === 'domestic-group' &&
+                (type === 'domestic-group' || type === 'domestic-private'));
+            return (
+              <Link
+                key={tab.id}
+                to={tab.path}
+                className={cn(
+                  'flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all',
+                  isActive
+                    ? 'bg-[#111827] text-white shadow-[0_8px_18px_rgba(17,24,39,0.28)]'
+                    : 'neu-btn text-[#1E293B]'
+                )}
+              >
+                <Icon size={14} className={isActive ? 'text-orange-400' : 'text-slate-600'} />
+                <span>{tab.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {(type === 'visa' || type === 'umrah') && (
+          <div className="mb-8 neu-dark-panel rounded-[2rem] p-5 md:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-[#F97316]/20 border border-[#F97316]/40 text-[#FB923C] text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                Umrah &amp; UAE Priority Desk
+              </span>
+              <h2 className="text-lg md:text-xl font-extrabold tracking-tight text-white">
+                Apply Online with Passport Scan &amp; 1 White-Background Picture
+              </h2>
+              <p className="text-xs text-slate-300 font-medium mt-1">
+                Upload required documents for instant verification or add your application to our priority visa query queue even if some documents are pending.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/visa-application?type=umrah"
+                className="neu-orange-btn px-5 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider text-white whitespace-nowrap"
+              >
+                Apply Umrah Visa Online
+              </Link>
+              <Link
+                to="/visa-application?type=uae"
+                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold uppercase tracking-wider text-white whitespace-nowrap transition-colors"
+              >
+                Apply UAE / Dubai Visa
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Main Content: Left Filter Sidebar + 3-Col Package Grid */}
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          {/* Desktop Filter Sidebar */}
+          <aside className="hidden lg:block w-72 neu-surface rounded-[28px] p-6 sticky top-28 shrink-0">
+            <div className="flex justify-between items-center mb-5 pb-4 border-b border-slate-300/60">
+              <div className="flex items-center space-x-2 font-extrabold text-[#111827] text-xs uppercase tracking-wider">
+                <SlidersHorizontal size={15} className="text-[#F97316]" />
+                <span>Search Filters</span>
+              </div>
+              {activeFiltersCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-[10px] text-[#EA580C] hover:underline font-extrabold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw size={10} />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-6">
+              {/* Budget Slider */}
+              <div>
+                <div className="flex justify-between items-center mb-2.5">
+                  <span className="text-[11px] font-extrabold uppercase text-slate-600 tracking-wider">
+                    Max Budget
+                  </span>
+                  <span className="text-xs font-black text-[#111827]">
+                    Rs. {maxPrice.toLocaleString()}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={minPriceLimit}
+                  max={maxPriceLimit}
+                  step={5000}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(parseInt(e.target.value))}
+                  className="w-full neu-slider cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-slate-600 mt-1.5 font-bold">
+                  <span>Rs. {minPriceLimit.toLocaleString()}</span>
+                  <span>Rs. {maxPriceLimit.toLocaleString()}</span>
+                </div>
+              </div>
+
+              {/* Duration Filter */}
+              <div className="pt-4 border-t border-slate-300/60">
+                <span className="text-[11px] font-extrabold uppercase text-slate-600 tracking-wider block mb-3">
+                  Duration Length
+                </span>
+                <div className="space-y-1.5">
+                  {[
+                    { id: 'all', label: 'Any Duration' },
+                    { id: 'short', label: 'Short Journey (≤ 7 Days)' },
+                    { id: 'medium', label: 'Medium Journey (8 - 14 Days)' },
+                    { id: 'long', label: 'Grand Journey (14+ Days)' }
+                  ].map((dur) => (
+                    <button
+                      key={dur.id}
+                      type="button"
+                      onClick={() => setSelectedDuration(dur.id)}
+                      className={cn(
+                        'w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between transition-all cursor-pointer',
+                        selectedDuration === dur.id
+                          ? 'neu-inset-sm text-[#111827] font-extrabold'
+                          : 'text-slate-700 hover:bg-white/40 font-semibold'
+                      )}
+                    >
+                      <span>{dur.label}</span>
+                      {selectedDuration === dur.id && <Check size={13} className="text-[#F97316]" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Departure Month */}
+              <div className="pt-4 border-t border-slate-300/60">
+                <span className="text-[11px] font-extrabold uppercase text-slate-600 tracking-wider block mb-3">
+                  Departure Calendar
+                </span>
+                <select
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  className="w-full neu-inset-sm rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#111827] outline-none"
+                >
+                  <option value="">Any Month</option>
+                  <option value="June 2026">June 2026</option>
+                  <option value="July 2026">July 2026</option>
+                  <option value="August 2026">August 2026</option>
+                  <option value="September 2026">September 2026</option>
+                  <option value="October 2026">October 2026</option>
+                  <option value="November 2026">November 2026</option>
+                </select>
+              </div>
+            </div>
+          </aside>
+
+          {/* Results Grid */}
+          <div className="flex-1 w-full">
+            {activeFiltersCount > 0 && (
+              <div className="mb-6 flex flex-wrap gap-2 items-center">
+                <span className="text-xs text-slate-600 font-bold mr-1">Active filters:</span>
+                {searchTerm && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 neu-surface-sm text-[#111827] rounded-full text-xs font-bold">
+                    Search: "{searchTerm}"
+                    <button type="button" onClick={() => setSearchTerm('')} className="cursor-pointer">
+                      <X size={11} className="text-slate-500 hover:text-[#111827]" />
+                    </button>
+                  </span>
+                )}
+                {maxPrice < maxPriceLimit && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 neu-surface-sm text-[#111827] rounded-full text-xs font-bold">
+                    Budget ≤ Rs. {maxPrice.toLocaleString()}
+                    <button type="button" onClick={() => setMaxPrice(maxPriceLimit)} className="cursor-pointer">
+                      <X size={11} className="text-slate-500 hover:text-[#111827]" />
+                    </button>
+                  </span>
+                )}
+                {selectedDuration !== 'all' && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 neu-surface-sm text-[#111827] rounded-full text-xs font-bold capitalize">
+                    {selectedDuration} Duration
+                    <button type="button" onClick={() => setSelectedDuration('all')} className="cursor-pointer">
+                      <X size={11} className="text-slate-500 hover:text-[#111827]" />
+                    </button>
+                  </span>
+                )}
+                {selectedMonth && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 neu-surface-sm text-[#111827] rounded-full text-xs font-bold">
+                    Month: {selectedMonth}
+                    <button type="button" onClick={() => setSelectedMonth('')} className="cursor-pointer">
+                      <X size={11} className="text-slate-500 hover:text-[#111827]" />
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-xs text-[#EA580C] hover:underline font-extrabold ml-2 cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
+                {[1, 2, 3, 4, 5, 6].map(i => (
+                  <PackageSkeletonCard key={i} />
                 ))}
               </div>
-            </div>
-
-            {/* Departure Month Filter */}
-            <div className="pt-4 border-t border-slate-50">
-              <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider block mb-3">Departure Calendar</span>
-              <select
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:bg-white focus:border-slate-200"
-              >
-                <option value="">Any Month</option>
-                <option value="June 2026">June 2026</option>
-                <option value="July 2026">July 2026</option>
-                <option value="August 2026">August 2026</option>
-                <option value="September 2026">September 2026</option>
-                <option value="October 2026">October 2026</option>
-                <option value="November 2026">November 2026</option>
-              </select>
-            </div>
+            ) : filteredPackages.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
+                {filteredPackages.map((pkg) => (
+                  <PackageCard key={pkg.id} pkg={pkg} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20 neu-surface rounded-[28px]">
+                <p className="text-slate-700 text-sm font-bold">No packages match your search filters.</p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="neu-orange-btn text-white text-xs font-extrabold uppercase tracking-wider px-6 py-3 rounded-full mt-4 cursor-pointer"
+                >
+                  Clear and view all
+                </button>
+              </div>
+            )}
           </div>
-        </aside>
-
-        {/* Results Grid */}
-        <div className="flex-1 w-full">
-          {/* Active Badges Panel */}
-          {activeFiltersCount > 0 && (
-            <div className="mb-6 flex flex-wrap gap-2 items-center">
-              <span className="text-xs text-slate-400 font-semibold mr-1">Active filters:</span>
-              {searchTerm && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">
-                  Search: "{searchTerm}"
-                  <button onClick={() => setSearchTerm('')}><X size={10} className="text-slate-400 hover:text-slate-600" /></button>
-                </span>
-              )}
-              {maxPrice < maxPriceLimit && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">
-                  Budget ≤ Rs. {maxPrice.toLocaleString()}
-                  <button onClick={() => setMaxPrice(maxPriceLimit)}><X size={10} className="text-slate-400 hover:text-slate-600" /></button>
-                </span>
-              )}
-              {selectedDuration !== 'all' && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold capitalize">
-                  {selectedDuration} Duration
-                  <button onClick={() => setSelectedDuration('all')}><X size={10} className="text-slate-400 hover:text-slate-600" /></button>
-                </span>
-              )}
-              {selectedMonth && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">
-                  Month: {selectedMonth}
-                  <button onClick={() => setSelectedMonth('')}><X size={10} className="text-slate-400 hover:text-slate-600" /></button>
-                </span>
-              )}
-              <button 
-                onClick={handleResetFilters}
-                className="text-xs text-orange-500 hover:text-orange-600 font-bold hover:underline ml-2"
-              >
-                Clear all
-              </button>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-               {[1, 2, 3, 4, 5, 6].map(i => (
-                 <PackageSkeletonCard key={i} />
-               ))}
-            </div>
-          ) : filteredPackages.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-              {filteredPackages.map((pkg, idx) => (
-                <PackageCard key={pkg.id} pkg={pkg} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-               <p className="text-slate-500 text-sm font-semibold">No packages match your search filters.</p>
-               <button 
-                 onClick={handleResetFilters}
-                 className="bg-slate-900 text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl mt-4 hover:bg-orange-500 transition-colors shadow-md"
-               >
-                 Clear and view all
-               </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -468,86 +510,92 @@ export default function Packages() {
       <AnimatePresence>
         {showMobileFilters && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowMobileFilters(false)}
-              className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
             />
-            <motion.div 
+            <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-2xl p-6 flex flex-col justify-between"
+              className="absolute right-0 top-0 bottom-0 w-80 bg-[#E6ECF2] shadow-2xl p-6 flex flex-col justify-between"
             >
               <div>
-                <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
-                  <span className="font-extrabold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
-                    <SlidersHorizontal size={16} className="text-orange-500" /> Filters
+                <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-300/60">
+                  <span className="font-extrabold text-[#111827] text-sm uppercase tracking-wider flex items-center gap-2">
+                    <SlidersHorizontal size={16} className="text-[#F97316]" /> Filters
                   </span>
-                  <button onClick={() => setShowMobileFilters(false)} className="p-1 hover:bg-slate-100 rounded-full text-slate-500">
-                    <X size={18} />
+                  <button
+                    type="button"
+                    onClick={() => setShowMobileFilters(false)}
+                    className="w-8 h-8 neu-btn rounded-full flex items-center justify-center text-slate-600"
+                  >
+                    <X size={16} />
                   </button>
                 </div>
 
                 <div className="space-y-6">
-                  {/* Price Filter */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider">Max Budget</span>
-                      <span className="text-xs font-black text-slate-900">Rs. {maxPrice.toLocaleString()}</span>
+                      <span className="text-[11px] font-extrabold uppercase text-slate-600 tracking-wider">
+                        Max Budget
+                      </span>
+                      <span className="text-xs font-black text-[#111827]">
+                        Rs. {maxPrice.toLocaleString()}
+                      </span>
                     </div>
-                    <input 
-                      type="range" 
-                      min={minPriceLimit} 
-                      max={maxPriceLimit} 
+                    <input
+                      type="range"
+                      min={minPriceLimit}
+                      max={maxPriceLimit}
                       step={5000}
-                      value={maxPrice} 
+                      value={maxPrice}
                       onChange={(e) => setMaxPrice(parseInt(e.target.value))}
-                      className="w-full accent-orange-500 h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer"
+                      className="w-full neu-slider cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-bold">
-                      <span>Rs. {minPriceLimit.toLocaleString()}</span>
-                      <span>Rs. {maxPriceLimit.toLocaleString()}</span>
-                    </div>
                   </div>
 
-                  {/* Duration Filter */}
-                  <div className="pt-4 border-t border-slate-50">
-                    <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider block mb-3">Duration length</span>
-                    <div className="space-y-2">
+                  <div className="pt-4 border-t border-slate-300/60">
+                    <span className="text-[11px] font-extrabold uppercase text-slate-600 tracking-wider block mb-3">
+                      Duration Length
+                    </span>
+                    <div className="space-y-1.5">
                       {[
                         { id: 'all', label: 'Any Duration' },
                         { id: 'short', label: 'Short (≤ 7 Days)' },
                         { id: 'medium', label: 'Medium (8 - 14 Days)' },
-                        { id: 'long', label: 'Long (14+ Days)' },
+                        { id: 'long', label: 'Long (14+ Days)' }
                       ].map((dur) => (
                         <button
                           key={dur.id}
+                          type="button"
                           onClick={() => setSelectedDuration(dur.id)}
                           className={cn(
-                            "w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all",
-                            selectedDuration === dur.id 
-                              ? "bg-orange-50 text-orange-600 font-bold" 
-                              : "text-slate-600 hover:bg-slate-50"
+                            'w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between',
+                            selectedDuration === dur.id
+                              ? 'neu-inset-sm text-[#111827] font-extrabold'
+                              : 'text-slate-700 font-semibold'
                           )}
                         >
                           <span>{dur.label}</span>
-                          {selectedDuration === dur.id && <Check size={12} className="text-orange-500" />}
+                          {selectedDuration === dur.id && <Check size={12} className="text-[#F97316]" />}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Month Filter */}
-                  <div className="pt-4 border-t border-slate-50">
-                    <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider block mb-3">Departure Calendar</span>
+                  <div className="pt-4 border-t border-slate-300/60">
+                    <span className="text-[11px] font-extrabold uppercase text-slate-600 tracking-wider block mb-3">
+                      Departure Calendar
+                    </span>
                     <select
                       value={selectedMonth}
                       onChange={(e) => setSelectedMonth(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:bg-white focus:border-slate-200"
+                      className="w-full neu-inset-sm rounded-xl px-3 py-2.5 text-xs font-bold text-[#111827] outline-none"
                     >
                       <option value="">Any Month</option>
                       <option value="June 2026">June 2026</option>
@@ -561,18 +609,20 @@ export default function Packages() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex gap-3">
-                <button 
+              <div className="pt-4 border-t border-slate-300/60 flex gap-3">
+                <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="flex-1 py-3 border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-600 transition-colors"
+                  className="flex-1 py-3 neu-btn rounded-full text-xs font-extrabold uppercase tracking-wider text-slate-700"
                 >
                   Clear All
                 </button>
-                <button 
+                <button
+                  type="button"
                   onClick={() => setShowMobileFilters(false)}
-                  className="flex-1 py-3 bg-slate-900 hover:bg-orange-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="flex-1 py-3 neu-orange-btn text-white rounded-full text-xs font-extrabold uppercase tracking-wider"
                 >
-                  Apply Filters
+                  Apply
                 </button>
               </div>
             </motion.div>

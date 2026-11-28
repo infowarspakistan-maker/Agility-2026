@@ -235,21 +235,38 @@ export const syncBookingsSummary = async (
 
 // Synchronizes visa requests tab
 export const syncVisasSummary = async (token: string, spreadsheetId: string, visas: any[]): Promise<void> => {
-  const headers = ['Request ID', 'User ID', 'Visa Type', 'Registry Date', 'Application Status', 'Internal Notes'];
+  const headers = [
+    'Request ID',
+    'Applicant Name',
+    'Phone',
+    'Visa Type',
+    'Option / Duration',
+    'Registry Date',
+    'Application Status',
+    'Docs Complete',
+    'Missing Documents',
+    'Internal Notes',
+  ];
 
   const rows = [
     headers,
     ...visas.map((v) => [
       v.id,
-      v.userId || 'N/A',
+      v.applicantName || v.userId || 'N/A',
+      v.applicantPhone || 'N/A',
       v.visaType || 'N/A',
+      v.visaDuration || 'Standard',
       v.submissionDate || 'N/A',
       v.status ? v.status.toUpperCase() : 'PENDING',
+      v.documentsComplete === true ? 'COMPLETE' : 'INCOMPLETE',
+      Array.isArray(v.missingDocuments) && v.missingDocuments.length > 0
+        ? v.missingDocuments.join(', ')
+        : 'None',
       v.notes || '',
     ]),
   ];
 
-  await updateSheetData(token, spreadsheetId, `VISA REQUESTS!A1:F${rows.length + 1}`, rows);
+  await updateSheetData(token, spreadsheetId, `VISA REQUESTS!A1:J${rows.length + 1}`, rows);
 };
 
 // Generates a personal travel itinerary document as a personal Google Sheet for individual users

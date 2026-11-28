@@ -66,11 +66,57 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    function isValidVisaRequest(data) {
+      return data.keys().hasAll(['userId', 'visaType', 'status', 'submissionDate']) &&
+        data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        data.visaType is string && data.visaType.size() > 0 && data.visaType.size() <= 120 &&
+        data.status in ['pending', 'processing', 'approved', 'rejected'] &&
+        data.submissionDate is string && data.submissionDate.size() <= 64 &&
+        (!('applicantName' in data) || (data.applicantName is string && data.applicantName.size() <= 120)) &&
+        (!('applicantPhone' in data) || (data.applicantPhone is string && data.applicantPhone.size() <= 40)) &&
+        (!('applicantEmail' in data) || (data.applicantEmail is string && data.applicantEmail.size() <= 160)) &&
+        (!('passportNumber' in data) || (data.passportNumber is string && data.passportNumber.size() <= 40)) &&
+        (!('visaDuration' in data) || (data.visaDuration is string && data.visaDuration.size() <= 80)) &&
+        (!('preferredTravelDate' in data) || (data.preferredTravelDate is string && data.preferredTravelDate.size() <= 40)) &&
+        (!('priorityLevel' in data) || data.priorityLevel in ['high', 'standard']) &&
+        (!('documentsComplete' in data) || data.documentsComplete is bool) &&
+        (!('missingDocuments' in data) || (data.missingDocuments is list && data.missingDocuments.size() <= 10)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('queryMessage' in data) || (data.queryMessage is string && data.queryMessage.size() <= 3000));
+    }
+
     // Visa Requests
     match /visaRequests/{requestId} {
       allow read: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
-      allow create: if isSignedIn() && isOwner(request.resource.data.userId);
-      allow update: if isAdmin();
+      allow create: if isSignedIn() && isValidId(requestId) && isValidVisaRequest(request.resource.data) && (
+        (isOwner(request.resource.data.userId) && request.resource.data.status == 'pending') ||
+        isAdmin()
+      );
+      allow update: if isSignedIn() && isValidId(requestId) && (
+        isAdmin() ||
+        (
+          isOwner(resource.data.userId) &&
+          isValidVisaRequest(request.resource.data) &&
+          resource.data.status in ['pending', 'processing'] &&
+          request.resource.data.userId == resource.data.userId &&
+          request.resource.data.status == resource.data.status &&
+          request.resource.data.submissionDate == resource.data.submissionDate &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'passportCopyUrl',
+            'photoWhiteBgUrl',
+            'idCardUrl',
+            'bankStatementUrl',
+            'employmentLetterUrl',
+            'educationDegreeUrl',
+            'vaccinationCertUrl',
+            'documentsComplete',
+            'missingDocuments',
+            'queryMessage',
+            'notes',
+            'updatedAt'
+          ])
+        )
+      );
     }
 
     // Reviews

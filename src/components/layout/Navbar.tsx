@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Plane, ShieldCheck, User, Menu, X, Landmark, Briefcase, Settings, GraduationCap } from 'lucide-react';
+import { Compass, ShieldCheck, User, Menu, X, Landmark, Briefcase, Settings, GraduationCap, Plane } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
@@ -48,94 +48,103 @@ export default function Navbar() {
     { name: 'Ritual Guide', href: '/rituals', icon: Landmark },
     { name: 'EXPO', href: '/packages/expo', icon: Briefcase },
     { name: 'Study Abroad', href: '/packages/study-abroad', icon: GraduationCap },
-    { name: 'VISA Services', href: '/packages/visa', icon: ShieldCheck },
+    { name: 'Visa Services', href: '/packages/visa', icon: ShieldCheck },
   ];
 
-  return (
-    <div className="sticky top-0 left-0 right-0 z-50 pointer-events-none pt-0 sm:pt-2 pb-1 sm:pb-2 w-full overflow-visible">
-      <nav 
-        aria-label="Main Navigation"
-        className={cn(
-          "max-w-7xl mx-auto relative pointer-events-auto transition-all duration-300 px-2 sm:px-4 lg:px-6",
-          isScrolled ? "translate-y-0" : "translate-y-0"
-        )}
-      >
-        {/* Ribbon Shadow and Fold effects behind */}
-        <div className="hidden sm:block absolute left-2 sm:left-4 top-2 bottom-[-4px] w-4 bg-orange-700/80 -z-10 shadow-md" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 50%)' }}></div>
-        <div className="hidden sm:block absolute right-2 sm:right-4 top-2 bottom-[-4px] w-4 bg-orange-700/80 -z-10 shadow-md" style={{ clipPath: 'polygon(0 0, 0 100%, 100% 50%)' }}></div>
+  const isLinkActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    return location.pathname.startsWith(href);
+  };
 
-        {/* Main Ribbon Body */}
-        <div className={cn(
-          "relative bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500 shadow-[0_4px_16px_rgba(249,115,22,0.25)] border-b-3 border-orange-600 flex items-center justify-between transition-all duration-300 z-10 rounded-md sm:rounded-lg",
-          isScrolled ? "py-1.5 px-3 sm:px-5" : "py-2 sm:py-2.5 px-3 sm:px-6"
-        )}>
-          
-          <Link to="/" className="flex items-center group relative z-20" aria-label="Agility Travels Home">
-            {/* Compact Overlapping Badge Logo */}
-            <div className={cn(
-              "absolute -top-2 left-0 bg-white shadow-lg border-b-2 border-slate-200 p-2 flex flex-col items-center justify-center transition-all duration-300 group-hover:translate-y-0.5 rounded-b-lg",
-              isScrolled ? "h-11 w-10" : "h-13 w-11 -top-3"
-            )}>
-              <Plane className={cn("text-orange-500", isScrolled ? "w-5 h-5" : "w-6 h-6")} />
+  return (
+    <div className="sticky top-0 left-0 right-0 z-50 pointer-events-none pt-3 pb-2 w-full">
+      <nav
+        aria-label="Main Navigation"
+        className="max-w-7xl mx-auto relative pointer-events-auto px-3 sm:px-6 lg:px-8"
+      >
+        {/* Floating Soft Neumorphic Pill Header */}
+        <div
+          className={cn(
+            "relative flex items-center justify-between gap-4 lg:gap-8 rounded-full transition-all duration-300 px-4 sm:px-6",
+            isScrolled
+              ? "py-2 bg-[#E8EEF4]/95 backdrop-blur-md neu-surface"
+              : "py-2.5 bg-[#E8EEF4]/92 backdrop-blur-md neu-surface"
+          )}
+        >
+          {/* Zone 1: Brand Wordmark + Compass Medallion */}
+          <Link to="/" className="flex items-center gap-3 group shrink-0 whitespace-nowrap" aria-label="Agility Travels Home">
+            <div className="w-10 h-10 rounded-full neu-surface-sm flex items-center justify-center text-[#111827] group-hover:text-[#F97316] transition-colors">
+              <Compass className="w-6 h-6 stroke-[2]" />
             </div>
-            
-            <div className={cn("flex flex-col transition-all duration-300", isScrolled ? "ml-12" : "ml-13 sm:ml-14")}>
-              <span className="text-base sm:text-lg lg:text-xl font-black tracking-tight text-white drop-shadow-sm leading-none">
-                Agility
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-bold text-orange-100 uppercase tracking-[0.2em] leading-none mt-0.5">
-                Travels
-              </span>
-            </div>
+            <span className="text-lg sm:text-xl font-bold tracking-tight text-[#111827] whitespace-nowrap">
+              Agility Travels
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-1 xl:space-x-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.href}
-                aria-label={link.name}
-                className={cn(
-                  "text-[11px] xl:text-xs font-black transition-all px-2.5 py-1.5 rounded-md uppercase tracking-wider text-white drop-shadow-sm whitespace-nowrap",
-                  "hover:bg-white/20 hover:scale-105 active:scale-95"
-                )}
-              >
-                {link.name}
-              </Link>
-            ))}
-            
-            <div className="h-4 w-px bg-white/30 mx-1" />
-            
-            <LanguageSwitcher light={true} />
-            
+          {/* Zone 2: Single-Line Navigation Links */}
+          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
+            {navLinks.map((link) => {
+              const active = isLinkActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  aria-label={link.name}
+                  className={cn(
+                    "px-3.5 py-2 rounded-full text-xs font-bold tracking-wide transition-all whitespace-nowrap shrink-0",
+                    active
+                      ? "neu-inset-sm text-[#F97316]"
+                      : "text-[#1E293B] hover:text-[#F97316] hover:bg-white/40"
+                  )}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Zone 3: Language + Primary Action */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <LanguageSwitcher />
+
             {role === 'admin' && (
-              <Link to="/admin" className="p-1.5 text-white/80 hover:text-white hover:bg-white/20 rounded-md transition-colors" title="Admin Control">
+              <Link
+                to="/admin"
+                className="w-9 h-9 rounded-full neu-btn flex items-center justify-center text-[#1E293B] hover:text-[#F97316]"
+                title="Admin Control"
+                aria-label="Admin Control"
+              >
                 <Settings size={16} />
               </Link>
             )}
-            
+
             {user ? (
-              <Link to="/profile" className="flex items-center space-x-1.5 px-3 py-1.5 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-sm font-black uppercase tracking-wider text-[11px] border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0 whitespace-nowrap">
-                <User size={14} />
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full neu-btn text-xs font-bold text-[#111827] hover:text-[#F97316] whitespace-nowrap shrink-0"
+              >
+                <User size={14} className="text-[#F97316]" />
                 <span>{t('nav.admin')}</span>
               </Link>
             ) : (
-              <Link to="/login" className="px-3.5 py-1.5 bg-white text-orange-600 rounded-md hover:bg-slate-50 transition-all shadow-sm font-black uppercase tracking-wider text-[11px] border-b-2 border-slate-200 hover:-translate-y-0.5 active:translate-y-0 active:border-b-0 whitespace-nowrap">
+              <Link
+                to="/login"
+                className="px-6 py-2.5 rounded-full neu-orange-btn text-white text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0"
+              >
                 {t('nav.login')}
               </Link>
             )}
           </div>
 
-          {/* Mobile menu button */}
-          <div className="lg:hidden flex items-center space-x-2">
-            <LanguageSwitcher light={true} />
+          {/* Mobile Menu Controls */}
+          <div className="lg:hidden flex items-center gap-2 shrink-0">
+            <LanguageSwitcher />
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? "Close menu" : "Open menu"}
-              className="p-1.5 rounded-md text-white bg-white/20 hover:bg-white/30 transition-colors"
+              className="w-10 h-10 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
             >
-              {isOpen ? <X size={20} /> : <Menu size={20} />}
+              {isOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
@@ -148,25 +157,33 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 sm:mx-8 bg-white rounded-xl shadow-2xl border-b-4 border-orange-500 overflow-hidden z-40 pointer-events-auto"
+            className="lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 sm:mx-8 neu-surface-lg rounded-3xl overflow-hidden z-40 pointer-events-auto"
           >
-            <div className="px-4 py-4 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className="px-4 py-3 text-sm font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 rounded-lg flex items-center space-x-3 uppercase tracking-widest transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <link.icon size={18} className="text-orange-500" />
-                  <span>{link.name}</span>
-                </Link>
-              ))}
-              <div className="pt-4 mt-2 border-t border-slate-100 space-y-2">
+            <div className="p-4 space-y-1.5">
+              {navLinks.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    className={cn(
+                      "px-4 py-3 text-xs font-bold rounded-2xl flex items-center gap-3 uppercase tracking-wider transition-all",
+                      active
+                        ? "neu-inset-sm text-[#F97316]"
+                        : "text-[#1E293B] hover:bg-white/40"
+                    )}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <link.icon size={16} className="text-[#F97316]" />
+                    <span>{link.name}</span>
+                  </Link>
+                );
+              })}
+              <div className="pt-3 mt-2 border-t border-white/60 space-y-2">
                 {role === 'admin' && (
                   <Link
                     to="/admin"
-                    className="block w-full text-center px-6 py-3 bg-slate-900 text-white rounded-lg font-black uppercase tracking-widest text-xs"
+                    className="block w-full text-center px-6 py-3 neu-dark-panel text-white rounded-2xl font-bold uppercase tracking-wider text-xs"
                     onClick={() => setIsOpen(false)}
                   >
                     Control Center
@@ -175,7 +192,7 @@ export default function Navbar() {
                 {user ? (
                   <Link
                     to="/profile"
-                    className="block w-full text-center px-6 py-3 bg-orange-500 text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-md"
+                    className="block w-full text-center px-6 py-3 neu-orange-btn text-white rounded-2xl font-bold uppercase tracking-wider text-xs"
                     onClick={() => setIsOpen(false)}
                   >
                     {t('nav.admin')}
@@ -183,7 +200,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     to="/login"
-                    className="block w-full text-center px-6 py-3 bg-slate-900 text-white rounded-lg font-black uppercase tracking-widest text-xs shadow-md"
+                    className="block w-full text-center px-6 py-3 neu-orange-btn text-white rounded-2xl font-bold uppercase tracking-wider text-xs"
                     onClick={() => setIsOpen(false)}
                   >
                     {t('nav.login')}

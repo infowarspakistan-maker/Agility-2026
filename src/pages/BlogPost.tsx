@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
-import { Calendar, Clock, ArrowLeft, Tag } from 'lucide-react';
+import { Calendar, Clock, ArrowLeft, ArrowRight, Tag } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { useDeviceView } from '@/src/context/DeviceViewContext';
 import MobileBlogPostView from '@/src/components/mobile/MobileBlogPostView';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function BlogPostPage() {
   const { isMobileView } = useDeviceView();
@@ -23,74 +24,145 @@ export default function BlogPostPage() {
       if (docSnap.exists()) {
         const data = { id: docSnap.id, ...docSnap.data() } as BlogPost;
         setPost(data);
-        
-        // Dynamic SEO Update
+
         const title = data.seoTitle || `${data.title} | Agility Travels`;
         const description = data.seoDescription || data.excerpt;
         const keywords = data.seoKeywords || `${data.category}, travel, news, agility travels`;
-        
+
         document.title = title;
         document.querySelector('meta[name="description"]')?.setAttribute('content', description);
         document.querySelector('meta[name="keywords"]')?.setAttribute('content', keywords);
         document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
         document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
         if (data.imageUrl) {
-            document.querySelector('meta[property="og:image"]')?.setAttribute('content', data.imageUrl);
+          document.querySelector('meta[property="og:image"]')?.setAttribute('content', data.imageUrl);
         }
+        document.querySelector('meta[property="og:type"]')?.setAttribute('content', 'article');
+
+        const schema = {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: data.title,
+          description: description,
+          image: data.imageUrl || 'https://agilitytravels.com/icon-512.jpg',
+          datePublished: data.date,
+          articleSection: data.category,
+          author: {
+            '@type': 'Organization',
+            name: 'Agility Travels',
+            url: 'https://agilitytravels.com'
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Agility Travels',
+            logo: {
+              '@type': 'ImageObject',
+              url: 'https://agilitytravels.com/icon-512.jpg'
+            }
+          },
+          mainEntityOfPage: `https://agilitytravels.com/blog/${data.id}`
+        };
+
+        let script = document.getElementById('blogposting-jsonld-schema') as HTMLScriptElement | null;
+        if (!script) {
+          script = document.createElement('script');
+          script.id = 'blogposting-jsonld-schema';
+          script.type = 'application/ld+json';
+          document.head.appendChild(script);
+        }
+        script.textContent = JSON.stringify(schema);
       }
       setLoading(false);
     };
     fetchPost();
+    return () => {
+      document.getElementById('blogposting-jsonld-schema')?.remove();
+    };
   }, [id]);
 
   if (loading) return (
-    <div className="min-h-screen pt-32 pb-20 px-4 flex items-center justify-center">
+    <div className="min-h-screen bg-[#E6ECF2] pt-32 pb-20 px-4 flex items-center justify-center">
       <div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );
-  
+
   if (isMobileView) return <MobileBlogPostView post={post} />;
 
   if (!post) return <Navigate to="/news" />;
 
   return (
-    <div className="min-h-screen pt-28 pb-20 bg-slate-50">
-      {post.imageUrl && (
-        <div className="w-full h-80 md:h-[400px] relative overflow-hidden mb-12">
-          <img src={optimizeImageUrl(post.imageUrl, 1000, 80)} alt={post.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-          <div className="absolute inset-0 bg-slate-900/40 mix-blend-multiply" />
-        </div>
-      )}
-      
-      <div className="max-w-3xl mx-auto px-4 relative">
-        <Link to="/news" className="inline-flex items-center text-slate-500 hover:text-orange-500 mb-8 font-bold text-sm bg-white px-4 py-2 rounded-xl shadow-sm transition-colors border border-slate-100">
-          <ArrowLeft size={16} className="mr-2" /> Back to Articles
+    <div className="min-h-screen pt-28 pb-20 bg-[#E6ECF2] relative overflow-hidden">
+      <NeumorphicCornerContours />
+      <div className="max-w-4xl mx-auto px-4 relative z-10">
+        <Link to="/news" className="inline-flex items-center text-[#1E293B] hover:text-orange-600 mb-8 font-extrabold text-xs neu-btn px-5 py-2.5">
+          <ArrowLeft size={15} className="mr-2" /> Back to Articles
         </Link>
-        
-        <motion.div 
+
+        {post.imageUrl && (
+          <div className="neu-surface-lg p-3 mb-8">
+            <div className="w-full h-72 md:h-[380px] rounded-[24px] overflow-hidden relative">
+              <img
+                src={optimizeImageUrl(post.imageUrl, 1000, 80)}
+                alt={post.title}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          </div>
+        )}
+
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-[3rem] p-8 md:p-14 shadow-sm border border-slate-100 -mt-24 relative z-10"
+          className="neu-surface-lg p-8 md:p-14"
         >
-          <div className="flex flex-wrap items-center gap-4 mb-6">
-            <span className="px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-1">
-               <Tag size={12} /> {post.category}
+          <div className="flex flex-wrap items-center gap-3 mb-6">
+            <span className="px-3.5 py-1.5 neu-inset-sm text-orange-600 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+              <Tag size={12} /> {post.category}
             </span>
-            <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold uppercase tracking-widest">
-               {post.type}
+            <span className="px-3.5 py-1.5 neu-btn text-[#1E293B] rounded-full text-xs font-extrabold uppercase tracking-wider">
+              {post.type}
             </span>
           </div>
-          
-          <h1 className="text-4xl md:text-5xl font-black mb-8 text-slate-900 leading-tight tracking-tight">{post.title}</h1>
-          
-          <div className="flex flex-wrap items-center gap-6 text-slate-400 text-sm font-bold uppercase tracking-widest mb-12 pb-8 border-b border-slate-100">
-              <span className="flex items-center gap-2"><Calendar size={16} /> {post.date}</span>
-              <span className="flex items-center gap-2"><Clock size={16} /> {post.readTime}</span>
+
+          <h1 className="text-3xl md:text-5xl font-extrabold mb-6 text-[#111827] leading-tight tracking-tight">{post.title}</h1>
+
+          <div className="flex flex-wrap items-center gap-6 text-slate-500 text-xs font-extrabold uppercase tracking-widest mb-10 pb-8 border-b border-slate-300/60">
+            <span className="flex items-center gap-2"><Calendar size={15} className="text-orange-500" /> {post.date}</span>
+            <span className="flex items-center gap-2"><Clock size={15} className="text-orange-500" /> {post.readTime}</span>
           </div>
-          
-          {/* Prose wrapper for styling rich text */}
-          <div className="prose prose-slate prose-lg max-w-none prose-headings:font-black prose-a:text-orange-500 hover:prose-a:text-orange-600 prose-img:rounded-3xl" dangerouslySetInnerHTML={{ __html: post.content }} />
+
+          <div
+            className="prose prose-slate prose-lg max-w-none prose-headings:font-extrabold prose-headings:text-[#111827] prose-a:text-orange-600 hover:prose-a:text-orange-700 prose-img:rounded-3xl"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
         </motion.div>
+
+        <div className="mt-8 neu-dark-panel rounded-[2rem] p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h2 className="text-2xl font-extrabold">Plan Your Trip With Our Experts</h2>
+            <p className="text-slate-300 text-sm mt-1">
+              Get tailored Umrah, Visa, or Tour pricing from our Lahore advisory team at 0315 425 6263.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link
+              to="/packages/all"
+              className="neu-orange-btn px-6 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider text-white inline-flex items-center gap-2"
+            >
+              <span>Browse Packages</span>
+              <ArrowRight size={14} />
+            </Link>
+            <Link
+              to="/contact"
+              className="neu-dark-card hover:bg-white/10 px-6 py-3.5 rounded-full text-xs font-extrabold uppercase tracking-wider text-white"
+            >
+              Contact Desk
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

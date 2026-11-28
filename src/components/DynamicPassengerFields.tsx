@@ -11,9 +11,11 @@ export default function DynamicPassengerFields({ packageType, passenger, onChang
     return (
       <>
         <div className="col-span-full md:col-span-1">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Program Level</label>
-          <select 
-            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20"
+          <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+            Program Level
+          </label>
+          <select
+            className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] outline-none focus:ring-2 focus:ring-orange-500/30"
             value={passenger.studyProgram || "Bachelor's"}
             onChange={(e) => onChange('studyProgram', e.target.value)}
           >
@@ -24,9 +26,11 @@ export default function DynamicPassengerFields({ packageType, passenger, onChang
           </select>
         </div>
         <div className="col-span-full md:col-span-1">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Field of Study</label>
-          <select 
-            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20"
+          <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+            Field of Study
+          </label>
+          <select
+            className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] outline-none focus:ring-2 focus:ring-orange-500/30"
             value={passenger.studyField || 'IT'}
             onChange={(e) => onChange('studyField', e.target.value)}
           >
@@ -39,11 +43,13 @@ export default function DynamicPassengerFields({ packageType, passenger, onChang
           </select>
         </div>
         <div className="col-span-full">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Academic Background</label>
-          <textarea 
+          <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+            Academic Background
+          </label>
+          <textarea
             rows={2}
             placeholder="Previous degrees, institutions, and grades"
-            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+            className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-orange-500/30 resize-none"
             value={passenger.academicBackground || ''}
             onChange={(e) => onChange('academicBackground', e.target.value)}
           />
@@ -56,32 +62,38 @@ export default function DynamicPassengerFields({ packageType, passenger, onChang
     return (
       <>
         <div className="col-span-full md:col-span-1">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Company Name</label>
-          <input 
-            type="text" 
+          <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+            Company Name
+          </label>
+          <input
+            type="text"
             placeholder="Enter company name"
-            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-orange-500/30"
             value={passenger.companyName || ''}
             onChange={(e) => onChange('companyName', e.target.value)}
           />
         </div>
         <div className="col-span-full md:col-span-1">
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Designation</label>
-          <input 
-            type="text" 
+          <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+            Designation
+          </label>
+          <input
+            type="text"
             placeholder="e.g. CEO, Manager"
-            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20"
+            className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-orange-500/30"
             value={passenger.designation || ''}
             onChange={(e) => onChange('designation', e.target.value)}
           />
         </div>
         {packageType === 'expo' && (
           <div className="col-span-full">
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Exhibitor Profile</label>
-            <textarea 
+            <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+              Exhibitor Profile
+            </label>
+            <textarea
               rows={2}
               placeholder="Briefly describe your company's focus and what you plan to exhibit or seek at the expo"
-              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+              className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-orange-500/30 resize-none"
               value={passenger.exhibitorProfile || ''}
               onChange={(e) => onChange('exhibitorProfile', e.target.value)}
             />
@@ -94,11 +106,13 @@ export default function DynamicPassengerFields({ packageType, passenger, onChang
   if (packageType === 'umrah' || packageType === 'haj') {
     return (
       <div className="col-span-full">
-        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Travel History</label>
-        <textarea 
+        <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-2">
+          Travel History
+        </label>
+        <textarea
           rows={2}
           placeholder="Previous Umrah/Haj travel history (if any)"
-          className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+          className="w-full neu-inset rounded-xl px-4 py-3 text-sm font-semibold text-[#111827] placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-orange-500/30 resize-none"
           value={passenger.travelHistory || ''}
           onChange={(e) => onChange('travelHistory', e.target.value)}
         />

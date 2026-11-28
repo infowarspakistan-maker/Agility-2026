@@ -5,9 +5,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
 
 const languages = [
-  { code: 'en', name: 'English', flag: '🇺🇸', dir: 'ltr' },
-  { code: 'ur', name: 'اردو', flag: '🇵🇰', dir: 'rtl' },
-  { code: 'ar', name: 'العربية', flag: '🇸🇦', dir: 'rtl' }
+  { code: 'en', name: 'EN', fullName: 'English', flag: '🇺🇸', dir: 'ltr' },
+  { code: 'ur', name: 'UR', fullName: 'اردو', flag: '🇵🇰', dir: 'rtl' },
+  { code: 'ar', name: 'AR', fullName: 'العربية', flag: '🇸🇦', dir: 'rtl' }
 ];
 
 export default function LanguageSwitcher({ light = false }: { light?: boolean }) {
@@ -24,45 +24,49 @@ export default function LanguageSwitcher({ light = false }: { light?: boolean })
   return (
     <div className="relative">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
+        aria-label="Switch Language"
         className={cn(
-          "flex items-center space-x-2 px-3 py-1.5 rounded-full transition-all text-sm font-bold uppercase tracking-widest",
+          "flex items-center space-x-1.5 px-3 py-1.5 rounded-full transition-all text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer",
           light 
-            ? "text-white hover:bg-white/10" 
-            : "text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-100"
+            ? "neu-btn text-[#1E293B]" 
+            : "neu-btn text-[#1E293B]"
         )}
       >
-        <Globe size={14} className={cn(light ? "text-orange-400" : "text-orange-500")} />
-        <span>{currentLanguage.code}</span>
-        <ChevronDown size={12} className={cn("transition-transform duration-300", isOpen ? "rotate-180" : "")} />
+        <Globe size={13} className="text-[#F97316]" />
+        <span>{currentLanguage.name}</span>
+        <ChevronDown size={12} className={cn("transition-transform duration-200 text-slate-500", isOpen ? "rotate-180" : "")} />
       </button>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-[100]"
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: 0.16 }}
+            className="absolute right-0 mt-2 w-44 neu-surface-lg rounded-2xl overflow-hidden z-[100] p-1.5"
           >
-            <div className="p-2 space-y-1">
+            <div className="space-y-1">
               {languages.map((lang) => (
                 <button
                   key={lang.code}
+                  type="button"
                   onClick={() => changeLanguage(lang.code)}
                   className={cn(
-                    "w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all text-sm font-bold",
+                    "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all text-xs font-bold cursor-pointer",
                     i18n.language === lang.code 
-                      ? "bg-orange-50 text-orange-600" 
-                      : "text-slate-600 hover:bg-slate-50"
+                      ? "neu-inset-sm text-[#F97316]" 
+                      : "text-[#1E293B] hover:bg-white/40"
                   )}
                 >
-                  <div className="flex items-center space-x-3">
-                    <span className="text-lg">{lang.flag}</span>
-                    <span>{lang.name}</span>
+                  <div className="flex items-center space-x-2.5">
+                    <span className="text-base">{lang.flag}</span>
+                    <span>{lang.fullName}</span>
                   </div>
                   {i18n.language === lang.code && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F97316]" />
                   )}
                 </button>
               ))}

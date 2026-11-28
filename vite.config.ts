@@ -38,6 +38,34 @@ export default defineConfig(({mode}) => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+      dedupe: [
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-router-dom',
+        'react-router',
+      ],
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-router-dom',
+        'react-router',
+        'lucide-react',
+        'motion/react',
+        'react-i18next',
+        'i18next',
+        'react-helmet-async',
+        'react-datepicker',
+        'react-markdown',
+        'recharts',
+        'quill',
+      ],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

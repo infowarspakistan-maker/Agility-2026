@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Compass, Users, Calendar, ArrowRight, Check, Sparkles, MessageSquare, AlertCircle, MapPin, Landmark, Briefcase, GraduationCap, FileText, Landmark as Mosque } from 'lucide-react';
+import { Compass, Users, Calendar, ArrowRight, Check, SlidersHorizontal, MessageSquare, Landmark, Briefcase, GraduationCap, FileText, Landmark as Mosque } from 'lucide-react';
 import { db } from '@/src/lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/src/components/layout/ToastContext';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 const TRAVEL_SERVICES = [
-  { id: 'umrah', title: 'Premium Umrah', desc: 'Pilgrimage with Holy Haram hotels', icon: Mosque, bg: 'hover:bg-emerald-50 hover:border-emerald-200 text-emerald-600 border-slate-100' },
-  { id: 'haj', title: 'Haj 2026', desc: 'Official, guided, secure logistics', icon: Landmark, bg: 'hover:bg-amber-50 hover:border-amber-200 text-amber-600 border-slate-100' },
-  { id: 'tours', title: 'Northern Pakistan', desc: 'Hunza, Skardu, family & corporate trips', icon: Compass, bg: 'hover:bg-sky-50 hover:border-sky-200 text-sky-600 border-slate-100' },
-  { id: 'visa', title: 'Visa Consulting', desc: 'Saudi, Dubai, UK, USA, Europe visas', icon: FileText, bg: 'hover:bg-orange-50 hover:border-orange-200 text-orange-600 border-slate-100' },
-  { id: 'expo', title: 'Corporate Expo', desc: 'Trade show arrangements & business VIP', icon: Briefcase, bg: 'hover:bg-purple-50 hover:border-purple-200 text-purple-600 border-slate-100' },
-  { id: 'study', title: 'Study Abroad', desc: 'Admission & student visa guidance', icon: GraduationCap, bg: 'hover:bg-rose-50 hover:border-rose-200 text-rose-600 border-slate-100' },
+  { id: 'umrah', title: 'Premium Umrah', desc: 'Pilgrimage with Holy Haram hotels', icon: Mosque },
+  { id: 'haj', title: 'Haj 2026', desc: 'Official, guided, secure logistics', icon: Landmark },
+  { id: 'tours', title: 'Northern Pakistan', desc: 'Hunza, Skardu, family & corporate trips', icon: Compass },
+  { id: 'visa', title: 'Visa Consulting', desc: 'Saudi, Dubai, UK, USA, Europe visas', icon: FileText },
+  { id: 'expo', title: 'Corporate Expo', desc: 'Trade show arrangements & business VIP', icon: Briefcase },
+  { id: 'study', title: 'Study Abroad', desc: 'Admission & student visa guidance', icon: GraduationCap },
 ];
 
 const HOTEL_STANDARDS = [
@@ -61,7 +62,6 @@ export default function InteractiveTourPlanner() {
 
     setLoading(true);
     try {
-      // 1. Persist in Firestore
       await addDoc(collection(db, 'customInquiries'), {
         ...formData,
         createdAt: serverTimestamp(),
@@ -78,7 +78,6 @@ export default function InteractiveTourPlanner() {
     }
   };
 
-  // Pre-formatted WhatsApp text for CRO conversion
   const getWhatsAppLink = () => {
     const serviceName = TRAVEL_SERVICES.find(s => s.id === formData.service)?.title || formData.service;
     const hotelDesc = HOTEL_STANDARDS.find(h => h.id === formData.hotelStandard)?.title || formData.hotelStandard;
@@ -97,107 +96,143 @@ export default function InteractiveTourPlanner() {
   const serviceInfo = TRAVEL_SERVICES.find(s => s.id === formData.service);
 
   return (
-    <div className="bg-slate-50 py-24 border-y border-slate-100" id="section-interactive-planner">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Title & SEO Description */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center space-x-2 bg-orange-100 text-orange-600 px-4 py-2 rounded-full font-bold text-xs mb-4">
-            <Sparkles size={14} className="animate-pulse" />
-            <span className="uppercase tracking-wider">Premium Customization Tool</span>
+    <section className="bg-[#E6ECF2] py-20 md:py-24 relative overflow-hidden" id="section-interactive-planner">
+      <NeumorphicCornerContours />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Title & Subtitle */}
+        <div className="text-center max-w-2xl mx-auto mb-12 md:mb-14">
+          <div className="inline-flex items-center gap-2 neu-surface-sm px-4 py-2 rounded-full text-[#111827] font-extrabold text-[11px] uppercase tracking-wider mb-4">
+            <SlidersHorizontal size={13} className="text-[#1E293B]" />
+            <span>Premium Customization Tool</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-none mb-4">
-            Plan Your Journey <span className="text-orange-500">Your Way</span>
+          <h2 className="text-3xl md:text-5xl font-black text-[#111827] tracking-tight leading-tight mb-4">
+            Plan Your Journey <span className="text-[#F97316]">Your Way</span>
           </h2>
-          <p className="text-slate-500 font-medium">
+          <p className="text-sm md:text-base text-slate-600 font-medium leading-relaxed">
             Answer a few quick questions to design your custom itinerary. We will calculate lodging details, optimal flight schedules, and coordinate directly with you.
           </p>
         </div>
 
-        {/* Dynamic Stepper Card */}
-        <div className="max-w-4xl mx-auto bg-white rounded-[3rem] shadow-xl border border-slate-100 overflow-hidden min-h-[480px] flex flex-col md:flex-row">
-          
-          {/* Stepper Sidebar indicators */}
-          <div className="md:w-1/3 bg-slate-900 p-8 text-white flex flex-col justify-between border-r border-slate-100">
+        {/* Dynamic Neumorphic Split Card */}
+        <div className="max-w-4xl mx-auto rounded-[2.5rem] neu-surface-lg overflow-hidden min-h-[480px] flex flex-col md:flex-row">
+          {/* Dark Navy Sidebar */}
+          <div className="md:w-[34%] neu-dark-panel p-7 md:p-8 text-white flex flex-col justify-between">
             <div>
-              <div className="flex items-center space-x-3 mb-8">
-                <div className="p-2.5 bg-orange-500 rounded-2xl text-white">
-                  <Compass size={22} className="animate-spin-slow" />
+              <div className="flex items-center gap-3 mb-7">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white shadow-[0_6px_16px_rgba(249,115,22,0.4)] shrink-0">
+                  <Compass size={22} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm tracking-wide uppercase text-orange-400">Agility Travels Customizer</h4>
-                  <p className="text-[10px] text-slate-400">Personalized Travel Desk</p>
+                  <h4 className="font-extrabold text-xs tracking-wide uppercase text-orange-400 leading-tight">
+                    Agility Travels Customizer
+                  </h4>
+                  <p className="text-[11px] text-slate-300 mt-0.5">Personalized Travel Desk</p>
                 </div>
               </div>
 
-              {/* Progress Steps */}
-              <div className="space-y-6">
+              {/* Pill Progress Steps matching reference */}
+              <div className="space-y-3">
                 {[
                   { num: 1, label: 'Choose Service', desc: 'Select travel type' },
                   { num: 2, label: 'Preferences', desc: 'Travelers & standards' },
                   { num: 3, label: 'Inquiry Details', desc: 'Contact details' },
                   { num: 4, label: 'Complete', desc: 'Instant quote options' }
-                ].map((s) => (
-                  <div key={s.num} className="flex items-center space-x-4">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                      step === s.num 
-                        ? 'bg-orange-500 text-white ring-4 ring-orange-500/20' 
-                        : step > s.num 
-                        ? 'bg-emerald-500 text-white' 
-                        : 'bg-slate-800 text-slate-400'
-                    }`}>
-                      {step > s.num ? <Check size={14} /> : s.num}
-                    </div>
-                    <div>
-                      <p className={`text-xs font-bold tracking-wide ${step === s.num ? 'text-white' : 'text-slate-400'}`}>{s.label}</p>
-                      <p className="text-[10px] text-slate-500">{s.desc}</p>
-                    </div>
-                  </div>
-                ))}
+                ].map((s) => {
+                  const isActive = step === s.num;
+                  const isDone = step > s.num;
+                  return (
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => {
+                        if (s.num <= step || s.num <= 3) setStep(s.num);
+                      }}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-full text-left transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#EA580C] text-white shadow-[0_8px_20px_rgba(249,115,22,0.38)]'
+                          : isDone
+                          ? 'bg-emerald-500/20 border border-emerald-400/30 text-emerald-100'
+                          : 'bg-slate-600/45 border border-white/10 text-slate-200 hover:bg-slate-600/65'
+                      }`}
+                    >
+                      <div
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                          isActive
+                            ? 'bg-white/25 text-white'
+                            : isDone
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-slate-700/80 text-slate-200'
+                        }`}
+                      >
+                        {isDone ? <Check size={13} /> : s.num}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold leading-tight truncate">{s.label}</p>
+                        <p className={`text-[10px] truncate ${isActive ? 'text-orange-50' : 'text-slate-300'}`}>
+                          {s.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
-              * Guaranteed response from certified booking managers within <span className="text-orange-400 font-bold">2 Hours</span>.
+            <div className="mt-8 pt-5 border-t border-white/10 text-[11px] text-slate-300 leading-relaxed">
+              <span className="text-orange-400 font-bold">*</span> Guaranteed response from certified booking managers within <span className="text-orange-400 font-bold">2 Hours</span>.
             </div>
           </div>
 
-          {/* Stepper Content */}
-          <div className="flex-grow p-8 md:p-12 flex flex-col justify-between">
+          {/* Right Light Neumorphic Content Panel */}
+          <div className="flex-grow bg-[#E6ECF2] p-7 md:p-10 flex flex-col justify-between">
             <AnimatePresence mode="wait">
               {step === 1 && (
                 <motion.div
                   key="step1"
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
+                  exit={{ opacity: 0, x: -16 }}
                   className="space-y-6"
                 >
                   <div>
-                    <h3 className="text-2xl font-black text-slate-900 mb-1">What service are you planning?</h3>
-                    <p className="text-xs text-slate-400 font-medium">Select the primary service to begin designing your quote.</p>
+                    <h3 className="text-2xl font-black text-[#111827] mb-1">What service are you planning?</h3>
+                    <p className="text-xs text-slate-600 font-medium">
+                      Select the primary service to begin designing your quote.
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {TRAVEL_SERVICES.map((srv) => {
                       const Icon = srv.icon;
+                      const isSelected = formData.service === srv.id;
                       return (
                         <button
                           key={srv.id}
                           type="button"
                           onClick={() => handleServiceSelect(srv.id)}
-                          className={`flex items-start text-left p-4 rounded-2xl border transition-all cursor-pointer ${
-                            formData.service === srv.id 
-                              ? 'bg-orange-50/50 border-orange-500 text-slate-900 shadow-md ring-1 ring-orange-500/10' 
-                              : `bg-slate-50/50 border-slate-100 text-slate-700 ${srv.bg}`
+                          className={`flex items-start text-left p-4 rounded-2xl transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-gradient-to-br from-[#FB923C] via-[#F97316] to-[#EA580C] text-white shadow-[6px_6px_16px_rgba(249,115,22,0.38),-4px_-4px_12px_rgba(255,255,255,0.75)] border border-white/25'
+                              : 'neu-btn text-[#111827]'
                           }`}
                         >
-                          <div className="p-3 bg-white rounded-xl shadow-sm border border-slate-100 mr-4">
-                            <Icon size={20} className={formData.service === srv.id ? 'text-orange-500' : ''} />
+                          <div
+                            className={`w-11 h-11 rounded-xl flex items-center justify-center mr-3.5 shrink-0 ${
+                              isSelected
+                                ? 'bg-white/20 text-white border border-white/25 shadow-inner'
+                                : 'neu-surface-sm text-[#1E293B]'
+                            }`}
+                          >
+                            <Icon size={20} />
                           </div>
-                          <div>
-                            <h4 className="font-bold text-xs text-slate-900">{srv.title}</h4>
-                            <p className="text-[10px] text-slate-400 mt-0.5 leading-snug">{srv.desc}</p>
+                          <div className="min-w-0">
+                            <h4 className={`font-extrabold text-sm leading-tight ${isSelected ? 'text-white' : 'text-[#111827]'}`}>
+                              {srv.title}
+                            </h4>
+                            <p className={`text-[11px] mt-1 leading-snug ${isSelected ? 'text-orange-50' : 'text-slate-600'}`}>
+                              {srv.desc}
+                            </p>
                           </div>
                         </button>
                       );
@@ -209,36 +244,40 @@ export default function InteractiveTourPlanner() {
               {step === 2 && (
                 <motion.div
                   key="step2"
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
+                  exit={{ opacity: 0, x: -16 }}
                   className="space-y-6"
                 >
                   <div>
-                    <h3 className="text-2xl font-black text-slate-900 mb-1">Specify your parameters</h3>
-                    <p className="text-xs text-slate-400 font-medium">Help us optimize the accommodations and group transport size.</p>
+                    <h3 className="text-2xl font-black text-[#111827] mb-1">Specify your parameters</h3>
+                    <p className="text-xs text-slate-600 font-medium">
+                      Help us optimize the accommodations and group transport size.
+                    </p>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-5">
                     {/* Traveler Counter */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center">
-                        <Users size={12} className="mr-2 text-slate-400" />
+                      <label className="text-[11px] font-extrabold text-slate-600 uppercase tracking-widest flex items-center">
+                        <Users size={13} className="mr-2 text-slate-500" />
                         Number of Travelers
                       </label>
-                      <div className="flex items-center space-x-4 bg-slate-50 border border-slate-100 rounded-2xl p-2 w-max">
-                        <button 
+                      <div className="inline-flex items-center gap-3 neu-inset rounded-2xl p-2">
+                        <button
                           type="button"
                           onClick={() => setFormData({ ...formData, travelers: Math.max(1, formData.travelers - 1) })}
-                          className="w-10 h-10 rounded-xl bg-white text-slate-700 font-bold border border-slate-200/60 flex items-center justify-center hover:bg-slate-100 transition-colors shadow-none"
+                          className="w-10 h-10 rounded-xl neu-btn text-[#111827] font-extrabold flex items-center justify-center cursor-pointer"
                         >
                           -
                         </button>
-                        <span className="text-sm font-bold text-slate-800 px-4">{formData.travelers} Person{formData.travelers > 1 ? 's' : ''}</span>
-                        <button 
+                        <span className="text-sm font-extrabold text-[#111827] px-3">
+                          {formData.travelers} Person{formData.travelers > 1 ? 's' : ''}
+                        </span>
+                        <button
                           type="button"
                           onClick={() => setFormData({ ...formData, travelers: formData.travelers + 1 })}
-                          className="w-10 h-10 rounded-xl bg-white text-slate-700 font-bold border border-slate-200/60 flex items-center justify-center hover:bg-slate-100 transition-colors shadow-none"
+                          className="w-10 h-10 rounded-xl neu-btn text-[#111827] font-extrabold flex items-center justify-center cursor-pointer"
                         >
                           +
                         </button>
@@ -248,37 +287,46 @@ export default function InteractiveTourPlanner() {
                     {/* Standard Rating */}
                     {['umrah', 'haj'].includes(formData.service) && (
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Hotel & Accommodation Class</label>
+                        <label className="text-[11px] font-extrabold text-slate-600 uppercase tracking-widest">
+                          Hotel & Accommodation Class
+                        </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          {HOTEL_STANDARDS.map((h) => (
-                            <button
-                              key={h.id}
-                              type="button"
-                              onClick={() => setFormData({ ...formData, hotelStandard: h.id })}
-                              className={`p-3 text-left border rounded-xl transition-all cursor-pointer ${
-                                formData.hotelStandard === h.id 
-                                  ? 'bg-orange-50 border-orange-400 text-slate-900 font-semibold' 
-                                  : 'bg-white border-slate-100 hover:bg-slate-50 text-slate-500'
-                              }`}
-                            >
-                              <h4 className="text-xs font-bold text-slate-800">{h.title}</h4>
-                              <p className="text-[9px] text-slate-400 mt-0.5 leading-snug">{h.desc}</p>
-                            </button>
-                          ))}
+                          {HOTEL_STANDARDS.map((h) => {
+                            const active = formData.hotelStandard === h.id;
+                            return (
+                              <button
+                                key={h.id}
+                                type="button"
+                                onClick={() => setFormData({ ...formData, hotelStandard: h.id })}
+                                className={`p-3.5 text-left rounded-2xl transition-all cursor-pointer ${
+                                  active
+                                    ? 'bg-gradient-to-br from-[#FB923C] to-[#EA580C] text-white shadow-[0_8px_18px_rgba(249,115,22,0.3)]'
+                                    : 'neu-btn text-[#111827]'
+                                }`}
+                              >
+                                <h4 className={`text-xs font-extrabold ${active ? 'text-white' : 'text-[#111827]'}`}>
+                                  {h.title}
+                                </h4>
+                                <p className={`text-[10px] mt-1 leading-snug ${active ? 'text-orange-50' : 'text-slate-600'}`}>
+                                  {h.desc}
+                                </p>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
 
                     {/* Target Date */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center">
-                        <Calendar size={12} className="mr-2" />
+                      <label className="text-[11px] font-extrabold text-slate-600 uppercase tracking-widest flex items-center">
+                        <Calendar size={13} className="mr-2 text-slate-500" />
                         Preferred Month of Departure
                       </label>
-                      <select 
+                      <select
                         value={formData.targetMonth}
                         onChange={(e) => setFormData({ ...formData, targetMonth: e.target.value })}
-                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl px-5 py-3.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500 appearance-none"
+                        className="w-full neu-inset rounded-2xl px-5 py-3.5 text-xs font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-orange-500/40"
                       >
                         <option value="August 2026">August 2026</option>
                         <option value="September 2026">September 2026</option>
@@ -292,17 +340,17 @@ export default function InteractiveTourPlanner() {
                   </div>
 
                   <div className="flex justify-between items-center pt-4">
-                    <button 
+                    <button
                       type="button"
                       onClick={handlePrevStep}
-                      className="text-xs font-bold text-slate-400 hover:text-slate-950 uppercase"
+                      className="neu-btn px-5 py-2.5 rounded-full text-xs font-extrabold text-slate-700 uppercase cursor-pointer"
                     >
                       Back
                     </button>
-                    <button 
+                    <button
                       type="button"
                       onClick={handleNextStep}
-                      className="bg-slate-900 hover:bg-slate-950 text-white font-bold py-3.5 px-6 rounded-2xl text-xs flex items-center space-x-2 transition-all cursor-pointer"
+                      className="neu-orange-btn text-white font-extrabold py-3 px-7 rounded-full text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
                     >
                       <span>Next Step</span>
                       <ArrowRight size={14} />
@@ -314,79 +362,89 @@ export default function InteractiveTourPlanner() {
               {step === 3 && (
                 <motion.div
                   key="step3"
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  className="space-y-6"
+                  exit={{ opacity: 0, x: -16 }}
+                  className="space-y-5"
                 >
                   <div>
-                    <h3 className="text-2xl font-black text-slate-900 mb-1">Who should we prepare the quote for?</h3>
-                    <p className="text-xs text-slate-400 font-medium">Please enter your verified details to secure proper priority queues.</p>
+                    <h3 className="text-2xl font-black text-[#111827] mb-1">Who should we prepare the quote for?</h3>
+                    <p className="text-xs text-slate-600 font-medium">
+                      Please enter your verified details to secure proper priority queues.
+                    </p>
                   </div>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Your Full Name *</label>
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest ml-1">
+                          Your Full Name *
+                        </label>
                         <input
                           required
                           type="text"
                           value={formData.fullName}
                           onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                           placeholder="John Doe"
-                          className="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-all"
+                          className="w-full neu-inset rounded-2xl px-4 py-3 text-xs font-semibold text-[#111827] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">WhatsApp / Phone *</label>
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest ml-1">
+                          WhatsApp / Phone *
+                        </label>
                         <input
                           required
                           type="tel"
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                           placeholder="e.g. 0320 1234567"
-                          className="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-all"
+                          className="w-full neu-inset rounded-2xl px-4 py-3 text-xs font-semibold text-[#111827] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Email Address (Optional)</label>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest ml-1">
+                        Email Address (Optional)
+                      </label>
                       <input
                         type="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="john@example.com"
-                        className="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-all"
+                        className="w-full neu-inset rounded-2xl px-4 py-3 text-xs font-semibold text-[#111827] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Special Requirements (e.g., wheelchair, specific transit flights)</label>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest ml-1">
+                        Special Requirements (Optional)
+                      </label>
                       <textarea
                         rows={2}
                         value={formData.additionalNotes}
                         onChange={(e) => setFormData({ ...formData, additionalNotes: e.target.value })}
                         placeholder="Let us know of any special needs, flight preferences, or hotel requests..."
-                        className="w-full bg-slate-50 border border-slate-150 rounded-xl px-4 py-3 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-all resize-none"
+                        className="w-full neu-inset rounded-2xl px-4 py-3 text-xs font-semibold text-[#111827] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/40 resize-none"
                       />
                     </div>
 
-                    <div className="flex justify-between items-center pt-4">
-                      <button 
+                    <div className="flex justify-between items-center pt-3">
+                      <button
                         type="button"
                         onClick={handlePrevStep}
-                        className="text-xs font-bold text-slate-400 hover:text-slate-950 uppercase"
+                        className="neu-btn px-5 py-2.5 rounded-full text-xs font-extrabold text-slate-700 uppercase cursor-pointer"
                       >
                         Back
                       </button>
-                      <button 
+                      <button
                         type="submit"
                         disabled={loading}
-                        className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 px-6 rounded-2xl text-xs flex items-center space-x-2 transition-all cursor-pointer disabled:opacity-60"
+                        className="neu-orange-btn text-white font-extrabold py-3.5 px-7 rounded-full text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer disabled:opacity-60"
                       >
                         {loading ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         ) : (
                           <>
                             <span>Calculate & Request Quote</span>
@@ -402,48 +460,51 @@ export default function InteractiveTourPlanner() {
               {step === 4 && (
                 <motion.div
                   key="step4"
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="space-y-6 text-center py-6"
+                  className="space-y-6 text-center py-4"
                 >
-                  <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Check size={32} />
+                  <div className="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto shadow-[0_8px_20px_rgba(16,185,129,0.35)]">
+                    <Check size={30} />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-black text-slate-900 mb-1">Quote Request Received!</h3>
-                    <p className="text-xs text-slate-500 font-medium">Your customized plan was securely submitted to our ticketing and reservations team.</p>
+                    <h3 className="text-2xl font-black text-[#111827] mb-1">Quote Request Received!</h3>
+                    <p className="text-xs text-slate-600 font-medium">
+                      Your customized plan was securely submitted to our ticketing and reservations team.
+                    </p>
                   </div>
 
-                  <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 text-left max-w-md mx-auto space-y-3">
+                  <div className="neu-inset p-5 rounded-3xl text-left max-w-md mx-auto space-y-2.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase">Travel Service:</span>
-                      <span className="text-slate-800 font-black">{serviceInfo?.title}</span>
+                      <span className="text-slate-600 font-bold uppercase">Travel Service:</span>
+                      <span className="text-[#111827] font-black">{serviceInfo?.title}</span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase">No. of Travelers:</span>
-                      <span className="text-slate-800 font-black">{formData.travelers} Person{formData.travelers > 1 ? 's' : ''}</span>
+                      <span className="text-slate-600 font-bold uppercase">No. of Travelers:</span>
+                      <span className="text-[#111827] font-black">
+                        {formData.travelers} Person{formData.travelers > 1 ? 's' : ''}
+                      </span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase">Standard Requested:</span>
-                      <span className="text-slate-800 font-black">
+                      <span className="text-slate-600 font-bold uppercase">Standard Requested:</span>
+                      <span className="text-[#111827] font-black">
                         {HOTEL_STANDARDS.find(h => h.id === formData.hotelStandard)?.title || 'Standard'}
                       </span>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400 font-bold uppercase">Departure Month:</span>
-                      <span className="text-slate-800 font-black">{formData.targetMonth}</span>
+                      <span className="text-slate-600 font-bold uppercase">Departure Month:</span>
+                      <span className="text-[#111827] font-black">{formData.targetMonth}</span>
                     </div>
                   </div>
 
-                  {/* WhatsApp redirection card to close deal immediately */}
-                  <div className="space-y-4 max-w-md mx-auto pt-4">
+                  <div className="space-y-3 max-w-md mx-auto pt-2">
                     <a
                       href={getWhatsAppLink()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-8 rounded-2xl flex items-center justify-center space-x-3 transition-all shadow-lg text-xs"
+                      className="w-full bg-[#10B981] hover:bg-[#059669] text-white font-extrabold py-3.5 px-8 rounded-full flex items-center justify-center gap-2.5 transition-all shadow-[0_8px_20px_rgba(16,185,129,0.35)] text-xs uppercase tracking-wider"
                     >
-                      <MessageSquare size={18} />
+                      <MessageSquare size={16} />
                       <span>Connect with Agent on WhatsApp</span>
                     </a>
                     <button
@@ -461,7 +522,7 @@ export default function InteractiveTourPlanner() {
                           additionalNotes: ''
                         });
                       }}
-                      className="text-xs font-bold text-orange-500 hover:underline cursor-pointer"
+                      className="text-xs font-extrabold text-[#EA580C] hover:underline cursor-pointer"
                     >
                       Plan Another Journey
                     </button>
@@ -471,8 +532,7 @@ export default function InteractiveTourPlanner() {
             </AnimatePresence>
           </div>
         </div>
-
       </div>
-    </div>
+    </section>
   );
 }

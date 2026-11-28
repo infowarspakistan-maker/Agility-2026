@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import PackageCard from '@/src/components/PackageCard';
 import QuoteEstimator from '@/src/components/QuoteEstimator';
 import Testimonials from "@/src/components/Testimonials";
@@ -6,13 +6,7 @@ import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
-  MapPin,
-  Calendar,
-  Users,
   ArrowRight,
-  Shield,
-  Star,
-  CheckCircle2,
   Plane,
   Landmark,
   Compass,
@@ -26,13 +20,15 @@ import {
   FileText,
   Play,
   Pause,
+  Globe,
+  Mountain,
+  MessageSquare,
+  MessageCircle,
+  Phone,
+  CheckCircle2,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { GlassButton } from "@/src/components/ui/GlassButton";
-// from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { cn, optimizeImageUrl, ensureItineraryArray } from "@/src/lib/utils";
-import { useState, useEffect } from "react";
+import { cn, optimizeImageUrl } from "@/src/lib/utils";
 import { packageService } from "@/src/services/api";
 import { TravelPackage, HeroSlide } from "@/src/types";
 import { db } from "@/src/lib/firebase";
@@ -40,6 +36,8 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { useToast } from "@/src/components/layout/ToastContext";
 import { useDeviceView } from "@/src/context/DeviceViewContext";
 import MobileHomeView from "@/src/components/mobile/MobileHomeView";
+import { NeumorphicCornerContours } from "@/src/components/ui/NeumorphicDecor";
+import { getVisaConfig, VISA_DOCUMENT_SPECS } from "@/src/lib/visaRequirements";
 
 const CATEGORIES = [
   { id: "umrah", title: "Umrah Visa", icon: Landmark, href: "/packages/umrah" },
@@ -53,20 +51,20 @@ const CATEGORIES = [
 
 const HERO_SLIDES = [
   {
-    tagline: "Sacred Pilgrimage & Devotion",
-    title: "Umrah Visa & Saudi Arab Visa Packages",
+    tagline: "Sacred Journeys & Global Tours",
+    title: "Sacred Journeys & Global Tours",
     description:
-      "Expertly crafted Umrah & Saudi Arab Visa packages from Lahore. Call Agility Travels at 03154256263 for 5-star lodging and religious guidance in Makkah & Madinah.",
+      "Agility Travels offers premium Umrah, Haj, Corporate Expo delegations, and Northern Pakistan tour packages from Lahore.",
     image:
       "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=75&w=1200&auto=format&fit=crop",
-    actionText: "Explore Umrah Packages",
+    actionText: "Book Now",
     href: "/packages/umrah",
   },
   {
     tagline: "Global Visit & Business Entry",
     title: "Dubai Visit Visa & UAE Entry Services",
     description:
-      "Get your Dubai Visit Visa (UAE) processed fast and hassle-free. Call Agility Travels at 03154256263 for transparent pricing, group discounts, and expert documentation support.",
+      "Get your Dubai Visit Visa (UAE) and Saudi E-Visa processed fast and hassle-free with transparent pricing and group discounts.",
     image:
       "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=75&w=1200&auto=format&fit=crop",
     actionText: "Get Dubai Visa",
@@ -76,7 +74,7 @@ const HERO_SLIDES = [
     tagline: "World-Class European Education",
     title: "Study in Finland: Admission Support 2027",
     description:
-      "Unlock your future with Study in Finland. Call Agility Travels at 03154256263 for seamless university admission support, documentation profiling, and high-success study visa coaching.",
+      "Unlock your future with Study in Finland. Seamless university admission support, documentation profiling, and study visa coaching.",
     image:
       "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=75&w=1200&auto=format&fit=crop",
     actionText: "Study in Finland",
@@ -84,33 +82,81 @@ const HERO_SLIDES = [
   },
 ];
 
+const VISA_DESTINATIONS = [
+  {
+    country: "Umrah Visa (Priority)",
+    time: "3–4 Days",
+    success: "99%",
+    id: "umrah",
+    icon: Landmark,
+  },
+  {
+    country: "UAE / Dubai Visit (Priority)",
+    time: "24–48 Hours",
+    success: "100%",
+    id: "uae",
+    icon: Briefcase,
+  },
+  {
+    country: "Saudi Arab E-Visa",
+    time: "3–4 Days",
+    success: "99%",
+    id: "saudi-evisa",
+    icon: ShieldCheck,
+  },
+  {
+    country: "Study in Finland Support",
+    time: "14 Days",
+    success: "98%",
+    id: "student",
+    icon: GraduationCap,
+  },
+  {
+    country: "Schengen / UK / USA Visit",
+    time: "14–21 Days",
+    success: "95%",
+    id: "visit",
+    icon: Globe,
+  },
+];
+
+function KaabaIcon({ className = "w-8 h-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <path d="M24 6L40 13V35L24 42L8 35V13L24 6Z" fill="#1E293B" />
+      <path d="M8 13L24 20L40 13L24 6L8 13Z" fill="#334155" />
+      <path d="M8 18L24 25L40 18V21.5L24 28.5L8 21.5V18Z" fill="#F97316" />
+      <path d="M29 29V39.5L33.5 37.5V27L29 29Z" fill="#94A3B8" opacity="0.55" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const { isMobileView } = useDeviceView();
-  const { t } = useTranslation();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState("packages");
   const [featuredPackages, setFeaturedPackages] = useState<TravelPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   // Interactive Search States
   const [destinationInput, setDestinationInput] = useState("");
-  const [showMonthSelect, setShowMonthSelect] = useState(false);
-  const [showPassengerSelect, setShowPassengerSelect] = useState(false);
-  const [selectedMonth, setSelectedMonth] = useState("");
-  const [passengersCount, setPassengersCount] = useState(2);
   const [showSuggestions, setShowSuggestions] = useState(false);
+
+  // Visa Hub Interactive State
+  const [selectedVisaCountry, setSelectedVisaCountry] = useState("umrah");
+
+  // Newsletter state
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
   const [dbSlides, setDbSlides] = useState<HeroSlide[]>([]);
   const [allPackages, setAllPackages] = useState<TravelPackage[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  // Upgraded Hero Slider States & Fine-grained controls
+  // Hero Slider States
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [hoverPrev, setHoverPrev] = useState(false);
-  const [hoverNext, setHoverNext] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
@@ -136,13 +182,11 @@ export default function Home() {
 
   const activeSlides = dbSlides.length > 0 ? dbSlides : HERO_SLIDES;
 
-  // Real-time high-fidelity progress tracking timer
   useEffect(() => {
-    if (activeSlides.length === 0) return;
-    if (!isPlaying) return;
+    if (activeSlides.length === 0 || !isPlaying) return;
 
-    const interval = 100; // updates every 100ms
-    const duration = 7000; // 7 seconds slide time
+    const interval = 100;
+    const duration = 7000;
     const increment = (interval / duration) * 100;
 
     const timer = setInterval(() => {
@@ -160,9 +204,7 @@ export default function Home() {
 
   const handlePrevSlide = () => {
     if (activeSlides.length === 0) return;
-    setCurrentSlide(
-      (prev) => (prev - 1 + activeSlides.length) % activeSlides.length,
-    );
+    setCurrentSlide((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
     setProgress(0);
   };
 
@@ -177,23 +219,16 @@ export default function Home() {
     setProgress(0);
   };
 
-  // Touch Swiping Handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0].clientX);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartX - touchEndX;
-
+    const diff = touchStartX - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 50) {
-      // threshold of 50px
-      if (diff > 0) {
-        handleNextSlide();
-      } else {
-        handlePrevSlide();
-      }
+      if (diff > 0) handleNextSlide();
+      else handlePrevSlide();
     }
     setTouchStartX(null);
   };
@@ -203,7 +238,6 @@ export default function Home() {
       try {
         const data = await packageService.getFeatured();
         setFeaturedPackages(data.slice(0, 3));
-
         const allData = await packageService.getAll();
         setAllPackages(allData);
       } catch (error) {
@@ -215,322 +249,266 @@ export default function Home() {
     fetchFeatured();
   }, []);
 
-  const prevSlideIdx =
-    activeSlides.length > 0
-      ? (currentSlide - 1 + activeSlides.length) % activeSlides.length
-      : 0;
-  const nextSlideIdx =
-    activeSlides.length > 0 ? (currentSlide + 1) % activeSlides.length : 0;
+  const handleOpenSupportChat = () => {
+    const el = document.getElementById("support-chat-fab-toggle");
+    if (el) {
+      el.click();
+    } else {
+      window.dispatchEvent(new Event("open-support-chat"));
+    }
+    toast.info("Opening live agency consultant desk...");
+  };
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || !newsletterEmail.includes("@")) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+    setNewsletterSubscribed(true);
+    setNewsletterEmail("");
+    toast.success("Subscribed to Agility Travels exclusive deals!");
+  };
 
   if (isMobileView) {
     return <MobileHomeView featuredPackages={featuredPackages} />;
   }
 
   return (
-    <main className="relative" aria-label="Home page content">
-      {/* Hero Section */}
+    <main className="relative bg-[#E6ECF2] text-[#1E293B]" aria-label="Home page content">
+      {/* 1. SOFT NEUMORPHIC HERO SECTION */}
       <section
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         aria-roledescription="carousel"
         aria-label="Promotional highlights carousel"
-        className="relative min-h-[500px] md:h-[600px] lg:h-[80vh] flex flex-col items-center justify-center  py-16 md:py-32 select-none"
+        className="relative pt-28 md:pt-32 pb-16 overflow-hidden select-none"
       >
-        {/* Slide Carousel Backgrounds */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/45 to-slate-950/70 z-10" />
-          <div className="absolute inset-0 bg-radial-gradient from-transparent to-slate-950/40 z-10 pointer-events-none" />
-          <AnimatePresence mode="wait">
-            {activeSlides.length > 0 && (
-              <motion.img
-                key={currentSlide}
-                initial={{ opacity: 0, scale: 1 }}
-                animate={{ opacity: 1, scale: 1.08 }}
-                exit={{ opacity: 0, scale: 1.15 }}
-                transition={{
-                  opacity: { duration: 0.8 },
-                  scale: { duration: 7, ease: "linear" },
-                }}
-                src={optimizeImageUrl(
-                  activeSlides[currentSlide]?.image,
-                  1200,
-                  75,
-                )}
-                alt={
-                  activeSlides[currentSlide]?.title ||
-                  "Spiritual and Tour Package Cover"
-                }
-                className="absolute inset-0 w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-                fetchPriority="high"
-                loading="eager"
-                decoding="async"
-              />
-            )}
-          </AnimatePresence>
-        </div>
+        <NeumorphicCornerContours />
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Column: Hero Slider Text Content */}
-            <div className="lg:col-span-7 text-center lg:text-left flex flex-col items-center lg:items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Column: Hero Headline & CTAs */}
+            <div className="lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start">
               <AnimatePresence mode="wait">
                 {activeSlides.length > 0 && (
                   <motion.div
                     key={currentSlide}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    variants={{
-                      hidden: { opacity: 0 },
-                      visible: {
-                        opacity: 1,
-                        transition: {
-                          staggerChildren: 0.15,
-                        },
-                      },
-                      exit: {
-                        opacity: 0,
-                        transition: { duration: 0.3 },
-                      },
-                    }}
-                    className="flex flex-col items-center lg:items-start mb-4 lg:mb-0"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.35 }}
+                    className="flex flex-col items-center lg:items-start"
                   >
-                    <motion.span
-                      variants={{
-                        hidden: { opacity: 0, y: -20 },
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { type: "spring", stiffness: 100 },
-                        },
-                      }}
-                      className="inline-block px-4 py-1.5 bg-orange-500 text-white text-[10px] font-black tracking-[0.2em] uppercase rounded-full mb-4 shadow-lg shadow-orange-500/25"
-                    >
-                      {activeSlides[currentSlide]?.tagline}
-                    </motion.span>
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 neu-surface-sm text-[#EA580C] text-[10px] font-extrabold tracking-[0.16em] uppercase rounded-full mb-5">
+                      {activeSlides[currentSlide]?.tagline || "Sacred Journeys & Global Tours"}
+                    </span>
 
-                    <motion.h1
-                      variants={{
-                        hidden: { opacity: 0, y: 30, scale: 0.96 },
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          scale: 1,
-                          transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-                        },
-                      }}
-                      className="text-3xl sm:text-5xl lg:text-6xl font-black text-white mb-4 leading-[1.05] tracking-tight max-w-2xl"
-                    >
+                    <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black text-[#111827] mb-5 leading-[1.06] tracking-tight max-w-xl">
                       {activeSlides[currentSlide]?.title}
-                    </motion.h1>
+                    </h1>
 
-                    <motion.p
-                      variants={{
-                        hidden: { opacity: 0, y: 20 },
-                        visible: {
-                          opacity: 0.9,
-                          y: 0,
-                          transition: { duration: 0.5 },
-                        },
-                      }}
-                      className="text-sm md:text-base lg:text-lg text-white/90 mb-6 max-w-xl font-medium leading-relaxed"
-                    >
+                    <p className="text-sm md:text-base text-slate-600 mb-8 max-w-lg font-medium leading-relaxed">
                       {activeSlides[currentSlide]?.description}
-                    </motion.p>
+                    </p>
 
-                    <motion.div
-                      variants={{
-                        hidden: { opacity: 0, y: 15 },
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { duration: 0.4 },
-                        },
-                      }}
-                      className="flex flex-wrap gap-3 justify-center lg:justify-start"
-                    >
+                    <div className="flex flex-wrap items-center gap-4 justify-center lg:justify-start">
                       <Link
                         to={activeSlides[currentSlide]?.href || "/packages/all"}
-                        className="px-7 py-3 bg-orange-500 hover:bg-orange-600 text-white font-black uppercase text-xs tracking-widest rounded-xl transition-all flex items-center gap-2 group shadow-lg shadow-orange-500/25 hover:scale-[1.03] active:scale-[0.97] duration-150"
+                        className="neu-orange-btn px-8 py-3.5 text-white font-extrabold uppercase text-xs tracking-wider rounded-full flex items-center gap-2 whitespace-nowrap shrink-0"
                       >
-                        <span>{activeSlides[currentSlide]?.actionText}</span>
-                        <ArrowRight
-                          size={14}
-                          className="group-hover:translate-x-1 transition-transform"
-                        />
+                        <span>{activeSlides[currentSlide]?.actionText || "Book Now"}</span>
+                        <ArrowRight size={14} />
                       </Link>
-                      <Link
-                        to="/packages/all"
-                        className="px-7 py-3 bg-white/15 hover:bg-white/25 text-white font-black uppercase text-xs tracking-widest rounded-xl transition-all border border-white/20 hover:border-white/45 backdrop-blur-sm hover:scale-[1.03] active:scale-[0.97] duration-150"
+                      <a
+                        href="#section-interactive-planner"
+                        className="neu-btn px-8 py-3.5 text-[#111827] font-extrabold uppercase text-xs tracking-wider rounded-full whitespace-nowrap shrink-0"
                       >
-                        View All Services
-                      </Link>
-                    </motion.div>
+                        Get A Quote
+                      </a>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {/* Subtle Neumorphic Slide Switcher */}
+              {activeSlides.length > 1 && (
+                <div className="mt-8 flex items-center gap-2.5 neu-surface-sm px-3.5 py-2 rounded-full">
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
+                    aria-label="Previous Slide"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsPlaying(!isPlaying)}
+                    className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
+                    aria-label={isPlaying ? "Pause Slideshow" : "Play Slideshow"}
+                  >
+                    {isPlaying ? <Pause size={11} /> : <Play size={11} className="ml-0.5" />}
+                  </button>
+                  <div className="flex items-center gap-1.5 px-1">
+                    {activeSlides.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleIndicatorClick(idx)}
+                        className="relative h-1.5 rounded-full bg-slate-300 transition-all duration-300 cursor-pointer overflow-hidden"
+                        style={{ width: currentSlide === idx ? "28px" : "8px" }}
+                        aria-label={`Go to slide ${idx + 1}`}
+                      >
+                        {currentSlide === idx && (
+                          <div
+                            className="absolute left-0 top-0 bottom-0 bg-[#F97316] rounded-full transition-all duration-100 ease-linear"
+                            style={{ width: `${progress}%` }}
+                          />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    className="w-7 h-7 rounded-full neu-btn flex items-center justify-center text-[#111827] cursor-pointer"
+                    aria-label="Next Slide"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* Right Column: Glassmorphic Instant Quote Estimator Card */}
-            <div className="lg:col-span-5 w-full">
-              <Suspense fallback={<div className="h-80 animate-pulse bg-white/10 rounded-3xl" />}>
-                <QuoteEstimator />
-              </Suspense>
+            {/* Right Column: Radial Neumorphic Orbital Travel Emblem */}
+            <div className="lg:col-span-6 flex items-center justify-center py-4">
+              <div className="relative w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] flex items-center justify-center">
+                {/* Outer Neumorphic Ring */}
+                <div className="absolute inset-8 rounded-full neu-inset opacity-85" />
+                <div className="absolute inset-[34px] rounded-full border-2 border-white/60 pointer-events-none" />
+
+                {/* Center Compass Medallion */}
+                <Link
+                  to="/packages/all"
+                  aria-label="Explore all travel services"
+                  className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full neu-surface-lg flex items-center justify-center hover:scale-105 transition-transform duration-300"
+                >
+                  <Compass className="w-14 h-14 sm:w-16 sm:h-16 text-[#1E293B]" strokeWidth={1.6} />
+                </Link>
+
+                {/* Top Node: Kaaba / Umrah & Haj */}
+                <Link
+                  to="/packages/umrah"
+                  title="Umrah & Haj Packages"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full neu-btn flex items-center justify-center z-20"
+                >
+                  <KaabaIcon className="w-9 h-9" />
+                </Link>
+
+                {/* Right Node: Northern Pakistan Mountains */}
+                <Link
+                  to="/packages/domestic-group"
+                  title="Northern Pakistan Tours"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full neu-btn flex items-center justify-center z-20 text-[#1E293B]"
+                >
+                  <Mountain className="w-8 h-8" strokeWidth={1.8} />
+                </Link>
+
+                {/* Bottom Node: Global Visas & Flights */}
+                <Link
+                  to="/packages/visa"
+                  title="Global Visas & Study Abroad"
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full neu-btn flex items-center justify-center z-20 text-[#1E293B]"
+                >
+                  <div className="relative flex items-center justify-center">
+                    <Globe className="w-8 h-8" strokeWidth={1.6} />
+                    <Plane className="w-4 h-4 text-[#F97316] absolute -top-1 -right-1.5" strokeWidth={2.2} />
+                  </div>
+                </Link>
+
+                {/* Left Node: Corporate Expo Travel */}
+                <Link
+                  to="/packages/expo"
+                  title="Corporate Expo Travel"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full neu-btn flex items-center justify-center z-20 text-[#1E293B]"
+                >
+                  <Briefcase className="w-8 h-8" strokeWidth={1.7} />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Slide navigation controls with interactive live hover previews */}
-        <div className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-30 flex items-center gap-4">
-          <button
-            onClick={handlePrevSlide}
-            onMouseEnter={() => setHoverPrev(true)}
-            onMouseLeave={() => setHoverPrev(false)}
-            className="p-2.5 rounded-full bg-slate-950/40 hover:bg-orange-500 text-white border border-white/10 hover:border-orange-400 hover:scale-110 active:scale-95 transition-all duration-300 group backdrop-blur-md shadow-lg cursor-pointer"
-            aria-label="Previous Slide"
-          >
-            <ChevronLeft
-              size={20}
-              className="group-hover:-translate-x-0.5 transition-transform"
-            />
-          </button>
+          {/* 3 Raised Neumorphic Service Summary Cards (matching Hero Reference) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <Link
+              to="/packages/umrah"
+              className="neu-surface rounded-[24px] p-6 flex items-center justify-between gap-4 hover:-translate-y-1 transition-transform duration-200 group"
+            >
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold text-[#111827] leading-snug">
+                  Umrah & Haj Packages
+                </h3>
+                <p className="text-xs text-slate-600 font-medium mt-1.5 line-clamp-2">
+                  5-star hotels steps from Haram with full pilgrimage & visa guidance.
+                </p>
+                <span className="inline-flex items-center gap-1.5 mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C] group-hover:translate-x-1 transition-transform">
+                  <span>Explore Umrah</span>
+                  <ArrowRight size={13} />
+                </span>
+              </div>
+              <KaabaIcon className="w-12 h-12 shrink-0" />
+            </Link>
 
-          <AnimatePresence>
-            {hoverPrev && activeSlides[prevSlideIdx] && (
-              <motion.div
-                initial={{ opacity: 0, x: -15, scale: 0.92 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -15, scale: 0.92 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-                className="hidden lg:flex items-center gap-3 bg-slate-950/90 backdrop-blur-lg p-2 rounded-2xl border border-white/15 shadow-2xl w-72 pointer-events-none"
-              >
-                <img
-                  src={optimizeImageUrl(
-                    activeSlides[prevSlideIdx].image,
-                    160,
-                    90,
-                  )}
-                  className="w-24 aspect-video object-cover rounded-xl border border-white/10 flex-shrink-0"
-                  referrerPolicy="no-referrer"
-                  alt="Previous Slide Thumbnail"
-                />
-                <div className="">
-                  <span className="text-[8px] font-black uppercase tracking-widest text-orange-400 block mb-0.5 truncate">
-                    {activeSlides[prevSlideIdx].tagline}
-                  </span>
-                  <h4 className="text-xs font-black text-white truncate leading-snug">
-                    {activeSlides[prevSlideIdx].title}
-                  </h4>
-                  <p className="text-[10px] text-white/60 font-medium truncate mt-0.5">
-                    {activeSlides[prevSlideIdx].actionText}
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <Link
+              to="/packages/domestic-group"
+              className="neu-surface rounded-[24px] p-6 flex items-center justify-between gap-4 hover:-translate-y-1 transition-transform duration-200 group"
+            >
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold text-[#111827] leading-snug">
+                  Northern Pakistan Tours
+                </h3>
+                <p className="text-xs text-slate-600 font-medium mt-1.5 line-clamp-2">
+                  Curated family & group trips across Hunza, Skardu, and northern lakes.
+                </p>
+                <span className="inline-flex items-center gap-1.5 mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C] group-hover:translate-x-1 transition-transform">
+                  <span>Explore North Tours</span>
+                  <ArrowRight size={13} />
+                </span>
+              </div>
+              <Mountain className="w-12 h-12 text-[#1E293B] shrink-0" strokeWidth={1.6} />
+            </Link>
 
-        <div className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-30 flex items-center flex-row-reverse gap-4">
-          <button
-            onClick={handleNextSlide}
-            onMouseEnter={() => setHoverNext(true)}
-            onMouseLeave={() => setHoverNext(false)}
-            className="p-2.5 rounded-full bg-slate-950/40 hover:bg-orange-500 text-white border border-white/10 hover:border-orange-400 hover:scale-110 active:scale-95 transition-all duration-300 group backdrop-blur-md shadow-lg cursor-pointer"
-            aria-label="Next Slide"
-          >
-            <ChevronRight
-              size={20}
-              className="group-hover:translate-x-0.5 transition-transform"
-            />
-          </button>
-
-          <AnimatePresence>
-            {hoverNext && activeSlides[nextSlideIdx] && (
-              <motion.div
-                initial={{ opacity: 0, x: 15, scale: 0.92 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 15, scale: 0.92 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-                className="hidden lg:flex items-center gap-3 bg-slate-950/90 backdrop-blur-lg p-2 rounded-2xl border border-white/15 shadow-2xl w-72 pointer-events-none text-right flex-row-reverse"
-              >
-                <img
-                  src={optimizeImageUrl(
-                    activeSlides[nextSlideIdx].image,
-                    160,
-                    90,
-                  )}
-                  className="w-24 aspect-video object-cover rounded-xl border border-white/10 flex-shrink-0"
-                  referrerPolicy="no-referrer"
-                  alt="Next Slide Thumbnail"
-                />
-                <div className=" flex-grow">
-                  <span className="text-[8px] font-black uppercase tracking-widest text-orange-400 block mb-0.5 truncate">
-                    {activeSlides[nextSlideIdx].tagline}
-                  </span>
-                  <h4 className="text-xs font-black text-white truncate leading-snug">
-                    {activeSlides[nextSlideIdx].title}
-                  </h4>
-                  <p className="text-[10px] text-white/60 font-medium truncate mt-0.5">
-                    {activeSlides[nextSlideIdx].actionText}
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Slide Indicators/Bullets with Integrated Auto-play Progress HUD */}
-        <div className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-30 items-center gap-3 bg-slate-950/50 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-xl select-none">
-          {/* Autoplay Pause/Play HUD Button */}
-          <button
-            onClick={() => setIsPlaying(!isPlaying)}
-            className="text-white hover:text-orange-500 transition-colors mr-1 cursor-pointer flex items-center justify-center w-5 h-5 rounded-full hover:bg-white/10"
-            aria-label={isPlaying ? "Pause Slideshow" : "Play Slideshow"}
-          >
-            {isPlaying ? (
-              <Pause
-                size={12}
-                fill="currentColor"
-                className="text-white hover:text-orange-400"
-              />
-            ) : (
-              <Play
-                size={12}
-                fill="currentColor"
-                className="text-white hover:text-orange-400 ml-0.5"
-              />
-            )}
-          </button>
-
-          {/* Progress Capsule Indicators */}
-          <div className="flex items-center gap-2">
-            {activeSlides.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleIndicatorClick(idx)}
-                className="relative h-1.5 rounded-full  bg-white/20 hover:bg-white/40 transition-all duration-300 cursor-pointer"
-                style={{ width: currentSlide === idx ? "32px" : "8px" }}
-                aria-label={`Go to slide ${idx + 1}`}
-              >
-                {currentSlide === idx && (
-                  <div
-                    className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-orange-400 to-orange-500 rounded-full transition-all duration-100 ease-linear"
-                    style={{ width: `${progress}%` }}
-                  />
-                )}
-              </button>
-            ))}
+            <Link
+              to="/packages/expo"
+              className="neu-surface rounded-[24px] p-6 flex items-center justify-between gap-4 hover:-translate-y-1 transition-transform duration-200 group"
+            >
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold text-[#111827] leading-snug">
+                  Corporate Expo Travel
+                </h3>
+                <p className="text-xs text-slate-600 font-medium mt-1.5 line-clamp-2">
+                  Seamless business travel, exhibitor stalls, and VIP trade delegations.
+                </p>
+                <span className="inline-flex items-center gap-1.5 mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C] group-hover:translate-x-1 transition-transform">
+                  <span>View Expo Deals</span>
+                  <ArrowRight size={13} />
+                </span>
+              </div>
+              <Briefcase className="w-12 h-12 text-[#1E293B] shrink-0" strokeWidth={1.5} />
+            </Link>
           </div>
         </div>
       </section>
-      {/* Dedicated Search Section Below Hero */}
-      <div className="relative z-40 -mt-10 max-w-4xl mx-auto px-4 mb-16">
-        <div className="bg-white shadow-2xl rounded-[2rem] md:rounded-full p-2 border-white/30 backdrop-blur-md relative z-40 flex flex-col md:flex-row items-center gap-2 md:gap-0 justify-between">
-          <div className="flex bg-slate-100 rounded-full  p-1 w-full md:w-auto flex-shrink-0 md:mr-2">
+
+      {/* 2. DEDICATED NEUMORPHIC SEARCH PILL */}
+      <div className="relative z-40 max-w-4xl mx-auto px-4 mb-10">
+        <div className="neu-surface-lg rounded-[2rem] md:rounded-full p-2.5 relative z-40 flex flex-col md:flex-row items-center gap-2 md:gap-0 justify-between">
+          <div className="flex neu-inset rounded-full p-1 w-full md:w-auto flex-shrink-0 md:mr-3">
             {["Packages", "Visas"].map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => {
                   setActiveTab(tab.toLowerCase());
                   if (tab === "Visas") {
@@ -540,10 +518,10 @@ export default function Home() {
                   }
                 }}
                 className={cn(
-                  "flex-1 md:flex-none px-4 py-2 text-[11px] font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer text-center",
+                  "flex-1 md:flex-none px-5 py-2 text-[11px] font-extrabold uppercase tracking-wider rounded-full transition-all cursor-pointer text-center whitespace-nowrap",
                   activeTab === tab.toLowerCase()
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:bg-slate-200",
+                    ? "bg-[#111827] text-white shadow-sm"
+                    : "text-slate-600 hover:text-[#111827]",
                 )}
               >
                 {tab}
@@ -551,11 +529,11 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="flex-1 flex items-center bg-transparent px-4 relative w-full h-10 md:h-auto border-b md:border-none border-slate-100">
-            <Search className="text-slate-400 w-4 h-4 mr-3 shrink-0" />
+          <div className="flex-1 flex items-center px-3 relative w-full h-11 md:h-auto">
+            <Search className="text-slate-500 w-4 h-4 mr-3 shrink-0" />
             <input
               type="text"
-              className="bg-transparent text-slate-800 border-none outline-none text-sm placeholder:text-slate-400 w-full font-medium"
+              className="bg-transparent text-[#111827] border-none outline-none text-sm placeholder:text-slate-500 w-full font-semibold"
               placeholder={
                 activeTab === "packages"
                   ? "Where do you want to go?"
@@ -574,16 +552,16 @@ export default function Home() {
                 }
               }}
             />
-            {/* Real-time Search Suggestions List */}
             {showSuggestions && destinationInput.trim().length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-4 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 z-50 text-slate-800 text-left">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-100 mb-2">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="absolute left-0 right-0 top-full mt-4 neu-surface-lg rounded-2xl p-3 z-50 text-[#111827] text-left">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-300/60 mb-2">
+                  <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
                     Suggestions ({activeTab})
                   </span>
                   <button
+                    type="button"
                     onClick={() => setShowSuggestions(false)}
-                    className="text-[10px] text-slate-400 hover:text-slate-600 font-bold"
+                    className="text-[10px] text-slate-600 hover:text-[#111827] font-bold cursor-pointer"
                   >
                     Close
                   </button>
@@ -610,13 +588,13 @@ export default function Home() {
                           setShowSuggestions(false);
                           navigate(`/package/${pkg.id}`);
                         }}
-                        className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors"
+                        className="flex items-center gap-3 p-2.5 hover:bg-white/60 rounded-xl cursor-pointer transition-colors"
                       >
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-slate-900 truncate">
+                          <h4 className="text-xs font-extrabold text-[#111827] truncate">
                             {pkg.title}
                           </h4>
-                          <p className="text-[10px] text-slate-400 font-medium">
+                          <p className="text-[10px] text-slate-600 font-medium">
                             {pkg.category} • {pkg.duration}
                           </p>
                         </div>
@@ -626,75 +604,74 @@ export default function Home() {
               </div>
             )}
           </div>
-          
+
           <button
+            type="button"
             onClick={() => {
               setShowSuggestions(false);
               navigate(
                 `/packages/all?search=${encodeURIComponent(destinationInput)}&tab=${activeTab}`,
               );
             }}
-            className="w-full md:w-auto bg-slate-900 hover:bg-orange-500 text-white rounded-full px-6 py-3 md:py-2.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex-shrink-0 mt-2 md:mt-0"
+            className="w-full md:w-auto neu-orange-btn text-white rounded-full px-7 py-3 text-xs font-extrabold uppercase tracking-wider cursor-pointer flex-shrink-0 whitespace-nowrap"
           >
             Search
           </button>
         </div>
       </div>
 
-      {/* Marquee Categories */}
-      
-      <section className="py-2 bg-white  border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 mb-1">
-           <h2 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">
-             Explore Our Specialties
-           </h2>
+      {/* 3. MARQUEE SPECIALTIES */}
+      <section className="py-4 bg-[#E6ECF2]">
+        <div className="max-w-7xl mx-auto px-4 mb-2">
+          <h2 className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest text-center">
+            Explore Our Specialties
+          </h2>
         </div>
-        <div className="relative flex overflow-x-hidden group">
+        <div className="relative flex overflow-x-hidden group py-2">
           <div className="py-1 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
               <Link
                 key={`${cat.id}-${idx}`}
                 to={cat.href}
                 aria-label={`Explore ${cat.title} services`}
-                className="mx-2 flex items-center space-x-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
+                className="mx-2.5 flex items-center space-x-2 px-4 py-2 neu-surface-sm rounded-full hover:text-[#EA580C] cursor-pointer transition-all shrink-0"
               >
-                <cat.icon className="w-4 h-4 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
-                <span className="text-xs font-bold text-slate-900">{cat.title}</span>
+                <cat.icon className="w-4 h-4 text-[#111827]" />
+                <span className="text-xs font-extrabold text-[#111827] whitespace-nowrap">{cat.title}</span>
               </Link>
             ))}
           </div>
-          <div className="absolute top-0 py-1 animate-marquee2 whitespace-nowrap flex items-center min-w-full justify-around">
+          <div className="absolute top-2 py-1 animate-marquee2 whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
               <Link
                 key={`${cat.id}-clone-${idx}`}
                 to={cat.href}
                 aria-label={`Explore ${cat.title} services`}
-                className="mx-2 flex items-center space-x-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full hover:border-slate-900 hover:bg-slate-50 cursor-pointer transition-all shrink-0 group/item"
+                className="mx-2.5 flex items-center space-x-2 px-4 py-2 neu-surface-sm rounded-full hover:text-[#EA580C] cursor-pointer transition-all shrink-0"
               >
-                <cat.icon className="w-4 h-4 text-slate-900 group-hover/item:text-orange-500 transition-colors" />
-                <span className="text-xs font-bold text-slate-900">{cat.title}</span>
+                <cat.icon className="w-4 h-4 text-[#111827]" />
+                <span className="text-xs font-extrabold text-[#111827] whitespace-nowrap">{cat.title}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Redesigned Section: Umrah & Sacred Journeys */}
-      <section className="py-24 bg-gradient-to-b from-slate-50 to-white relative ">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 relative">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+      {/* 4. UMRAH & HAJ EXCLUSIVE REGISTRY */}
+      <section className="py-20 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
             <div>
-              <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-500/10">
-                Spiritual Pilgimage
+              <span className="inline-block px-4 py-1.5 neu-surface-sm text-emerald-700 rounded-full text-[10px] font-extrabold uppercase tracking-widest">
+                Spiritual Pilgrimage
               </span>
-              <h2 className="text-4xl md:text-5xl font-bold mt-4 tracking-tight">
+              <h2 className="text-3xl md:text-5xl font-black text-[#111827] mt-4 tracking-tight">
                 Umrah & Haj{" "}
-                <span className="text-emerald-600 font-serif italic">
+                <span className="text-emerald-700 font-serif italic">
                   Exclusive Registry
                 </span>
               </h2>
-              <p className="text-slate-500 text-sm mt-2 max-w-xl font-medium leading-relaxed">
+              <p className="text-slate-600 text-sm mt-2 max-w-xl font-medium leading-relaxed">
                 Elite custom lodging options located in the immediate courtyard
                 of the Holy Harams, professional guiding escorts, and
                 hassle-free transit logistics.
@@ -703,54 +680,52 @@ export default function Home() {
             <Link
               id="view-all-umrah-link"
               to="/packages/umrah"
-              className="px-6 py-3.5 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-600 transition-colors shadow-lg flex items-center gap-2 group"
+              className="neu-btn px-6 py-3.5 text-[#111827] rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 group whitespace-nowrap shrink-0"
             >
               <span>Explore Pilgrimages</span>
               <ArrowRight
                 size={14}
-                className="group-hover:translate-x-1 transition-transform"
+                className="group-hover:translate-x-1 transition-transform text-[#F97316]"
               />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {allPackages
               .filter((p) => ["umrah", "haj"].includes(p.type))
               .slice(0, 3)
-              .map((pkg, idx) => (
+              .map((pkg) => (
                 <PackageCard key={pkg.id} pkg={pkg} />
               ))}
           </div>
         </div>
       </section>
 
-      {/* Redesigned Section: Study Abroad Pathways */}
-      <section className="py-24 bg-slate-950 text-white relative ">
-        <div className="absolute inset-x-0 bottom-0 h-96 bg-gradient-to-t from-orange-500/10 to-transparent pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+      {/* 5. STUDY ABROAD & INSTANT QUOTE ESTIMATOR (DARK NEUMORPHIC SECTION) */}
+      <section className="py-20 bg-[#0F172A] text-white relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-20">
             {/* Left Info Column */}
-            <div className="lg:col-span-5 space-y-8">
+            <div className="lg:col-span-5 space-y-7">
               <div>
-                <span className="px-4 py-1.5 bg-orange-500/10 text-orange-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-orange-500/20">
+                <span className="px-4 py-1.5 neu-dark-card text-orange-300 rounded-full text-[10px] font-extrabold uppercase tracking-widest inline-block">
                   Global Education Registry
                 </span>
-                <h2 className="text-4xl md:text-5xl font-bold mt-4 tracking-tight leading-none text-white">
+                <h2 className="text-3xl md:text-5xl font-black mt-4 tracking-tight leading-tight text-white">
                   Study Abroad & Admission
                 </h2>
-                <p className="text-slate-400 text-sm mt-4 font-medium leading-relaxed">
-                  Join hundreds of successful international scholars. We
-                  navigate document translation, public university placement
-                  criteria, blocking accounts setup, and high-success student
-                  visa counseling.
+                <p className="text-slate-300 text-sm mt-3 font-medium leading-relaxed">
+                  Join hundreds of successful international scholars. We navigate
+                  document translation, university placement criteria, blocked
+                  accounts setup, and high-success student visa counseling.
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 {[
                   {
                     title: "Public University Mapping",
-                    desc: "Secure tuition-free studies in Germany, UK, and Europe.",
+                    desc: "Secure tuition-free studies in Finland, Germany, UK, and Europe.",
                   },
                   {
                     title: "Blocked Bank Accounts Support",
@@ -758,21 +733,21 @@ export default function Home() {
                   },
                   {
                     title: "Immersive Visa Mock Rounds",
-                    desc: "Tailored profiling and visa interviewer prep sessions.",
+                    desc: "Tailored profiling and visa interview prep sessions.",
                   },
                 ].map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start space-x-3.5 bg-white/5 border border-white/10 p-4.5 rounded-2xl"
+                    className="flex items-start space-x-3.5 neu-dark-card p-4 rounded-2xl"
                   >
-                    <div className="p-2 bg-orange-500/20 text-orange-400 rounded-lg">
+                    <div className="p-2.5 neu-dark-inset text-orange-400 rounded-xl shrink-0">
                       <GraduationCap size={18} />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-white uppercase">
+                      <p className="text-xs font-extrabold text-white uppercase tracking-wide">
                         {item.title}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-0.5 font-medium leading-tight">
+                      <p className="text-[11px] text-slate-300 mt-1 font-medium leading-snug">
                         {item.desc}
                       </p>
                     </div>
@@ -783,38 +758,57 @@ export default function Home() {
               <Link
                 id="study-abroad-consult-btn"
                 to="/packages/study-abroad"
-                className="inline-flex px-8 py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:shadow-lg transition-all"
+                className="inline-flex neu-orange-btn px-8 py-4 text-white rounded-full text-xs font-extrabold uppercase tracking-wider"
               >
                 Book Pathway Counseling
               </Link>
             </div>
 
             {/* Right Packages Cards Column */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-7">
               {allPackages
-              .filter((p) => p.type === "study-abroad")
-              .slice(0, 2)
-              .map((pkg, idx) => (
-                <PackageCard key={pkg.id} pkg={pkg} />
-              ))}
+                .filter((p) => p.type === "study-abroad")
+                .slice(0, 2)
+                .map((pkg) => (
+                  <PackageCard key={pkg.id} pkg={pkg} />
+                ))}
+            </div>
+          </div>
+
+          {/* Instant Quote Estimator Row */}
+          <div className="pt-12 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <span className="px-4 py-1.5 neu-dark-card text-orange-300 rounded-full text-[10px] font-extrabold uppercase tracking-widest inline-block">
+                10-Second Cost Calculator
+              </span>
+              <h3 className="text-2xl md:text-4xl font-black text-white tracking-tight">
+                Instant Trip Budget Estimator
+              </h3>
+              <p className="text-sm text-slate-300 leading-relaxed max-w-lg">
+                Quickly estimate your Umrah, Haj, Expo, or Northern Pakistan package budget in PKR and connect immediately with our travel desk on WhatsApp.
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              <Suspense fallback={<div className="h-80 animate-pulse neu-dark-card rounded-3xl" />}>
+                <QuoteEstimator />
+              </Suspense>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Redesigned Section: EXPO Dynamic Passes & B2B Matchmaking */}
-      <section className="py-24 bg-white relative ">
-        <div className="absolute top-1/2 left-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 relative">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+      {/* 6. EXPO PASSES & TRADE SHOWS */}
+      <section className="py-20 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
             <div>
-              <span className="px-4 py-1.5 bg-amber-50 text-amber-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-amber-500/10">
+              <span className="inline-block px-4 py-1.5 neu-surface-sm text-amber-700 rounded-full text-[10px] font-extrabold uppercase tracking-widest">
                 Business & Trade Summits
               </span>
-              <h2 className="text-4xl md:text-5xl font-bold mt-4 tracking-tight leading-none text-slate-900">
+              <h2 className="text-3xl md:text-5xl font-black mt-4 tracking-tight text-[#111827]">
                 EXPO Passes & Trade Shows
               </h2>
-              <p className="text-slate-500 text-sm mt-2 max-w-xl font-semibold leading-relaxed">
+              <p className="text-slate-600 text-sm mt-2 max-w-xl font-medium leading-relaxed">
                 Seamless corporate delegate registrations, fast-track pavilion
                 badge allocation, elite networking, and executive transport
                 support.
@@ -823,12 +817,12 @@ export default function Home() {
             <Link
               id="view-all-expo-deals"
               to="/packages/expo"
-              className="px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black uppercase tracking-widest transition-colors shadow-lg flex items-center gap-2 group"
+              className="neu-btn px-6 py-3.5 text-[#111827] rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 group whitespace-nowrap shrink-0"
             >
               <span>Explore EXPO Deals</span>
               <ArrowRight
                 size={14}
-                className="group-hover:translate-x-1 transition-transform"
+                className="group-hover:translate-x-1 transition-transform text-[#F97316]"
               />
             </Link>
           </div>
@@ -837,332 +831,381 @@ export default function Home() {
             {allPackages
               .filter((p) => p.type === "expo")
               .slice(0, 3)
-              .map((pkg, idx) => (
+              .map((pkg) => (
                 <PackageCard key={pkg.id} pkg={pkg} />
               ))}
           </div>
         </div>
       </section>
 
-      {/* Redesigned Section: Interactive Visa Checkers & Services Portal */}
-      <section className="py-24 bg-slate-50 relative ">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 relative">
-          <div className="max-w-3xl mx-auto text-center mb-16">
-            <span className="px-4 py-1.5 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-blue-500/10">
+      {/* 7. VISA PROCESSING HUB (Matches reference image_cf1e9bd5_0911c72f.jpeg) */}
+      <section className="py-24 bg-[#E6ECF2] relative overflow-hidden">
+        <NeumorphicCornerContours />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-2xl mx-auto text-center mb-14">
+            <span className="inline-block px-5 py-2 neu-surface-sm text-[#111827] rounded-full text-[11px] font-extrabold uppercase tracking-widest">
               E-Visa Hub Core
             </span>
-            <h2 className="text-4xl md:text-5xl font-bold mt-4 tracking-tight leading-none text-slate-900">
+            <h2 className="text-3xl md:text-5xl font-black mt-4 tracking-tight text-[#111827]">
               Visa Processing Hub
             </h2>
-            <p className="text-slate-500 text-sm mt-3 max-w-xl mx-auto font-semibold leading-relaxed">
+            <p className="text-slate-600 text-sm md:text-base mt-3 font-medium leading-relaxed">
               Skip third-party agencies' delays. Check core documentation
               requirements immediately and start secure e-visa processing.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-            {/* Country selectors */}
-            <div className="lg:col-span-4 bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-md flex flex-col justify-between">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-6xl mx-auto">
+            {/* Left Light Neumorphic Card: Select Destination Country */}
+            <div className="lg:col-span-5 neu-surface-lg rounded-[2.2rem] p-7 md:p-8 flex flex-col justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-800 tracking-tight mb-6">
+                <h3 className="text-xl font-extrabold text-[#111827] tracking-tight mb-6">
                   Select Destination Country
                 </h3>
 
-                <div className="space-y-2.5">
-                  {[
-                    {
-                      country: "Saudi Arab Visa E-visa",
-                      time: "3-4 Days",
-                      success: "99%",
-                      id: "sa",
-                    },
-                    {
-                      country: "Dubai Visit Visa (UAE)",
-                      time: "2 Days",
-                      success: "100%",
-                      id: "uae",
-                    },
-                    {
-                      country: "Study in Finland Support",
-                      time: "14 Days",
-                      success: "98%",
-                      id: "finland",
-                    },
-                    {
-                      country: "Schengen Consultation Package",
-                      time: "14 Days",
-                      success: "95%",
-                      id: "sch",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.id}
-                      role="button"
-                      aria-label={`Select ${item.country} visa services`}
-                      onClick={() => {
-                        toast.success(
-                          `Active documentation rules loaded for ${item.country}!`,
-                        );
-                      }}
-                      className="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-xl cursor-pointer hover:border-blue-500/20 hover:bg-slate-50/50 transition-colors"
-                    >
+                <div className="space-y-3.5">
+                  {VISA_DESTINATIONS.map((item) => {
+                    const Icon = item.icon;
+                    const isSelected = selectedVisaCountry === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-label={`Select ${item.country} visa services`}
+                        onClick={() => {
+                          setSelectedVisaCountry(item.id);
+                          toast.success(`Active documentation rules loaded for ${item.country}!`);
+                        }}
+                        className={cn(
+                          "w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl transition-all cursor-pointer text-left",
+                          isSelected
+                            ? "neu-inset border border-orange-400/40"
+                            : "neu-btn"
+                        )}
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-11 h-11 rounded-xl neu-surface-sm flex items-center justify-center text-[#1E293B] shrink-0">
+                            <Icon size={19} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-extrabold text-[#111827] truncate">
+                              {item.country}
+                            </p>
+                            <p className="text-[11px] text-slate-600 mt-0.5 font-semibold">
+                              Processing: {item.time}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-extrabold text-[#EA580C] whitespace-nowrap shrink-0">
+                          {item.success} Rate
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-col items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl neu-surface-sm flex items-center justify-center text-[#111827]">
+                  <FileText size={22} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/visa-application?type=${encodeURIComponent(selectedVisaCountry)}`)}
+                  className="w-full py-3.5 neu-orange-btn text-white rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <FileText size={14} />
+                  <span>
+                    {selectedVisaCountry === "umrah"
+                      ? "Apply Umrah Visa Online"
+                      : selectedVisaCountry === "uae"
+                      ? "Apply UAE / Dubai Visa Online"
+                      : selectedVisaCountry === "student"
+                      ? "Start Student Visa Query"
+                      : "Start Online Visa Application"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right Dark Navy Panel: Document Quality Validator Checklist */}
+            <div className="lg:col-span-7 neu-dark-panel rounded-[2.2rem] text-white p-7 md:p-9 flex flex-col justify-between">
+              {(() => {
+                const activeVisaCfg = getVisaConfig(selectedVisaCountry);
+                return (
+                  <div>
+                    <div className="pb-5 mb-6 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-xs font-bold text-slate-800">
-                          {item.country}
-                        </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5 font-bold">
-                          Processing: {item.time}
+                        <h3 className="text-lg md:text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+                          <ShieldCheck size={20} className="text-blue-400 shrink-0" />
+                          <span>Required Documents: {activeVisaCfg.label}</span>
+                        </h3>
+                        <p className="text-xs font-medium text-slate-300 mt-1.5">
+                          {activeVisaCfg.summary}
                         </p>
                       </div>
-                      <span className="px-2 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black rounded-lg leading-none">
-                        {item.success} Rate
+                      <span className="px-3 py-1 rounded-full bg-[#F97316]/20 border border-[#F97316]/40 text-[#FB923C] text-[10px] font-extrabold uppercase tracking-wider">
+                        {activeVisaCfg.badge}
                       </span>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-50 flex flex-col gap-2">
-                <button
-                  onClick={() => navigate("/packages/visa")}
-                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black uppercase tracking-widest text-center shadow-lg transition-all"
-                >
-                  Create Visa Submission
-                </button>
-              </div>
-            </div>
-
-            {/* Document Checklist Panel */}
-            <div className="lg:col-span-8 bg-slate-900 rounded-[2.5rem] text-white p-10 flex flex-col justify-between border border-slate-800 shadow-xl relative ">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
-
-              <div>
-                <div className="flex items-center justify-between border-b border-white/5 pb-6 mb-8">
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                      <ShieldCheck size={20} className="text-blue-500" />
-                      <span>Document Quality Validator Checklist</span>
-                    </h3>
-                    <p className="text-xs font-semibold text-slate-400 mt-1">
-                      Check core variables before dispatching profile packages.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {[
-                    {
-                      label: "Scanned Passport Copy",
-                      detail:
-                        "Primary scan page (PDF format), min validity 6 months.",
-                    },
-                    {
-                      label: "Dynamic Bank Statements",
-                      detail:
-                        "Digitally verified local balances with custom banking stamps.",
-                    },
-                    {
-                      label: "Color Passport Photographs",
-                      detail:
-                        "Pure off-white background with direct posture, modern styling.",
-                    },
-                    {
-                      label: "Employment Verification Letter",
-                      detail:
-                        "Signed company certificate with structural seal.",
-                    },
-                  ].map((doc, idx) => (
-                    <div
-                      key={idx}
-                      className="flex gap-3 bg-white/5 border border-white/10 p-5 rounded-2xl"
-                    >
-                      <div className="p-2.5 bg-blue-500/20 text-blue-400 rounded-xl h-fit">
-                        <FileText size={18} />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-white uppercase">
-                          {doc.label}
-                        </p>
-                        <p className="text-[10px] text-slate-400 mt-1 font-medium leading-relaxed">
-                          {doc.detail}
-                        </p>
-                      </div>
+                    <div className="space-y-3.5">
+                      {activeVisaCfg.requiredDocs.map((docKey) => {
+                        const spec = VISA_DOCUMENT_SPECS[docKey];
+                        return (
+                          <div
+                            key={spec.key}
+                            className="flex items-start gap-4 neu-dark-card p-4 rounded-2xl"
+                          >
+                            <div className="w-10 h-10 neu-dark-inset text-[#FB923C] rounded-xl flex items-center justify-center shrink-0">
+                              <FileText size={18} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-extrabold text-white uppercase tracking-wide">
+                                  {spec.label}
+                                </p>
+                                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">
+                                  Required
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-300 mt-1 font-medium leading-relaxed">
+                                {spec.description}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {activeVisaCfg.optionalDocs.map((docKey) => {
+                        const spec = VISA_DOCUMENT_SPECS[docKey];
+                        return (
+                          <div
+                            key={spec.key}
+                            className="flex items-start gap-4 neu-dark-card p-4 rounded-2xl opacity-90"
+                          >
+                            <div className="w-10 h-10 neu-dark-inset text-blue-400 rounded-xl flex items-center justify-center shrink-0">
+                              <FileText size={18} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-extrabold text-white uppercase tracking-wide">
+                                  {spec.label}
+                                </p>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 bg-white/10 px-2.5 py-0.5 rounded-full">
+                                  Recommended / Optional
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-300 mt-1 font-medium leading-relaxed">
+                                {spec.description}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                );
+              })()}
 
-              <div className="mt-10 p-5 bg-white/5 border border-white/10 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="mt-7 p-4 neu-dark-card rounded-2xl space-y-3">
                 <div className="flex items-start gap-3">
-                  <HelpCircle
-                    size={16}
-                    className="text-blue-400 shrink-0 mt-0.5"
-                  />
-                  <p className="text-[10px] text-slate-400 font-semibold leading-relaxed">
-                    Need instant custom counselor mapping advice? Start a
-                    real-time live support request session or call directly to
-                    configure.
+                  <Phone size={16} className="text-blue-400 shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-slate-300 font-medium leading-relaxed">
+                    Need instant custom counselor mapping advice? Start a session or call directly to configure.
                   </p>
                 </div>
-                <button
-                  onClick={() => {
-                    const el = document.getElementById(
-                      "support-chat-fab-toggle",
-                    );
-                    if (el) {
-                      el.click();
-                      toast.info(
-                        "Opening dynamic live consultant agent room...",
-                      );
-                    } else {
-                      toast.error(
-                        "Live consultants are currently offline, check support portals!",
-                      );
-                    }
-                  }}
-                  className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap"
-                >
-                  Message Agency Desk
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenSupportChat}
+                    className="w-full py-3 bg-[#243047] hover:bg-[#2F3E5B] text-white border border-white/10 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <MessageSquare size={14} />
+                    <span>Message Agency Desk</span>
+                  </button>
+                  <a
+                    href="tel:+923154256263"
+                    className="w-full py-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-400/25 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Phone size={14} />
+                    <span>Call 0315 425 6263</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SEO Content Section: Key Services */}
-      <section className="py-24 bg-white relative">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-6 uppercase">
-              Premium <span className="text-orange-500">Visa & Umrah</span> Services Lahore
+      {/* 8. KEY SERVICES 4-CARD GRID */}
+      <section className="py-20 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <h2 className="text-3xl md:text-5xl font-black text-[#111827] tracking-tight mb-5 uppercase">
+              Premium <span className="text-[#F97316]">Visa & Umrah</span> Services Lahore
             </h2>
-            <p className="text-lg text-slate-500 font-medium leading-relaxed">
-              Agility Travels is your trusted partner for <strong className="text-slate-900">Umrah Visa</strong>, <strong className="text-slate-900">Saudi Arab Visa</strong>, and <strong className="text-slate-900">Dubai Visit Visa (UAE)</strong>. We provide fast-track processing and transparent pricing. Call us at <strong className="text-orange-600">03154256263</strong> for expert guidance.
+            <p className="text-base md:text-lg text-slate-600 font-medium leading-relaxed">
+              Agility Travels is your trusted partner for <strong className="text-[#111827]">Umrah Visa</strong>, <strong className="text-[#111827]">Saudi Arab Visa</strong>, and <strong className="text-[#111827]">Dubai Visit Visa (UAE)</strong>. Call <strong className="text-[#EA580C]">03154256263</strong> for expert guidance.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
-              <div className="w-12 h-12 bg-orange-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-orange-500 transition-all">
-                <Landmark className="text-orange-600 group-hover:text-white transition-colors" size={24} />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                icon: Landmark,
+                title: "Umrah Visa 2026",
+                desc: "Complete Umrah packages from Lahore with 5-star hotels and private transfers. Hassle-free documentation.",
+                linkText: "Explore Packages",
+                to: "/packages/umrah",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Saudi Arab Visa",
+                desc: "Fast-track Saudi Tourist & Business E-Visa processing. Quick approval with 24/7 support desk.",
+                linkText: "Apply Fast-Track",
+                to: "/packages/visa",
+              },
+              {
+                icon: Plane,
+                title: "Dubai Visit Visa",
+                desc: "UAE/Dubai Visit Visa (30 & 60 days) with transparent rates. Specialized group and family visa services.",
+                linkText: "Check UAE Rates",
+                to: "/packages/visa",
+              },
+              {
+                icon: GraduationCap,
+                title: "Study in Finland",
+                desc: "Expert admission and student visa guidance for Study in Finland. High success rate for European placements.",
+                linkText: "Get Consultation",
+                to: "/packages/study-abroad",
+              },
+            ].map((srv) => (
+              <div
+                key={srv.title}
+                className="p-7 neu-surface rounded-[28px] hover:-translate-y-1 transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="w-12 h-12 neu-inset-sm rounded-2xl flex items-center justify-center mb-5 text-[#EA580C]">
+                    <srv.icon size={22} />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#111827] mb-2.5">{srv.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed mb-6 font-medium">{srv.desc}</p>
+                </div>
+                <Link
+                  to={srv.to}
+                  className="text-[#EA580C] font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 group-hover:translate-x-1 transition-transform"
+                >
+                  <span>{srv.linkText}</span>
+                  <ArrowRight size={14} />
+                </Link>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Umrah Visa 2026</h3>
-              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">Complete Umrah packages from Lahore with 5-star hotels and private transfers. Hassle-free documentation for sacred journeys.</p>
-              <Link to="/packages/umrah" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
-                Explore Packages <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
-              <div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-500 transition-all">
-                <ShieldCheck className="text-blue-600 group-hover:text-white transition-colors" size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Saudi Arab Visa</h3>
-              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">Fast-track Saudi Tourist & Business E-Visa processing. 24-hour approval for eligible travelers with 24/7 support desk.</p>
-              <Link to="/packages/visa" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
-                Apply Fast-Track <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
-              <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-emerald-500 transition-all">
-                <Plane className="text-emerald-600 group-hover:text-white transition-colors" size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Dubai Visit Visa</h3>
-              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">UAE/Dubai Visit Visa (30 & 60 days) with guaranteed low rates. Specialized group and family visa services from Lahore.</p>
-              <Link to="/packages/visa" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
-                Check UAE Rates <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 hover:border-orange-500/30 transition-all group">
-              <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-purple-500 transition-all">
-                <GraduationCap className="text-purple-600 group-hover:text-white transition-colors" size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-orange-500 transition-colors">Study in Finland</h3>
-              <p className="text-sm text-slate-500 leading-relaxed mb-6 font-medium">Expert admission and student visa guidance for Study in Finland. High success rate for European university placements.</p>
-              <Link to="/packages/study-abroad" className="text-orange-500 font-bold text-sm flex items-center gap-2 group-hover:translate-x-2 transition-transform">
-                Get Consultation <ArrowRight size={16} />
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Packages (Now: General Trending Adventures) */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <span className="text-orange-500 font-bold text-sm uppercase tracking-widest">
+      {/* 9. TRENDING PACKAGES */}
+      <section className="py-20 bg-[#E6ECF2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-14">
+            <span className="inline-block px-4 py-1.5 neu-surface-sm text-[#EA580C] font-extrabold text-[10px] uppercase tracking-widest rounded-full mb-3">
               Hand-Picked
             </span>
-            <h2 className="text-4xl font-bold mt-2">More Trending Packages</h2>
+            <h2 className="text-3xl md:text-4xl font-black text-[#111827]">More Trending Packages</h2>
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="h-96 bg-slate-100 animate-pulse rounded-3xl"
-                />
+                <div key={i} className="h-[430px] neu-surface animate-pulse rounded-[28px]" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-              {featuredPackages.map((pkg, idx) => (
-                <PackageCard key={pkg.id} pkg={pkg} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {featuredPackages.map((pkg) => (
+                  <PackageCard key={pkg.id} pkg={pkg} />
+                ))}
+              </div>
+              <div className="mt-10 flex justify-center">
+                <Link
+                  to="/packages/all"
+                  className="neu-btn px-8 py-4 text-[#111827] rounded-full text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 group"
+                >
+                  <span>View All Packages</span>
+                  <ArrowRight size={14} className="text-[#EA580C] group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+            </>
           )}
         </div>
       </section>
 
-      {/* Trust & Reliability */}
-      <section className="py-24 bg-slate-900 relative ">
+      {/* 10. TRUST & RELIABILITY */}
+      <section className="py-24 bg-[#0F172A] relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
           <Map className="w-full h-full" />
         </div>
-        <div className="max-w-7xl mx-auto px-4 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
-              <span className="text-orange-500 font-bold text-sm uppercase tracking-widest">
+              <span className="px-4 py-1.5 neu-dark-card text-orange-400 font-extrabold text-[10px] uppercase tracking-widest rounded-full inline-block">
                 Why Agility Travels?
               </span>
-              <h2 className="text-4xl md:text-5xl font-bold text-white mt-4 leading-tight">
-                Your Trusted Travel <br />{" "}
-                <span className="text-orange-500">Partner Since 2018</span>
+              <h2 className="text-3xl md:text-5xl font-black text-white mt-4 leading-tight">
+                Your Trusted Travel <br />
+                <span className="text-[#F97316]">Partner Since 2018</span>
               </h2>
-              <p className="text-slate-400 mt-6 text-lg leading-relaxed">
+              <p className="text-slate-300 mt-5 text-base leading-relaxed">
                 We combine local expertise with global standards to deliver
                 seamless travel experiences. Whether it's a spiritual pilgrimage
                 to Makkah or a mountaineering expedition in Gilgit, we handle
                 the details so you can focus on the journey.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 mt-12">
-                <div className="space-y-4">
-                  <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center">
-                    <ShieldCheck className="text-orange-400 w-6 h-6" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-10">
+                <div className="neu-dark-card p-5 rounded-2xl space-y-3">
+                  <div className="w-11 h-11 neu-dark-inset rounded-xl flex items-center justify-center">
+                    <ShieldCheck className="text-orange-400 w-5 h-5" />
                   </div>
-                  <h4 className="text-white font-bold">Secure Booking</h4>
-                  <p className="text-sm text-slate-500">
-                    End-to-end encrypted payments and verified hotel allotments.
+                  <h4 className="text-white font-extrabold text-sm">Secure Booking</h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    End-to-end encrypted handling and verified hotel allotments.
                   </p>
                 </div>
-                <div className="space-y-4">
-                  <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center">
-                    <Plane className="text-orange-400 w-6 h-6" />
+                <div className="neu-dark-card p-5 rounded-2xl space-y-3">
+                  <div className="w-11 h-11 neu-dark-inset rounded-xl flex items-center justify-center">
+                    <Plane className="text-orange-400 w-5 h-5" />
                   </div>
-                  <h4 className="text-white font-bold">Real-time Updates</h4>
-                  <p className="text-sm text-slate-500">
-                    Instant notifications for flight status and travel
-                    advisories.
+                  <h4 className="text-white font-extrabold text-sm">Real-time Updates</h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Instant notifications for flight status and travel advisories.
                   </p>
                 </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/packages/all"
+                  className="neu-orange-btn px-7 py-3.5 rounded-full text-white text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"
+                >
+                  <span>Explore All Packages</span>
+                  <ArrowRight size={14} />
+                </Link>
+                <a
+                  href="https://wa.me/923154256263"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3.5 rounded-full neu-dark-card hover:bg-white/10 text-emerald-300 text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+                >
+                  <MessageCircle size={15} />
+                  <span>WhatsApp Travel Desk</span>
+                </a>
               </div>
             </div>
 
             <div className="relative">
-              <div className="relative z-10 rounded-[3rem]  shadow-2xl h-[500px]">
+              <div className="relative z-10 rounded-[2.5rem] overflow-hidden shadow-2xl h-[440px] border border-white/10">
                 <img
                   src={optimizeImageUrl(
                     "https://images.unsplash.com/photo-1544027993-37dbfe43562a",
@@ -1172,11 +1215,12 @@ export default function Home() {
                   alt="Agility Travels - Trusted Travel Partner Group"
                   className="w-full h-full object-cover"
                   loading="lazy"
+                  referrerPolicy="no-referrer"
                 />
               </div>
-              <div className="absolute -bottom-10 -right-10 bg-orange-500 w-64 p-8 rounded-3xl shadow-2xl z-20">
-                <p className="text-4xl font-bold text-white mb-2">10k+</p>
-                <p className="text-white/80 font-medium text-sm">
+              <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-right-4 neu-orange-btn w-full sm:w-64 p-6 rounded-3xl z-20">
+                <p className="text-3xl font-black text-white mb-1">10k+</p>
+                <p className="text-orange-50 font-semibold text-xs leading-relaxed">
                   Happy travelers across Pakistan and beyond.
                 </p>
               </div>
@@ -1185,34 +1229,55 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Interactive Custom Tour Planner & Lead Capture */}
-      <Suspense fallback={<div className="h-96 animate-pulse bg-slate-100"></div>}><InteractiveTourPlanner /></Suspense>
+      {/* 11. INTERACTIVE TOUR PLANNER */}
+      <Suspense fallback={<div className="h-96 animate-pulse bg-[#E6ECF2]" />}>
+        <InteractiveTourPlanner />
+      </Suspense>
 
-      {/* Reviews */}
-      <Suspense fallback={<div className="h-96 animate-pulse bg-slate-100"></div>}><Testimonials /></Suspense>
+      {/* 12. VERIFIED TESTIMONIALS */}
+      <Suspense fallback={<div className="h-96 animate-pulse bg-[#E6ECF2]" />}>
+        <Testimonials />
+      </Suspense>
 
-      {/* Newsletter */}
-      <section className="py-24">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-orange-500 rounded-[3rem] px-10 py-16 text-center relative ">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+      {/* 13. NEWSLETTER */}
+      <section className="py-20 bg-[#E6ECF2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="neu-surface-lg rounded-[2.5rem] px-8 py-14 md:px-14 text-center relative overflow-hidden">
             <div className="relative z-10 max-w-2xl mx-auto">
-              <h2 className="text-4xl font-bold text-white mb-4">
+              <span className="inline-block px-4 py-1.5 neu-inset-sm rounded-full text-[10px] font-extrabold uppercase tracking-widest text-[#EA580C] mb-4">
+                Deal Alerts
+              </span>
+              <h2 className="text-3xl md:text-4xl font-black text-[#111827] mb-3">
                 Get the latest travel deals
               </h2>
-              <p className="text-white/80 mb-8">
+              <p className="text-slate-600 text-sm md:text-base mb-8 font-medium">
                 Subscribe to our newsletter for exclusive offers, Haj 2026
                 updates, and tourism news from Pakistan.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <input
-                  className="flex-grow bg-white/20 border border-white/30 rounded-2xl px-6 py-4 text-white placeholder:text-white/60 outline-none focus:bg-white/30 transition-all"
-                  placeholder="Enter your email address"
-                />
-                <GlassButton className="h-[58px] min-w-[160px] ml-2">
-                  Subscribe Now
-                </GlassButton>
-              </div>
+
+              {newsletterSubscribed ? (
+                <div className="inline-flex items-center gap-2.5 neu-inset px-6 py-3.5 rounded-full text-emerald-700 font-bold text-sm">
+                  <CheckCircle2 size={18} />
+                  <span>Thank you! You are subscribed to Agility Travels updates.</span>
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-3.5 max-w-xl mx-auto">
+                  <input
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    className="flex-grow neu-inset rounded-full px-6 py-3.5 text-[#111827] placeholder:text-slate-500 text-sm font-medium outline-none"
+                    placeholder="Enter your email address"
+                  />
+                  <button
+                    type="submit"
+                    className="neu-orange-btn text-white font-extrabold uppercase text-xs tracking-wider px-8 py-3.5 rounded-full cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Subscribe Now
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>

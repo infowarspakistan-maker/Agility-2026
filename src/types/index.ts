@@ -43,9 +43,14 @@ export interface UserProfile {
   role: 'user' | 'admin';
   phoneNumber?: string;
   address?: string;
+  passportNumber?: string;
   passportCopyUrl?: string;
+  photoWhiteBgUrl?: string;
   idCardUrl?: string;
+  bankStatementUrl?: string;
+  employmentLetterUrl?: string;
   educationDegreeUrl?: string;
+  vaccinationCertUrl?: string;
   createdAt: string;
 }
 
@@ -102,10 +107,24 @@ export interface VisaRequest {
   applicantName?: string;
   applicantPhone?: string;
   applicantEmail?: string;
+  passportNumber?: string;
   visaType: string;
+  visaDuration?: string;
+  preferredTravelDate?: string;
+  priorityLevel?: 'high' | 'standard';
   status: 'pending' | 'processing' | 'approved' | 'rejected';
   passportCopyUrl?: string;
+  photoWhiteBgUrl?: string;
+  idCardUrl?: string;
+  bankStatementUrl?: string;
+  employmentLetterUrl?: string;
+  educationDegreeUrl?: string;
+  vaccinationCertUrl?: string;
+  documentsComplete?: boolean;
+  missingDocuments?: string[];
+  queryMessage?: string;
   submissionDate: string;
+  updatedAt?: string;
   notes?: string;
 }
 

@@ -35,6 +35,8 @@ import MediaManager from '@/src/components/MediaManager';
 import UniversitiesManager from '@/src/components/UniversitiesManager';
 import { useDeviceView } from '@/src/context/DeviceViewContext';
 import MobileAdminView from '@/src/components/mobile/MobileAdminView';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
+import { evaluateVisaDocuments, VISA_PRIORITY_CONFIGS } from '@/src/lib/visaRequirements';
 
 const STANDARD_TIERS: ExpoPass[] = [
   { id: 't1', title: 'Standard / Economy', price: 50000, currency: 'PKR', description: 'Basic entry ticket with access to main halls and public areas.', badgeColor: 'slate', features: ['Main Hall Access', 'Digital Brochure', 'Basic Seating'] },
@@ -51,10 +53,6 @@ export default function Admin() {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [activeCategory, setActiveCategory] = useState<'intel' | 'ops' | 'inventory'>('intel');
-
-  if (isMobileView) {
-    return <MobileAdminView />;
-  }
 
   // Keep category in sync with sub-tab transitions
   useEffect(() => {
@@ -665,8 +663,26 @@ export default function Admin() {
     setLoading(true);
     try {
       const selectedUser = users.find(u => u.uid === newVisaRequest.userId);
+      const userDocs = {
+        passportCopyUrl: selectedUser?.passportCopyUrl,
+        photoWhiteBgUrl: selectedUser?.photoWhiteBgUrl,
+        idCardUrl: selectedUser?.idCardUrl,
+        vaccinationCertUrl: selectedUser?.vaccinationCertUrl,
+        bankStatementUrl: selectedUser?.bankStatementUrl,
+        employmentLetterUrl: selectedUser?.employmentLetterUrl,
+        educationDegreeUrl: selectedUser?.educationDegreeUrl,
+      };
+      const evalRes = evaluateVisaDocuments(newVisaRequest.visaType, userDocs);
+      const cleanedDocs = Object.fromEntries(
+        Object.entries(userDocs).filter(([, v]) => Boolean(v))
+      );
+
       await addDoc(collection(db, 'visaRequests'), {
         ...newVisaRequest,
+        ...cleanedDocs,
+        priorityLevel: evalRes.config.priority,
+        documentsComplete: evalRes.isComplete,
+        missingDocuments: evalRes.missingRequired.map((m) => m.label),
         applicantName: selectedUser?.displayName || '',
         applicantPhone: selectedUser?.phoneNumber || '',
         applicantEmail: selectedUser?.email || '',
@@ -679,7 +695,6 @@ export default function Admin() {
         status: 'pending',
         notes: ''
       });
-      // onSnapshot will handle the update
     } catch (e) {
       console.error(e);
       toast.error("Failed to create visa request");
@@ -996,40 +1011,47 @@ export default function Admin() {
     }
   });
 
+  if (isMobileView) {
+    return <MobileAdminView />;
+  }
+
   if (loading && bookings.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-         <div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#E6ECF2] flex items-center justify-center">
+         <div className="w-10 h-10 border-4 border-[#F97316] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="pt-32 pb-20 px-4 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-[#E6ECF2] relative overflow-hidden">
+      <NeumorphicCornerContours />
+      <div className="relative z-10 pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
         <div>
            <div className="flex items-center space-x-3 mb-1">
-             <div className="p-2 bg-orange-100 text-orange-600 rounded-lg">
+             <div className="p-2.5 neu-orange-btn text-white rounded-xl">
                 <LayoutDashboard size={20} />
              </div>
-             <h1 className="text-3xl font-bold">Admin <span className="text-slate-400">Control</span></h1>
+             <h1 className="text-3xl font-extrabold text-[#111827]">Admin <span className="text-[#F97316]">Control</span></h1>
            </div>
-           <p className="text-slate-500 uppercase text-[10px] font-bold tracking-widest">Management & Intelligence Suite</p>
+           <p className="text-[#475569] text-xs font-semibold">Management & Operations Center</p>
         </div>
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
            <button 
             onClick={loadData}
-            className="p-3 bg-white border border-slate-100 shadow-sm rounded-2xl hover:bg-slate-50 transition-all text-slate-400"
+            aria-label="Refresh data"
+            className="neu-btn p-3 rounded-2xl text-[#475569] hover:text-[#111827]"
            >
              <RotateCcw size={18} />
            </button>
            <button 
              onClick={handleSeed}
              disabled={seeding}
-             className="flex items-center space-x-2 bg-slate-100 text-slate-600 px-6 py-3 rounded-2xl font-bold text-xs hover:bg-orange-50 transition-all disabled:opacity-50"
+             className="neu-btn flex items-center space-x-2 text-[#111827] px-6 py-3 rounded-full font-bold text-xs disabled:opacity-50 whitespace-nowrap shrink-0"
            >
-             <Database size={16} />
+             <Database size={16} className="text-[#EA580C]" />
              <span>{seeding ? 'Syncing...' : 'Seed Data'}</span>
            </button>
         </div>
@@ -1039,9 +1061,8 @@ export default function Admin() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12 items-start mt-4">
         {/* Left Control Column - Vertical Subsystem Navigation */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-slate-900 text-white rounded-[2.5rem] p-6 border border-slate-800 shadow-xl overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full translate-x-12 -translate-y-12 blur-xl pointer-events-none" />
-            <span className="text-[10px] font-black tracking-widest text-orange-400/80 uppercase font-mono block mb-5">Admin Cockpit</span>
+          <div className="neu-dark-panel text-white rounded-[2.5rem] p-6 overflow-hidden relative">
+            <span className="text-xs font-bold text-[#FB923C] block mb-5">Admin Cockpit</span>
             
             <div className="space-y-2">
               {[
@@ -1064,19 +1085,19 @@ export default function Admin() {
                     className={cn(
                       "w-full flex items-start space-x-3.5 p-4 rounded-3xl transition-all text-left group",
                       isActive 
-                        ? "bg-gradient-to-r from-orange-500/15 via-amber-500/15 to-orange-400/5 border border-orange-500/30 text-white" 
-                        : "hover:bg-white/5 border border-transparent text-slate-400 hover:text-white"
+                        ? "neu-orange-btn text-white" 
+                        : "neu-dark-card text-slate-300 hover:text-white"
                     )}
                   >
                     <div className={cn(
                       "p-2 rounded-xl transition-all",
-                      isActive ? "bg-orange-500 text-white shadow-md shadow-orange-500/20" : "bg-white/5 text-slate-400 group-hover:text-white"
+                      isActive ? "bg-white/20 text-white" : "bg-white/5 text-slate-400 group-hover:text-white"
                     )}>
                       <cat.icon size={15} />
                     </div>
                     <div>
                       <span className="text-xs font-bold block leading-tight">{cat.label}</span>
-                      <span className="text-[9px] text-slate-500 block mt-0.5 font-medium group-hover:text-slate-400 transition-colors">{cat.desc}</span>
+                      <span className={cn("text-[10px] block mt-0.5 font-medium", isActive ? "text-white/85" : "text-slate-400")}>{cat.desc}</span>
                     </div>
                   </button>
                 );
@@ -1085,28 +1106,28 @@ export default function Admin() {
           </div>
 
           {/* Quick Operations panel inside vertical column */}
-          <div className="bg-white rounded-[2.5rem] p-6 border border-slate-100 shadow-sm space-y-4">
-            <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase font-mono block">Systems Sync</span>
-            <div className="space-y-2">
+          <div className="neu-surface rounded-[2.5rem] p-6 space-y-4">
+            <span className="text-xs font-bold text-[#475569] block">Systems Sync</span>
+            <div className="space-y-3">
               <button 
                 onClick={loadData}
                 type="button"
-                className="w-full flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all text-xs font-bold text-slate-700"
+                className="neu-btn w-full flex items-center justify-between p-3.5 rounded-2xl text-xs font-bold text-[#111827]"
               >
                 <span className="flex items-center space-x-2">
-                  <RotateCcw size={14} className="text-slate-400" />
+                  <RotateCcw size={14} className="text-[#EA580C]" />
                   <span>Refresh Memory</span>
                 </span>
-                <span className="text-[8px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-[4px] font-mono font-bold uppercase">Live</span>
+                <span className="text-[10px] text-[#059669] font-bold">Live</span>
               </button>
               <button 
                 onClick={handleSeed}
                 type="button"
                 disabled={seeding}
-                className="w-full flex items-center justify-between p-3.5 bg-slate-50 hover:bg-orange-50 rounded-2xl transition-all text-xs font-bold text-slate-707 disabled:opacity-50"
+                className="neu-btn w-full flex items-center justify-between p-3.5 rounded-2xl text-xs font-bold text-[#111827] disabled:opacity-50"
               >
                 <span className="flex items-center space-x-2">
-                  <Database size={14} className="text-slate-400" />
+                  <Database size={14} className="text-[#EA580C]" />
                   <span>{seeding ? 'Syncing...' : 'Seed Data'}</span>
                 </span>
               </button>
@@ -1117,11 +1138,11 @@ export default function Admin() {
         {/* Right Content Column - Tab Options Horizontal Menus and content panels */}
         <div className="lg:col-span-3 space-y-8">
           {/* Categorized Sub-tab Horizontal Selector */}
-          <div className="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-[2rem] w-full">
+          <div className="neu-inset flex flex-wrap gap-2 p-2 rounded-[2rem] w-full">
             {activeCategory === 'intel' && [
-              { id: 'overview', icon: BarChart3, label: 'Analytics Dashboard Overview' },
-              { id: 'sheets', icon: FileText, label: 'Google Sheets Integration & Sync' },
-              { id: 'sliders', icon: ImageIcon, label: 'Hero Banners & Slides Manager' },
+              { id: 'overview', icon: BarChart3, label: 'Analytics Overview' },
+              { id: 'sheets', icon: FileText, label: 'Google Sheets Sync' },
+              { id: 'sliders', icon: ImageIcon, label: 'Hero Banners Manager' },
               { id: 'seo', icon: Sparkles, label: 'SEO Content AI' }
             ].map(tab => (
               <button
@@ -1129,8 +1150,8 @@ export default function Admin() {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 type="button"
                 className={cn(
-                  "flex items-center space-x-2 px-5 py-3 rounded-2xl font-bold text-xs transition-all flex-grow md:flex-grow-0 justify-center",
-                  activeTab === tab.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                  "flex items-center space-x-2 px-5 py-2.5 rounded-full font-bold text-xs transition-all flex-grow md:flex-grow-0 justify-center whitespace-nowrap",
+                  activeTab === tab.id ? "neu-orange-btn text-white" : "text-[#475569] hover:text-[#111827]"
                 )}
               >
                 <tab.icon size={13} />
@@ -1139,17 +1160,17 @@ export default function Admin() {
             ))}
 
             {activeCategory === 'ops' && [
-              { id: 'bookings', icon: Calendar, label: 'Fulfilment Booking Requests' },
-              { id: 'chat', icon: MessageSquare, label: 'User Live Support Chats' },
-              { id: 'reviews', icon: Star, label: 'User Feedback & Reviews' }
+              { id: 'bookings', icon: Calendar, label: 'Booking Requests' },
+              { id: 'chat', icon: MessageSquare, label: 'Live Support Chats' },
+              { id: 'reviews', icon: Star, label: 'Customer Reviews' }
             ].map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as TabType)}
                 type="button"
                 className={cn(
-                  "flex items-center space-x-2 px-5 py-3 rounded-2xl font-bold text-xs transition-all flex-grow md:flex-grow-0 justify-center",
-                  activeTab === tab.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                  "flex items-center space-x-2 px-5 py-2.5 rounded-full font-bold text-xs transition-all flex-grow md:flex-grow-0 justify-center whitespace-nowrap",
+                  activeTab === tab.id ? "neu-orange-btn text-white" : "text-[#475569] hover:text-[#111827]"
                 )}
               >
                 <tab.icon size={13} />
@@ -1158,10 +1179,10 @@ export default function Admin() {
             ))}
 
             {activeCategory === 'inventory' && [
-              { id: 'packages', icon: Package, label: 'Services & Travel Packages' },
+              { id: 'packages', icon: Package, label: 'Travel Packages' },
               { id: 'universities', icon: GraduationCap, label: 'Universities & Programs' },
-              { id: 'visas', icon: ShieldCheck, label: 'Visa Assistance Intake' },
-              { id: 'users', icon: Users, label: 'Active User Profiles Index' },
+              { id: 'visas', icon: ShieldCheck, label: 'Visa Assistance' },
+              { id: 'users', icon: Users, label: 'User Profiles' },
               { id: 'media', icon: ImageIcon, label: 'Media Library' }
             ].map(tab => (
               <button
@@ -1169,8 +1190,8 @@ export default function Admin() {
                 onClick={() => setActiveTab(tab.id as TabType)}
                 type="button"
                 className={cn(
-                  "flex items-center space-x-2 px-5 py-3 rounded-2xl font-bold text-xs transition-style transition-all flex-grow md:flex-grow-0 justify-center",
-                  activeTab === tab.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                  "flex items-center space-x-2 px-5 py-2.5 rounded-full font-bold text-xs transition-all flex-grow md:flex-grow-0 justify-center whitespace-nowrap",
+                  activeTab === tab.id ? "neu-orange-btn text-white" : "text-[#475569] hover:text-[#111827]"
                 )}
               >
                 <tab.icon size={13} />
@@ -1183,12 +1204,12 @@ export default function Admin() {
               onClick={() => setActiveTab('blogs')}
               type="button"
               className={cn(
-                "flex items-center space-x-2 px-5 py-3 rounded-2xl font-bold text-xs transition-style transition-all flex-grow md:flex-grow-0 justify-center",
-                activeTab === 'blogs' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                "flex items-center space-x-2 px-5 py-2.5 rounded-full font-bold text-xs transition-all flex-grow md:flex-grow-0 justify-center whitespace-nowrap",
+                activeTab === 'blogs' ? "neu-orange-btn text-white" : "text-[#475569] hover:text-[#111827]"
               )}
             >
               <BookOpen size={13} />
-              <span>News & Blogs Manager</span>
+              <span>News & Blogs</span>
             </button>
           </div>
 
@@ -1233,16 +1254,16 @@ export default function Admin() {
               transition={{ duration: 0.2 }}
             >
           {activeTab === 'overview' && (
-            <div className="space-y-12">
+            <div className="space-y-10">
               {/* Dynamic Operations Filter Context */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 bg-slate-50 border border-slate-100 rounded-[2rem] shadow-sm">
+              <div className="neu-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-[2rem]">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+                  <div className="p-2.5 neu-inset-sm text-[#EA580C] rounded-xl">
                     <Filter size={16} />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-slate-800 uppercase tracking-widest block font-mono">Operations Context</span>
-                    <span className="text-[10px] text-slate-400 font-medium">Filter widgets, revenues, and catalogs dynamically</span>
+                    <span className="text-xs font-bold text-[#111827] block">Operations Context</span>
+                    <span className="text-xs text-[#475569] font-medium">Filter widgets, revenues, and catalogs dynamically</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -1257,10 +1278,10 @@ export default function Admin() {
                       key={cat.id}
                       onClick={() => setAnalyticsCategory(cat.id)}
                       className={cn(
-                        "px-4 py-2 rounded-xl text-xs font-bold transition-all flex-grow sm:flex-grow-0 text-center",
+                        "px-4 py-2 rounded-full text-xs font-bold transition-all flex-grow sm:flex-grow-0 text-center whitespace-nowrap",
                         analyticsCategory === cat.id 
-                          ? "bg-slate-900 text-white shadow-md shadow-slate-900/10 scale-102" 
-                          : "bg-white text-slate-600 hover:text-slate-900 border border-slate-100 hover:bg-slate-50"
+                          ? "neu-dark-panel text-white" 
+                          : "neu-btn text-[#475569] hover:text-[#111827]"
                       )}
                     >
                       {cat.label}
@@ -1272,31 +1293,26 @@ export default function Admin() {
               {/* Advanced Interactive KPI Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {stats.map((stat) => (
-                  <div key={stat.label} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm group hover:border-orange-200 hover:shadow-md transition-all relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-full translate-x-12 -translate-y-12 group-hover:bg-slate-100/50 transition-colors pointer-events-none" />
-                    <div className={cn("w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-6 shadow-sm group-hover:scale-110 transition-transform relative z-10", stat.color)}>
+                  <div key={stat.label} className="neu-surface p-7 rounded-[2.25rem] group transition-all relative overflow-hidden">
+                    <div className={cn("w-12 h-12 rounded-2xl neu-inset-sm flex items-center justify-center mb-5 relative z-10", stat.color)}>
                        <stat.icon size={22} />
                     </div>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 relative z-10">{stat.label}</p>
-                    <p className="text-3xl font-black text-slate-900 tracking-tight relative z-10">{stat.value}</p>
-                    <div className="flex items-center space-x-1.5 mt-2 relative z-10">
-                      <div className="w-1.5 h-1.5 bg-slate-300 rounded-full group-hover:bg-orange-500 transition-colors" />
-                      <p className="text-[10px] font-bold text-slate-400 font-mono tracking-xs">{stat.change}</p>
-                    </div>
+                    <p className="text-xs font-bold text-[#475569] mb-1 relative z-10">{stat.label}</p>
+                    <p className="text-2xl font-extrabold text-[#111827] tracking-tight relative z-10 tabular-nums">{stat.value}</p>
+                    <p className="text-xs font-medium text-[#475569] mt-2 relative z-10 tabular-nums">{stat.change}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                <div className="lg:col-span-2 bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
-                   <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full translate-x-1/2 -translate-y-1/2 blur-[100px] pointer-events-none" />
-                   <div className="flex justify-between items-center mb-10">
-                      <h3 className="text-xl font-bold flex items-center">
-                         <TrendingUp className="mr-3 text-orange-500" />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 neu-surface-lg p-8 md:p-10 rounded-[2.5rem] relative overflow-hidden flex flex-col justify-between">
+                   <div className="flex justify-between items-center mb-8">
+                      <h3 className="text-xl font-bold text-[#111827] flex items-center">
+                         <TrendingUp className="mr-3 text-[#F97316]" />
                          Dynamic Operational Yield
                       </h3>
-                      <div className="px-3 py-1 bg-slate-100 rounded-full text-[9px] font-mono text-slate-400 uppercase tracking-widest font-bold">
-                         Context: {analyticsCategory}
+                      <div className="neu-inset-sm px-3.5 py-1.5 rounded-full text-xs text-[#475569] font-semibold capitalize">
+                         {analyticsCategory}
                       </div>
                    </div>
                    <div className="h-80 w-full">
@@ -1304,49 +1320,46 @@ export default function Admin() {
                        <AreaChart data={chartData}>
                          <defs>
                            <linearGradient id="colorAdmin" x1="0" y1="0" x2="0" y2="1">
-                             <stop offset="5%" stopColor="#F97316" stopOpacity={0.2}/>
+                             <stop offset="5%" stopColor="#F97316" stopOpacity={0.25}/>
                              <stop offset="95%" stopColor="#F97316" stopOpacity={0}/>
                            </linearGradient>
                          </defs>
-                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748B', fontWeight: 600 }} dy={10} />
+                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#CBD5E1" />
+                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#475569', fontWeight: 600 }} dy={10} />
                          <YAxis hide />
                          <Tooltip 
-                           contentStyle={{ borderRadius: '24px', border: '1px solid #F1F5F9', boxShadow: '0 20px 50px rgba(0,0,0,0.06)', padding: '16px' }}
+                           contentStyle={{ borderRadius: '20px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', boxShadow: '0 20px 50px rgba(0,0,0,0.08)', padding: '14px' }}
                            itemStyle={{ fontWeight: 'bold', color: '#0F172A' }}
                            cursor={{ stroke: '#F97316', strokeWidth: 2, strokeDasharray: '5 5' }}
                          />
-                         <Area type="monotone" dataKey="value" stroke="#F97316" strokeWidth={5} fillOpacity={1} fill="url(#colorAdmin)" />
+                         <Area type="monotone" dataKey="value" stroke="#F97316" strokeWidth={4} fillOpacity={1} fill="url(#colorAdmin)" />
                        </AreaChart>
                      </ResponsiveContainer>
                    </div>
                 </div>
 
-                 <div className="bg-slate-900 p-10 rounded-[3rem] text-white flex flex-col justify-between shadow-lg">
+                 <div className="neu-dark-panel p-8 md:p-10 rounded-[2.5rem] text-white flex flex-col justify-between">
                    <div>
-                     <div className="flex justify-between items-center mb-10">
-                        <h3 className="text-xl font-bold text-orange-400 tracking-tight">Active Capacity</h3>
-                        <div className="flex items-center space-x-2">
-                           <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_#10b981]" />
-                           <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">Live</span>
-                        </div>
+                     <div className="flex justify-between items-center mb-8">
+                        <h3 className="text-xl font-bold text-[#FB923C] tracking-tight">Active Capacity</h3>
+                        <span className="text-xs font-bold text-emerald-400">Live</span>
                      </div>
-                     <div className="space-y-8">
+                     <div className="space-y-6">
                         {[
                           { label: 'Umrah & Haj', count: packages.filter(p => p.type === 'umrah').length, color: 'bg-emerald-500' },
-                          { label: 'EXPO Premium', count: packages.filter(p => p.type === 'expo').length, color: 'bg-orange-500' },
-                          { label: 'Study Abroad', count: packages.filter(p => p.type === 'study-abroad').length, color: 'bg-purple-600' },
-                          { label: 'Visa Programs', count: packages.filter(p => p.type === 'visa').length, color: 'bg-indigo-500' },
+                          { label: 'EXPO Premium', count: packages.filter(p => p.type === 'expo').length, color: 'bg-[#F97316]' },
+                          { label: 'Study Abroad', count: packages.filter(p => p.type === 'study-abroad').length, color: 'bg-purple-500' },
+                          { label: 'Visa Programs', count: packages.filter(p => p.type === 'visa').length, color: 'bg-indigo-400' },
                         ].map(item => (
-                          <div key={item.label} className="space-y-3">
+                          <div key={item.label} className="space-y-2.5">
                              <div className="flex justify-between items-end">
                                 <div>
-                                  <p className="text-xs font-bold text-white/40 uppercase tracking-widest">{item.label}</p>
-                                  <p className="text-2xl font-bold">{item.count}</p>
+                                  <p className="text-xs font-semibold text-slate-300">{item.label}</p>
+                                  <p className="text-2xl font-bold tabular-nums">{item.count}</p>
                                 </div>
-                                <span className="text-[10px] font-bold text-white/20 font-mono">Listed Catalogs</span>
+                                <span className="text-xs text-slate-400">Listed</span>
                              </div>
-                             <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                             <div className="h-2 neu-dark-inset rounded-full overflow-hidden">
                                 <motion.div 
                                  initial={{ width: 0 }}
                                  animate={{ width: `${(item.count / Math.max(1, packages.length)) * 100}%` }}
@@ -1357,45 +1370,42 @@ export default function Admin() {
                         ))}
                      </div>
                    </div>
-                   <div className="mt-12 p-6 bg-white/5 rounded-3xl border border-white/5">
-                      <div className="flex items-center space-x-3 text-orange-400 mb-2">
+                   <div className="mt-10 p-5 neu-dark-card rounded-2xl">
+                      <div className="flex items-center space-x-2 text-[#FB923C] mb-1.5">
                          <Info size={16} />
-                         <span className="text-xs font-bold uppercase tracking-widest font-mono">Compliance Guard</span>
+                         <span className="text-xs font-bold">Live Records</span>
                       </div>
-                      <p className="text-xs text-white/45 leading-relaxed font-medium">All statistics reflect direct digital records and synchronized passport Extractions.</p>
+                      <p className="text-xs text-slate-300 leading-relaxed">All statistics reflect synchronized bookings, packages, and document records.</p>
                    </div>
                 </div>
               </div>
 
               {/* Strategic AI Insights Dashboard Widget */}
-              <div className="bg-gradient-to-br from-slate-900 via-slate-950 to-black p-10 rounded-[3rem] text-white shadow-xl relative overflow-hidden ring-1 ring-white/5">
-                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 rounded-full translate-x-1/3 -translate-y-1/3 blur-3xl pointer-events-none" />
-                 <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-                 
-                 <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8 border-b border-white/10 pb-8 z-10 font-sans">
+              <div className="neu-dark-panel p-8 md:p-10 rounded-[2.5rem] text-white relative overflow-hidden">
+                 <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8 border-b border-white/10 pb-8 z-10">
                     <div>
-                       <div className="flex items-center space-x-2 text-xs font-bold tracking-[0.2em] text-orange-400 uppercase font-mono mb-2">
-                          <Sparkles size={14} className="animate-pulse" />
-                          <span>AI Cognitive Engine</span>
+                       <div className="flex items-center space-x-2 text-xs font-bold text-[#FB923C] mb-2">
+                          <Sparkles size={14} />
+                          <span>Executive Intelligence</span>
                        </div>
-                       <h3 className="text-2xl font-bold tracking-tight">Executive Strategic Analysis</h3>
-                       <p className="text-xs text-white/50 mt-1 font-medium">Instantly generate high-order business recommendations compiled directly from live database metrics.</p>
+                       <h3 className="text-2xl font-bold tracking-tight">Strategic Operations Analysis</h3>
+                       <p className="text-xs text-slate-300 mt-1 font-medium">Compile actionable recommendations directly from your live bookings and catalog metrics.</p>
                     </div>
                     
                     <button
                        onClick={handleGeneratePulseInsights}
                        disabled={loadingInsights}
-                       className="flex items-center justify-center space-x-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs uppercase tracking-widest px-8 py-4.5 rounded-2xl shadow-lg shadow-orange-500/15 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+                       className="neu-orange-btn flex items-center justify-center space-x-2 text-white font-bold text-xs px-8 py-4 rounded-full disabled:opacity-50 whitespace-nowrap shrink-0"
                     >
                        {loadingInsights ? (
                           <>
                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                             <span>Compiling Indicators...</span>
+                             <span>Generating Report...</span>
                           </>
                        ) : (
                           <>
                              <Sparkles size={14} />
-                             <span>Compile Intel Report</span>
+                             <span>Compile Report</span>
                           </>
                        )}
                     </button>
@@ -1408,7 +1418,7 @@ export default function Admin() {
                           animate={{ opacity: 1, y: 0 }}
                           className="relative z-10"
                        >
-                          <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 markdown-body text-white/85 text-xs md:text-sm leading-relaxed prose prose-invert max-w-none font-sans">
+                          <div className="neu-dark-card rounded-2xl p-6 md:p-8 markdown-body text-slate-100 text-xs md:text-sm leading-relaxed prose prose-invert max-w-none">
                              <Markdown>{executiveInsights}</Markdown>
                           </div>
                        </motion.div>
@@ -1416,68 +1426,68 @@ export default function Admin() {
                        <motion.div
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
-                          className="flex flex-col items-center justify-center py-12 text-center text-white/20 relative z-10"
+                          className="flex flex-col items-center justify-center py-10 text-center text-slate-400 relative z-10"
                        >
-                          <div className="w-16 h-16 bg-white/[0.02] rounded-2xl flex items-center justify-center mb-4 border border-white/5">
-                            <Cpu size={30} className="text-orange-400/30 animate-pulse" />
+                          <div className="w-16 h-16 neu-dark-card rounded-2xl flex items-center justify-center mb-4">
+                            <Cpu size={28} className="text-[#FB923C]" />
                           </div>
-                          <p className="text-xs font-bold uppercase tracking-wider">Strategic Advisory Standard Offline</p>
-                          <p className="text-[10px] text-white/30 mt-1 max-w-md font-medium">Click the compile button to dispatch live metrics payload to Gemini and generate strategic action items.</p>
+                          <p className="text-sm font-bold text-white">Ready to Generate Report</p>
+                          <p className="text-xs text-slate-400 mt-1 max-w-md">Click Compile Report to analyze bookings, revenue, and visa volume.</p>
                        </motion.div>
                     )}
                  </AnimatePresence>
               </div>
 
               {/* Dynamic Operations Cockpit Block */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                  {/* Recent Bookings Queue */}
-                 <div className="bg-white p-8 rounded-[3rem] border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                 <div className="neu-surface p-8 rounded-[2.5rem] flex flex-col justify-between">
                     <div>
-                       <div className="flex justify-between items-center mb-8">
+                       <div className="flex justify-between items-center mb-6">
                           <div className="flex items-center space-x-3">
-                             <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+                             <div className="p-2.5 neu-inset-sm text-[#EA580C] rounded-xl">
                                 <Calendar size={18} />
                              </div>
                              <div>
-                                <h3 className="font-bold text-slate-800 tracking-tight text-base">Fulfillment Intake Monitor</h3>
-                                <p className="text-[10px] text-slate-400 font-medium font-mono">Dynamic Booking Queue</p>
+                                <h3 className="font-bold text-[#111827] text-base">Recent Bookings</h3>
+                                <p className="text-xs text-[#475569]">Latest customer requests</p>
                              </div>
                           </div>
                           <button 
                             onClick={() => setActiveTab('bookings')}
-                            className="bg-slate-50 hover:bg-slate-100 text-[10px] font-black text-slate-600 uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center"
+                            className="neu-btn text-xs font-bold text-[#111827] px-4 py-2 rounded-full flex items-center whitespace-nowrap"
                           >
-                            <span>Operational Hub</span>
-                            <ChevronRight size={10} className="ml-1" />
+                            <span>View All</span>
+                            <ChevronRight size={12} className="ml-1" />
                           </button>
                        </div>
 
-                       <div className="space-y-4">
+                       <div className="space-y-3">
                           {bookings.slice(0, 3).map((b) => (
-                             <div key={b.id} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:border-slate-200 hover:bg-white transition-all flex items-center justify-between">
-                                <div className="flex items-center space-x-3">
-                                   <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-black text-[10px] uppercase font-mono">
+                             <div key={b.id} className="p-4 neu-inset-sm rounded-2xl flex items-center justify-between gap-3">
+                                <div className="flex items-center space-x-3 min-w-0">
+                                   <div className="w-10 h-10 rounded-xl neu-surface-sm text-[#EA580C] flex items-center justify-center font-bold text-xs uppercase shrink-0">
                                       {b.packageType?.slice(0, 2) || 'OP'}
                                    </div>
-                                   <div>
-                                      <p className="text-xs font-bold text-slate-800 line-clamp-1">{b.packageName}</p>
-                                      <p className="text-[10px] text-slate-400 font-bold font-mono">Price: {formatCurrency(b.totalAmount)}</p>
+                                   <div className="min-w-0">
+                                      <p className="text-xs font-bold text-[#111827] truncate">{b.packageName}</p>
+                                      <p className="text-xs text-[#475569] tabular-nums">{formatCurrency(b.totalAmount)}</p>
                                    </div>
                                 </div>
                                 <span className={cn(
-                                   "px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider font-mono",
-                                   b.status === 'confirmed' ? "bg-emerald-100 text-emerald-800" :
-                                   b.status === 'cancelled' ? "bg-rose-100 text-rose-800" :
-                                   "bg-amber-100 text-amber-800"
+                                   "text-xs font-bold capitalize shrink-0",
+                                   b.status === 'confirmed' ? "text-emerald-700" :
+                                   b.status === 'cancelled' ? "text-rose-700" :
+                                   "text-amber-700"
                                 )}>
                                    {b.status}
                                 </span>
                              </div>
                           ))}
                           {bookings.length === 0 && (
-                             <div className="text-center py-10 text-slate-300">
-                                <Calendar size={28} className="mx-auto mb-2 opacity-50" />
-                                <p className="text-xs font-bold uppercase tracking-wider">No Intake Record Located</p>
+                             <div className="text-center py-10 text-[#475569]">
+                                <Calendar size={28} className="mx-auto mb-2 opacity-60" />
+                                <p className="text-xs font-semibold">No recent bookings</p>
                              </div>
                           )}
                        </div>
@@ -1485,53 +1495,53 @@ export default function Admin() {
                  </div>
 
                  {/* Active Visa Requests Queue */}
-                 <div className="bg-white p-8 rounded-[3rem] border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                 <div className="neu-surface p-8 rounded-[2.5rem] flex flex-col justify-between">
                     <div>
-                       <div className="flex justify-between items-center mb-8">
+                       <div className="flex justify-between items-center mb-6">
                           <div className="flex items-center space-x-3">
-                             <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                             <div className="p-2.5 neu-inset-sm text-[#EA580C] rounded-xl">
                                 <ShieldCheck size={18} />
                              </div>
                              <div>
-                                <h3 className="font-bold text-slate-800 tracking-tight text-base">Visa Verification Intake</h3>
-                                <p className="text-[10px] text-slate-400 font-medium font-mono">Real-time Clearance Watch</p>
+                                <h3 className="font-bold text-[#111827] text-base">Visa Verification Queue</h3>
+                                <p className="text-xs text-[#475569]">Recent visa submissions</p>
                              </div>
                           </div>
                           <button 
                             onClick={() => setActiveTab('visas')}
-                            className="bg-slate-50 hover:bg-slate-100 text-[10px] font-black text-slate-600 uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center"
+                            className="neu-btn text-xs font-bold text-[#111827] px-4 py-2 rounded-full flex items-center whitespace-nowrap"
                           >
-                            <span>Clearance Hub</span>
-                            <ChevronRight size={10} className="ml-1" />
+                            <span>View All</span>
+                            <ChevronRight size={12} className="ml-1" />
                           </button>
                        </div>
 
-                       <div className="space-y-4">
+                       <div className="space-y-3">
                           {visaRequests.slice(0, 3).map((v) => (
-                             <div key={v.id} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:border-slate-200 hover:bg-white transition-all flex items-center justify-between">
-                                <div className="flex items-center space-x-3">
-                                   <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-black text-xs uppercase font-mono">
+                             <div key={v.id} className="p-4 neu-inset-sm rounded-2xl flex items-center justify-between gap-3">
+                                <div className="flex items-center space-x-3 min-w-0">
+                                   <div className="w-10 h-10 rounded-xl neu-surface-sm text-[#EA580C] flex items-center justify-center font-bold text-xs uppercase shrink-0">
                                       VI
                                    </div>
-                                   <div>
-                                      <p className="text-xs font-bold text-slate-800 line-clamp-1">{v.visaType}</p>
-                                      <p className="text-[10px] text-slate-400 font-bold font-mono">User ID: {v.userId?.slice(0, 8)}...</p>
+                                   <div className="min-w-0">
+                                      <p className="text-xs font-bold text-[#111827] truncate">{v.visaType}</p>
+                                      <p className="text-xs text-[#475569] font-mono tabular-nums">ID: {v.userId?.slice(0, 8)}</p>
                                    </div>
                                 </div>
                                 <span className={cn(
-                                   "px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider font-mono",
-                                   v.status === 'verified' || v.status === 'approved' ? "bg-emerald-100 text-emerald-800" :
-                                   v.status === 'rejected' ? "bg-rose-100 text-rose-800" :
-                                   "bg-amber-100 text-amber-800"
+                                   "text-xs font-bold capitalize shrink-0",
+                                   v.status === 'verified' || v.status === 'approved' ? "text-emerald-700" :
+                                   v.status === 'rejected' ? "text-rose-700" :
+                                   "text-amber-700"
                                 )}>
                                    {v.status}
                                 </span>
                              </div>
                           ))}
                           {visaRequests.length === 0 && (
-                             <div className="text-center py-10 text-slate-300">
-                                <ShieldCheck size={28} className="mx-auto mb-2 opacity-50" />
-                                <p className="text-xs font-bold uppercase tracking-wider font-mono">No Visa Clearance Active</p>
+                             <div className="text-center py-10 text-[#475569]">
+                                <ShieldCheck size={28} className="mx-auto mb-2 opacity-60" />
+                                <p className="text-xs font-semibold">No active visa requests</p>
                              </div>
                           )}
                        </div>
@@ -1540,22 +1550,20 @@ export default function Admin() {
               </div>
 
               {/* Intelligence Pulse Feed */}
-              <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm relative overflow-hidden">
-                 <div className="flex justify-between items-center mb-10">
+              <div className="neu-surface p-8 md:p-10 rounded-[2.5rem] relative overflow-hidden">
+                 <div className="flex justify-between items-center mb-8">
                     <div className="flex items-center space-x-3">
-                       <Zap className="text-orange-500" size={24} />
-                       <h3 className="text-xl font-bold">INTELLIGENCE <span className="text-slate-400">PULSE</span></h3>
+                       <Zap className="text-[#F97316]" size={22} />
+                       <h3 className="text-xl font-bold text-[#111827]">Activity Stream</h3>
                     </div>
-                    <div className="flex items-center space-x-4">
-                       <div className="flex items-center space-x-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                          <Radio size={12} className="text-emerald-500 animate-pulse" />
-                          <span>Stream Active</span>
-                       </div>
+                    <div className="flex items-center space-x-2 text-xs font-bold text-[#059669]">
+                       <Radio size={14} />
+                       <span>Connected</span>
                     </div>
                  </div>
 
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="md:col-span-2 space-y-4 max-h-[400px] overflow-y-auto pr-4 custom-scrollbar">
+                    <div className="md:col-span-2 space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                        <AnimatePresence>
                           {pulseEvents.map((event, idx) => (
                             <motion.div 
@@ -1563,74 +1571,73 @@ export default function Admin() {
                               initial={{ opacity: 0, x: -20 }}
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: idx * 0.05 }}
-                              className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-start space-x-4 group hover:border-orange-200 hover:bg-white transition-all"
+                              className="p-5 neu-inset-sm rounded-2xl flex items-start space-x-4"
                             >
-                               <div className={cn("p-3 rounded-xl bg-white shadow-sm mt-1", event.color)}>
+                               <div className={cn("p-3 rounded-xl neu-surface-sm mt-1", event.color)}>
                                   <event.icon size={16} />
                                </div>
-                               <div className="flex-grow">
+                               <div className="flex-grow min-w-0">
                                   <div className="flex justify-between items-center mb-1">
-                                     <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{event.source}</span>
-                                     <span className="text-[10px] font-bold text-slate-300">
+                                     <span className="text-xs font-bold text-[#475569]">{event.source}</span>
+                                     <span className="text-xs text-[#475569] tabular-nums">
                                         {event.timestamp?.toDate().toLocaleTimeString()}
                                      </span>
                                   </div>
-                                  <p className="text-sm font-bold text-slate-900 mb-1">
+                                  <p className="text-sm font-bold text-[#111827] mb-1">
                                      {event.type === 'passport_extraction' ? 'AI Document Scan' : 'System Event'}
                                   </p>
-                                  <div className="p-3 bg-slate-900 rounded-lg text-[10px] font-mono text-white/50 leading-relaxed">
+                                  <div className="p-3 neu-dark-panel rounded-xl text-[11px] font-mono text-slate-300 leading-relaxed overflow-hidden">
                                      {event.success ? (
-                                       <span className="text-emerald-400">SUCCESS:</span>
+                                       <span className="text-emerald-400 font-bold">SUCCESS:</span>
                                      ) : (
-                                       <span className="text-rose-400">ERROR:</span>
+                                       <span className="text-rose-400 font-bold">ERROR:</span>
                                      )} {JSON.stringify(event.extractedData || event.error || event.data).slice(0, 150)}...
                                   </div>
                                </div>
                             </motion.div>
                           ))}
                           {pulseEvents.length === 0 && (
-                            <div className="h-64 flex flex-col items-center justify-center text-slate-300 animate-pulse">
-                               <Activity size={32} className="mb-4" />
-                               <p className="text-xs font-bold uppercase tracking-widest text-center">Awaiting Intelligence Signals...</p>
-                               <p className="text-[10px] mt-1 text-slate-400">Listening to global system state</p>
+                            <div className="h-56 flex flex-col items-center justify-center text-[#475569]">
+                               <Activity size={30} className="mb-3 opacity-60" />
+                               <p className="text-sm font-bold text-[#111827]">Listening for Activity</p>
+                               <p className="text-xs mt-1 text-[#475569]">Document scans and system events will appear here in real time.</p>
                             </div>
                           )}
                        </AnimatePresence>
                     </div>
 
                     <div className="space-y-6">
-                       <div className="p-8 bg-orange-500 rounded-[2.5rem] text-white overflow-hidden relative group">
-                          <Zap className="absolute top-0 right-0 -translate-y-1/3 translate-x-1/3 text-white/10 group-hover:scale-110 transition-transform" size={160} />
-                          <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60 mb-6">AI Efficiency Multiplier</h4>
-                          <div className="space-y-6 relative">
+                       <div className="p-7 neu-orange-btn rounded-[2rem] text-white overflow-hidden relative">
+                          <h4 className="text-xs font-bold text-white/85 mb-5">Document Scan Performance</h4>
+                          <div className="space-y-5 relative">
                              <div>
-                                <p className="text-3xl font-black italic tracking-tighter">98.4%</p>
-                                <p className="text-[10px] font-bold text-white/60 uppercase">Extraction Precision</p>
+                                <p className="text-3xl font-extrabold tabular-nums">98.4%</p>
+                                <p className="text-xs font-medium text-white/85">Extraction Precision</p>
                              </div>
                              <div>
-                                <p className="text-3xl font-black italic tracking-tighter">~1.2s</p>
-                                <p className="text-[10px] font-bold text-white/60 uppercase">Mean Scan Latency</p>
+                                <p className="text-3xl font-extrabold tabular-nums">~1.2s</p>
+                                <p className="text-xs font-medium text-white/85">Mean Scan Latency</p>
                              </div>
                           </div>
                        </div>
 
-                       <div className="p-8 bg-slate-50 border border-slate-100 rounded-[2.5rem]">
-                          <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6 flex items-center">
-                             <ShieldCheck className="mr-2" size={12} />
-                             Compliance Pulse
+                       <div className="p-7 neu-inset rounded-[2rem]">
+                          <h4 className="text-xs font-bold text-[#475569] mb-5 flex items-center">
+                             <ShieldCheck className="mr-2 text-[#EA580C]" size={14} />
+                             System Health
                           </h4>
-                          <div className="space-y-4">
+                          <div className="space-y-3.5 text-xs">
                              <div className="flex justify-between items-center">
-                                <span className="text-xs font-bold text-slate-600">Identity Checks</span>
-                                <span className="text-xs font-black text-emerald-500">NOMINAL</span>
+                                <span className="font-semibold text-[#1E293B]">Identity Checks</span>
+                                <span className="font-bold text-[#059669]">Active</span>
                              </div>
                              <div className="flex justify-between items-center">
-                                <span className="text-xs font-bold text-slate-600">Document Encryption</span>
-                                <span className="text-xs font-black text-emerald-500">ACTIVE</span>
+                                <span className="font-semibold text-[#1E293B]">Document Encryption</span>
+                                <span className="font-bold text-[#059669]">Enabled</span>
                              </div>
                              <div className="flex justify-between items-center">
-                                <span className="text-xs font-bold text-slate-600">API Health</span>
-                                <span className="text-xs font-black text-orange-500">99.9%</span>
+                                <span className="font-semibold text-[#1E293B]">API Health</span>
+                                <span className="font-bold text-[#EA580C] tabular-nums">99.9%</span>
                              </div>
                           </div>
                        </div>
@@ -1639,56 +1646,55 @@ export default function Admin() {
               </div>
 
               {/* Data Operations - CSV Backup */}
-              <div className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm relative overflow-hidden mt-12">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-full translate-x-1/2 -translate-y-1/2 blur-[80px] pointer-events-none" />
-                <div className="flex items-center space-x-3 mb-8 relative z-10">
-                  <div className="p-3 bg-emerald-100 text-emerald-600 rounded-2xl">
+              <div className="neu-surface p-8 md:p-10 rounded-[2.5rem] relative overflow-hidden">
+                <div className="flex items-center space-x-3 mb-8">
+                  <div className="p-3 neu-inset-sm text-[#059669] rounded-2xl">
                     <Database size={20} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-slate-800 tracking-tight">Data Backup & Export</h3>
-                    <p className="text-[11px] text-slate-400 font-medium font-mono">Download CSV snapshots of your database collections.</p>
+                    <h3 className="text-xl font-bold text-[#111827]">Data Backup & Export</h3>
+                    <p className="text-xs text-[#475569] font-medium">Download CSV snapshots of your database collections.</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
-                  <button onClick={() => handleExportCSV('Packages', packages)} className="bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 p-6 rounded-3xl transition-all flex flex-col items-center justify-center space-y-3 group text-center shadow-sm hover:shadow-md">
-                    <div className="p-3 bg-white rounded-2xl shadow-sm text-slate-400 group-hover:text-emerald-500 transition-colors">
-                      <Download size={24} />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <button onClick={() => handleExportCSV('Packages', packages)} className="neu-btn p-6 rounded-3xl flex flex-col items-center justify-center space-y-3 group text-center">
+                    <div className="p-3 neu-inset-sm rounded-2xl text-[#059669]">
+                      <Download size={22} />
                     </div>
                     <div>
-                      <div className="font-bold">Packages CSV</div>
-                      <div className="text-[10px] text-slate-400">{packages.length} records</div>
+                      <div className="font-bold text-sm text-[#111827]">Packages CSV</div>
+                      <div className="text-xs text-[#475569] tabular-nums">{packages.length} records</div>
                     </div>
                   </button>
 
-                  <button onClick={() => handleExportCSV('Bookings', bookings)} className="bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 p-6 rounded-3xl transition-all flex flex-col items-center justify-center space-y-3 group text-center shadow-sm hover:shadow-md">
-                    <div className="p-3 bg-white rounded-2xl shadow-sm text-slate-400 group-hover:text-emerald-500 transition-colors">
-                      <Download size={24} />
+                  <button onClick={() => handleExportCSV('Bookings', bookings)} className="neu-btn p-6 rounded-3xl flex flex-col items-center justify-center space-y-3 group text-center">
+                    <div className="p-3 neu-inset-sm rounded-2xl text-[#059669]">
+                      <Download size={22} />
                     </div>
                     <div>
-                      <div className="font-bold">Bookings CSV</div>
-                      <div className="text-[10px] text-slate-400">{bookings.length} records</div>
+                      <div className="font-bold text-sm text-[#111827]">Bookings CSV</div>
+                      <div className="text-xs text-[#475569] tabular-nums">{bookings.length} records</div>
                     </div>
                   </button>
 
-                  <button onClick={() => handleExportCSV('Blogs', blogs)} className="bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 p-6 rounded-3xl transition-all flex flex-col items-center justify-center space-y-3 group text-center shadow-sm hover:shadow-md">
-                    <div className="p-3 bg-white rounded-2xl shadow-sm text-slate-400 group-hover:text-emerald-500 transition-colors">
-                      <Download size={24} />
+                  <button onClick={() => handleExportCSV('Blogs', blogs)} className="neu-btn p-6 rounded-3xl flex flex-col items-center justify-center space-y-3 group text-center">
+                    <div className="p-3 neu-inset-sm rounded-2xl text-[#059669]">
+                      <Download size={22} />
                     </div>
                     <div>
-                      <div className="font-bold">Blogs/News CSV</div>
-                      <div className="text-[10px] text-slate-400">{blogs.length} records</div>
+                      <div className="font-bold text-sm text-[#111827]">Blogs/News CSV</div>
+                      <div className="text-xs text-[#475569] tabular-nums">{blogs.length} records</div>
                     </div>
                   </button>
 
-                  <button onClick={() => handleExportCSV('Visas', visaRequests)} className="bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 p-6 rounded-3xl transition-all flex flex-col items-center justify-center space-y-3 group text-center shadow-sm hover:shadow-md">
-                    <div className="p-3 bg-white rounded-2xl shadow-sm text-slate-400 group-hover:text-emerald-500 transition-colors">
-                      <Download size={24} />
+                  <button onClick={() => handleExportCSV('Visas', visaRequests)} className="neu-btn p-6 rounded-3xl flex flex-col items-center justify-center space-y-3 group text-center">
+                    <div className="p-3 neu-inset-sm rounded-2xl text-[#059669]">
+                      <Download size={22} />
                     </div>
                     <div>
-                      <div className="font-bold">Visas CSV</div>
-                      <div className="text-[10px] text-slate-400">{visaRequests.length} records</div>
+                      <div className="font-bold text-sm text-[#111827]">Visas CSV</div>
+                      <div className="text-xs text-[#475569] tabular-nums">{visaRequests.length} records</div>
                     </div>
                   </button>
                 </div>
@@ -1697,17 +1703,17 @@ export default function Admin() {
           )}
 
           {activeTab === 'bookings' && (
-            <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
-              <div className="p-10 border-b border-slate-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="neu-surface rounded-[2.5rem] overflow-hidden">
+              <div className="p-8 md:p-10 border-b border-slate-300/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                  <div>
-                    <h3 className="text-2xl font-bold">Fulfillment Center</h3>
-                    <p className="text-sm text-slate-400 font-medium">Review and process recent travel reservations.</p>
+                    <h3 className="text-2xl font-bold text-[#111827]">Fulfillment Center</h3>
+                    <p className="text-sm text-[#475569] font-medium">Review and process recent travel reservations.</p>
                  </div>
                  <div className="relative w-full md:w-80">
-                   <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                   <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569]" />
                    <input 
                      placeholder="Search ID, Passenger..." 
-                     className="pl-12 pr-4 py-4 bg-slate-50 rounded-2xl text-sm border-none outline-none focus:ring-2 focus:ring-orange-500/10 w-full transition-all"
+                     className="neu-inset pl-12 pr-4 py-3.5 rounded-2xl text-sm text-[#111827] placeholder:text-[#64748B] outline-none focus:ring-2 focus:ring-[#F97316]/30 w-full transition-all"
                      value={searchTerm}
                      onChange={(e) => setSearchTerm(e.target.value)}
                    />
@@ -1796,11 +1802,11 @@ export default function Admin() {
           )}
 
           {activeTab === 'packages' && (
-            <div className="space-y-10">
-               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-slate-100">
+            <div className="space-y-8">
+               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-slate-300/60">
                   <div>
-                    <h3 className="text-2xl font-bold">Catalog Architect</h3>
-                    <p className="text-sm text-slate-400 font-medium">Create and refine your travel offerings.</p>
+                    <h3 className="text-2xl font-extrabold text-[#111827]">Catalog Architect</h3>
+                    <p className="text-sm text-[#475569] font-medium">Create and refine your travel offerings.</p>
                   </div>
                   
                   <button 
@@ -1822,7 +1828,7 @@ export default function Admin() {
                       setEditorTab('essential');
                       setIsEditing(true);
                     }}
-                    className="flex items-center space-x-2 bg-orange-500 text-white px-6 py-4 rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/20 whitespace-nowrap w-full md:w-auto justify-center"
+                    className="neu-orange-btn flex items-center space-x-2 text-white px-7 py-3.5 rounded-full font-bold text-sm whitespace-nowrap w-full md:w-auto justify-center"
                   >
                     <Plus size={18} />
                     <span>New Listing</span>
@@ -1830,22 +1836,22 @@ export default function Admin() {
                </div>
 
                {/* Advanced Sorting & Filtering Panel */}
-               <div className="flex flex-col lg:flex-row gap-4 items-center justify-between bg-slate-50/50 p-4 rounded-[2rem] border border-slate-100">
+               <div className="neu-surface flex flex-col lg:flex-row gap-4 items-center justify-between p-4 rounded-[2rem]">
                   <div className="flex flex-col md:flex-row gap-3 w-full lg:w-auto flex-grow">
                      {/* Search Input */}
                      <div className="relative flex-grow max-w-md">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#475569] w-4 h-4" />
                         <input 
                            type="text" 
                            placeholder="Search packages & services..."
                            value={packageSearch}
                            onChange={(e) => setPackageSearch(e.target.value)}
-                           className="w-full pl-11 pr-10 py-3 bg-white border border-slate-100 rounded-xl text-xs font-semibold focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-slate-400"
+                           className="neu-inset w-full pl-11 pr-10 py-3 rounded-xl text-xs font-semibold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#F97316]/30 transition-all placeholder:text-[#64748B]"
                         />
                         {packageSearch && (
                            <button 
                               onClick={() => setPackageSearch('')}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#111827] p-1"
                            >
                               <X size={12} />
                            </button>
@@ -1857,7 +1863,7 @@ export default function Admin() {
                         <select 
                            value={packageTypeFilter}
                            onChange={(e) => setPackageTypeFilter(e.target.value)}
-                           className="w-full md:w-56 pl-4 pr-10 py-3 bg-white border border-slate-100 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500 appearance-none cursor-pointer"
+                           className="neu-inset w-full md:w-56 pl-4 pr-10 py-3 rounded-xl text-xs font-bold text-[#111827] focus:outline-none appearance-none cursor-pointer"
                         >
                            <option value="all">All Service Types</option>
                            <option value="umrah">Umrah Packages</option>
@@ -1869,34 +1875,34 @@ export default function Admin() {
                            <option value="study-abroad">Study Abroad</option>
                            <option value="corporate">Corporate Travels</option>
                         </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={14} />
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] pointer-events-none" size={14} />
                      </div>
                   </div>
 
                   {/* Sorting & Stats Info */}
                   <div className="flex items-center space-x-3 w-full lg:w-auto justify-end">
-                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">
+                     <span className="text-xs font-semibold text-[#475569] hidden sm:inline tabular-nums">
                         Showing {sortedPackages.length} of {packages.length}
                      </span>
                      
-                     <div className="flex items-center space-x-2 bg-white border border-slate-100 p-1.5 rounded-xl">
+                     <div className="neu-inset-sm flex items-center space-x-1 p-1 rounded-xl">
                        <button
                          onClick={() => setPackageViewMode('grid')}
-                         className={cn("p-1.5 rounded-lg transition-colors", packageViewMode === 'grid' ? "bg-slate-100 text-slate-800" : "text-slate-400 hover:text-slate-600")}
+                         className={cn("p-1.5 rounded-lg transition-colors", packageViewMode === 'grid' ? "neu-surface-sm text-[#111827]" : "text-[#475569]")}
                          title="Grid View"
                        >
                          <LayoutGrid size={16} />
                        </button>
                        <button
                          onClick={() => setPackageViewMode('list')}
-                         className={cn("p-1.5 rounded-lg transition-colors", packageViewMode === 'list' ? "bg-slate-100 text-slate-800" : "text-slate-400 hover:text-slate-600")}
+                         className={cn("p-1.5 rounded-lg transition-colors", packageViewMode === 'list' ? "neu-surface-sm text-[#111827]" : "text-[#475569]")}
                          title="List View"
                        >
                          <List size={16} />
                        </button>
                      </div>
 
-                     <div className="flex items-center space-x-2 bg-white border border-slate-100 p-1.5 rounded-xl">
+                     <div className="neu-inset-sm flex items-center space-x-2 p-1.5 rounded-xl">
                        <select 
                          value={`${packageSortField}-${packageSortOrder}`}
                          onChange={(e) => {
@@ -1904,7 +1910,7 @@ export default function Admin() {
                            setPackageSortField(field as any);
                            setPackageSortOrder(order as any);
                          }}
-                         className="bg-transparent border-none outline-none text-xs font-bold text-slate-600 px-3 pr-8 cursor-pointer appearance-none"
+                         className="bg-transparent border-none outline-none text-xs font-bold text-[#111827] px-2 pr-4 cursor-pointer appearance-none"
                        >
                          <option value="createdAt-desc">Newest First</option>
                          <option value="createdAt-asc">Oldest First</option>
@@ -1913,15 +1919,15 @@ export default function Admin() {
                          <option value="inventoryCount-desc">Inventory: High First</option>
                          <option value="inventoryCount-asc">Inventory: Low First</option>
                        </select>
-                       <div className="p-1.5 bg-slate-50 rounded-lg text-orange-500 shadow-sm">
+                       <div className="p-1.5 neu-surface-sm rounded-lg text-[#EA580C]">
                          <BarChart3 size={14} className={cn(packageSortOrder === 'desc' ? "rotate-0" : "rotate-180 transition-transform")} />
                        </div>
                      </div>
                   </div>
                </div>
 
-               {/* Visual Category Pills */}
-               <div className="flex overflow-x-auto pb-4 mb-4 gap-2 scrollbar-hide">
+               {/* Visual Category Filter Chips */}
+               <div className="flex overflow-x-auto pb-2 mb-2 gap-2.5 no-scrollbar">
                   {[
                     { id: 'all', label: 'All Packages' },
                     { id: 'umrah', label: 'Umrah' },
@@ -1937,10 +1943,10 @@ export default function Admin() {
                       key={cat.id}
                       onClick={() => setPackageTypeFilter(cat.id)}
                       className={cn(
-                        "whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm border",
+                        "whitespace-nowrap px-5 py-2.5 rounded-full text-xs font-bold transition-all shrink-0",
                         packageTypeFilter === cat.id
-                          ? "bg-orange-500 text-white border-orange-500 shadow-orange-500/20"
-                          : "bg-white text-slate-600 border-slate-100 hover:border-orange-200 hover:bg-orange-50"
+                          ? "neu-dark-panel text-white"
+                          : "neu-btn text-[#1E293B]"
                       )}
                     >
                       {cat.label}
@@ -1950,77 +1956,79 @@ export default function Admin() {
 
                <div className={cn(
                  packageViewMode === 'grid' 
-                   ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                   ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                    : "flex flex-col space-y-4"
                )}>
                   {sortedPackages.map((pkg) => (
                     <motion.div 
                       key={pkg.id} 
                       className={cn(
-                        "bg-white border border-slate-100 shadow-sm overflow-hidden group hover:border-orange-200 transition-all",
+                        "neu-surface overflow-hidden group transition-all",
                         packageViewMode === 'grid'
-                          ? "rounded-[2.5rem] flex flex-col"
-                          : "rounded-2xl flex flex-row items-stretch"
+                          ? "rounded-[2.25rem] flex flex-col"
+                          : "rounded-3xl flex flex-row items-stretch"
                       )}
                     >
                        <div className={cn(
-                         "bg-slate-100 relative shrink-0",
+                         "bg-slate-200 relative shrink-0",
                          packageViewMode === 'grid' ? "aspect-[16/10] w-full" : "w-48 aspect-square md:aspect-auto md:h-full"
                        )}>
-                          <img src={pkg.images[0]} className="w-full h-full object-cover" alt={pkg.title} />
-                          <div className="absolute top-4 left-4">
-                             <span className="px-3 py-1 bg-white/90 backdrop-blur-md rounded-lg text-[10px] font-black uppercase text-slate-900 tracking-tighter">
+                          <img src={pkg.images[0]} className="w-full h-full object-cover" alt={pkg.title} referrerPolicy="no-referrer" />
+                          <div className="absolute top-3 left-3">
+                             <span className="px-3 py-1 bg-[#111827]/85 backdrop-blur-md rounded-full text-[10px] font-bold uppercase text-white">
                                {pkg.type}
                              </span>
                           </div>
-                          <div className="absolute top-4 right-4 flex space-x-2">
+                          <div className="absolute top-3 right-3 flex space-x-2">
                              <button 
                                onClick={() => {
                                  setCurrentPackage(pkg);
                                  setEditorTab('essential');
                                  setIsEditing(true);
                                }}
-                               className="p-2 bg-white rounded-lg text-slate-400 hover:text-sky-500 transition-colors shadow-sm"
+                               aria-label="Edit package"
+                               className="p-2 bg-white/95 rounded-xl text-[#1E293B] hover:text-[#EA580C] transition-colors shadow-sm"
                              >
-                               <Edit3 size={16} />
+                               <Edit3 size={15} />
                              </button>
                              <button 
                                onClick={() => handleDeletePackage(pkg.id)}
-                               className="p-2 bg-white rounded-lg text-slate-400 hover:text-rose-500 transition-colors shadow-sm"
+                               aria-label="Delete package"
+                               className="p-2 bg-white/95 rounded-xl text-[#1E293B] hover:text-rose-600 transition-colors shadow-sm"
                              >
-                               <Trash2 size={16} />
+                               <Trash2 size={15} />
                              </button>
                           </div>
                        </div>
-                       <div className={cn("flex-grow flex flex-col justify-center", packageViewMode === 'grid' ? "p-8" : "p-6")}>
-                          <p className="text-[10px] font-bold text-orange-500 uppercase tracking-[0.2em] mb-2">{pkg.category}</p>
-                          <h4 className="text-lg font-bold text-slate-900 mb-2">{pkg.title}</h4>
-                          <p className="text-xs text-slate-400 line-clamp-2 font-medium leading-relaxed">{pkg.description}</p>
+                       <div className={cn("flex-grow flex flex-col justify-center", packageViewMode === 'grid' ? "p-6" : "p-6")}>
+                          <p className="text-xs font-bold text-[#EA580C] mb-1">{pkg.category}</p>
+                          <h4 className="text-lg font-bold text-[#111827] mb-1.5 line-clamp-1">{pkg.title}</h4>
+                          <p className="text-xs text-[#475569] line-clamp-2 font-medium leading-relaxed">{pkg.description}</p>
                           
-                          <div className="mt-6 flex flex-wrap gap-2">
+                          <div className="mt-4 flex flex-wrap gap-2">
                              <button 
                                onClick={() => handleGenerateItinerary(pkg)}
-                               className="flex items-center space-x-2 px-3 py-1.5 bg-orange-50 text-orange-600 rounded-lg text-[10px] font-bold hover:bg-orange-100 transition-all uppercase tracking-widest"
+                               className="neu-btn flex items-center space-x-1.5 px-3.5 py-2 text-[#EA580C] rounded-full text-xs font-bold"
                              >
                                <Sparkles size={12} />
                                <span>AI Itinerary</span>
                              </button>
                              {pkg.itinerary && typeof pkg.itinerary === 'string' && (
-                               <div className="flex items-center space-x-1 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-[10px] font-bold uppercase tracking-widest">
-                                  <CheckCircle2 size={12} />
-                                  <span>Generated</span>
+                               <div className="flex items-center space-x-1 px-3 py-1.5 text-[#059669] text-xs font-bold">
+                                  <CheckCircle2 size={13} />
+                                  <span>Ready</span>
                                </div>
                              )}
                           </div>
                        </div>
-                       <div className={cn("flex justify-between items-center bg-slate-50/30", packageViewMode === 'grid' ? "p-8 pt-0" : "p-6 shrink-0 md:w-48 md:flex-col md:justify-center md:items-start md:border-l md:border-slate-100")}>
+                       <div className={cn("flex justify-between items-center border-t border-slate-300/50", packageViewMode === 'grid' ? "px-6 py-4" : "p-6 shrink-0 md:w-48 md:flex-col md:justify-center md:items-start md:border-t-0 md:border-l")}>
                           <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Inventory</p>
-                            <p className="font-bold text-slate-900">{pkg.inventoryCount}</p>
+                            <p className="text-xs font-semibold text-[#475569]">Inventory</p>
+                            <p className="font-bold text-[#111827] tabular-nums">{pkg.inventoryCount}</p>
                           </div>
-                          <div className="text-right">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Starting Price</p>
-                            <p className="font-black text-orange-500">{formatCurrency(pkg.price)}</p>
+                          <div className="text-right md:text-left">
+                            <p className="text-xs font-semibold text-[#475569]">Price</p>
+                            <p className="font-extrabold text-[#EA580C] tabular-nums">{formatCurrency(pkg.price)}</p>
                           </div>
                        </div>
                     </motion.div>
@@ -2042,10 +2050,10 @@ export default function Admin() {
           )}
 
           {activeTab === 'users' && (
-            <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
-               <div className="p-10 border-b border-slate-50">
-                  <h3 className="text-2xl font-bold">Identity Vault</h3>
-                  <p className="text-sm text-slate-400 font-medium">Directory of all registered travelers and administrators.</p>
+            <div className="neu-surface rounded-[2.5rem] overflow-hidden">
+               <div className="p-8 md:p-10 border-b border-slate-300/50">
+                  <h3 className="text-2xl font-bold text-[#111827]">Identity Vault</h3>
+                  <p className="text-sm text-[#475569] font-medium">Directory of all registered travelers and administrators.</p>
                </div>
                <div className="overflow-x-auto">
                  <table className="w-full text-left">
@@ -2138,52 +2146,53 @@ export default function Admin() {
           )}
 
           {activeTab === 'reviews' && (
-            <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
-               <div className="p-10 border-b border-slate-50">
-                  <h3 className="text-2xl font-bold">Feedback Intelligence</h3>
-                  <p className="text-sm text-slate-400 font-medium">Monitoring traveler sentiments and service quality audits.</p>
+            <div className="neu-surface rounded-[2.5rem] overflow-hidden">
+               <div className="p-8 md:p-10 border-b border-slate-300/50">
+                  <h3 className="text-2xl font-bold text-[#111827]">Feedback Intelligence</h3>
+                  <p className="text-sm text-[#475569] font-medium">Monitoring traveler reviews and service quality.</p>
                </div>
                <div className="overflow-x-auto">
                  <table className="w-full text-left">
-                    <thead className="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <thead className="bg-[#DFE6EE]/70 text-xs font-bold text-[#475569]">
                        <tr>
-                          <th className="px-10 py-6">Customer</th>
-                          <th className="px-10 py-6">Intelligence context</th>
-                          <th className="px-10 py-6">Sentiment Data</th>
-                          <th className="px-10 py-6">Actions</th>
+                          <th className="px-8 py-5">Customer</th>
+                          <th className="px-8 py-5">Package</th>
+                          <th className="px-8 py-5">Rating & Review</th>
+                          <th className="px-8 py-5">Actions</th>
                        </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-slate-300/40">
                        {reviews.map(review => (
-                         <tr key={review.id} className="hover:bg-slate-50/30 transition-colors">
-                            <td className="px-10 py-8">
-                               <div className="font-bold text-slate-900">{review.userName}</div>
-                               <div className="text-xs text-slate-400 font-medium">{review.userEmail}</div>
+                         <tr key={review.id} className="hover:bg-white/30 transition-colors">
+                            <td className="px-8 py-6">
+                               <div className="font-bold text-[#111827]">{review.userName}</div>
+                               <div className="text-xs text-[#475569] font-medium">{review.userEmail}</div>
                             </td>
-                            <td className="px-10 py-8">
-                               <div className="flex items-center space-x-2 text-slate-900 font-bold text-sm mb-1">
-                                  <Package size={14} className="text-orange-500" />
+                            <td className="px-8 py-6">
+                               <div className="flex items-center space-x-2 text-[#111827] font-bold text-sm mb-1">
+                                  <Package size={14} className="text-[#EA580C]" />
                                   <span>{review.packageName}</span>
                                 </div>
-                                <div className="text-[10px] text-slate-400 font-mono italic">Submitted: {new Date(review.createdAt).toLocaleDateString()}</div>
+                                <div className="text-xs text-[#475569] tabular-nums">{new Date(review.createdAt).toLocaleDateString()}</div>
                             </td>
-                            <td className="px-10 py-8 lg:max-w-md">
+                            <td className="px-8 py-6 lg:max-w-md">
                                <div className="flex items-center space-x-1 mb-2">
                                   {[...Array(5)].map((_, i) => (
                                     <Star 
                                       key={i} 
-                                      size={12} 
-                                      className={cn(i < review.rating ? "text-amber-400 fill-amber-400" : "text-slate-200")} 
+                                      size={13} 
+                                      className={cn(i < review.rating ? "text-amber-500 fill-amber-500" : "text-slate-300")} 
                                     />
                                   ))}
-                                  <span className="text-xs font-black text-slate-900 ml-2">{review.rating}.0</span>
+                                  <span className="text-xs font-bold text-[#111827] ml-2 tabular-nums">{review.rating}.0</span>
                                </div>
-                               <p className="text-xs text-slate-500 font-medium leading-relaxed italic">"{review.comment}"</p>
+                               <p className="text-xs text-[#475569] font-medium leading-relaxed">"{review.comment}"</p>
                             </td>
-                            <td className="px-10 py-8">
+                            <td className="px-8 py-6">
                                <button 
                                  onClick={() => handleDeleteReview(review.id)}
-                                 className="p-3 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                                 aria-label="Delete review"
+                                 className="neu-btn p-2.5 text-[#475569] hover:text-rose-600 rounded-xl"
                                >
                                  <Trash2 size={16} />
                                </button>
@@ -2192,12 +2201,12 @@ export default function Admin() {
                        ))}
                        {reviews.length === 0 && (
                          <tr>
-                            <td colSpan={4} className="px-10 py-24 text-center">
-                               <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-200">
-                                  <MessageSquare size={40} />
+                            <td colSpan={4} className="px-10 py-20 text-center">
+                               <div className="w-16 h-16 neu-inset-sm rounded-full flex items-center justify-center mx-auto mb-4 text-[#475569]">
+                                  <MessageSquare size={30} />
                                </div>
-                               <h3 className="text-xl font-bold text-slate-400">No signals detected</h3>
-                               <p className="text-slate-300 text-sm">Traveler feedback threads will appear here upon submission.</p>
+                               <h3 className="text-lg font-bold text-[#111827]">No reviews yet</h3>
+                               <p className="text-[#475569] text-sm">Customer feedback will appear here once submitted.</p>
                             </td>
                          </tr>
                        )}
@@ -2208,15 +2217,15 @@ export default function Admin() {
           )}
 
           {activeTab === 'visas' && (
-            <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
-               <div className="p-10 border-b border-slate-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="neu-surface rounded-[2.5rem] overflow-hidden">
+               <div className="p-8 md:p-10 border-b border-slate-300/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                   <div>
-                     <h3 className="text-2xl font-bold">Visa Surveillance</h3>
-                     <p className="text-sm text-slate-400 font-medium">Global tracking of entry permit requests and approval statuses.</p>
+                     <h3 className="text-2xl font-bold text-[#111827]">Visa Surveillance</h3>
+                     <p className="text-sm text-[#475569] font-medium">Manage entry permit requests and approval statuses.</p>
                   </div>
                   <button 
                     onClick={() => setIsCreatingVisa(true)}
-                    className="flex items-center space-x-2 bg-orange-500 text-white px-6 py-4 rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/20 whitespace-nowrap"
+                    className="neu-orange-btn flex items-center space-x-2 text-white px-7 py-3.5 rounded-full font-bold text-sm whitespace-nowrap shrink-0"
                   >
                     <Plus size={18} />
                     <span>New Visa Request</span>
@@ -2224,70 +2233,112 @@ export default function Admin() {
                </div>
                <div className="overflow-x-auto">
                  <table className="w-full text-left">
-                    <thead className="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <thead className="bg-[#DFE6EE]/70 text-xs font-bold text-[#475569]">
                        <tr>
-                          <th className="px-10 py-6">Applicant</th>
-                          <th className="px-10 py-6">Permit Type</th>
-                          <th className="px-10 py-6">Documentation</th>
-                          <th className="px-10 py-6">Current Cycle</th>
-                          <th className="px-10 py-6">Command</th>
+                          <th className="px-8 py-5">Applicant</th>
+                          <th className="px-8 py-5">Permit Type</th>
+                          <th className="px-8 py-5">Documentation</th>
+                          <th className="px-8 py-5">Status</th>
+                          <th className="px-8 py-5">Update</th>
                        </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-slate-300/40">
                        {visaRequests.map(visa => {
                          const user = users.find(u => u.uid === visa.userId);
+                         const docEval = evaluateVisaDocuments(visa.visaType, {
+                           passportCopyUrl: visa.passportCopyUrl || user?.passportCopyUrl,
+                           photoWhiteBgUrl: visa.photoWhiteBgUrl || user?.photoWhiteBgUrl,
+                           idCardUrl: visa.idCardUrl || user?.idCardUrl,
+                           vaccinationCertUrl: visa.vaccinationCertUrl || user?.vaccinationCertUrl,
+                           bankStatementUrl: visa.bankStatementUrl || user?.bankStatementUrl,
+                           employmentLetterUrl: visa.employmentLetterUrl || user?.employmentLetterUrl,
+                           educationDegreeUrl: visa.educationDegreeUrl || user?.educationDegreeUrl,
+                         });
+                         const attachedDocs = [...docEval.requiredSpecs, ...docEval.optionalSpecs].filter(d => d.uploaded && d.url);
+
                          return (
-                           <tr key={visa.id} className="hover:bg-slate-50/30 transition-colors">
-                              <td className="px-10 py-8">
-                                 <div className="font-bold text-slate-900">{visa.applicantName || user?.displayName || 'Unknown Applicant'}</div>
-                                 <div className="text-xs text-slate-500 font-mono mt-0.5">{visa.applicantEmail || user?.email || 'N/A'}</div>
-                                 <div className="text-xs text-orange-600 font-bold font-mono mt-0.5">{visa.applicantPhone || user?.phoneNumber || 'N/A'}</div>
+                           <tr key={visa.id} className="hover:bg-white/30 transition-colors">
+                              <td className="px-8 py-6">
+                                 <div className="font-bold text-[#111827]">{visa.applicantName || user?.displayName || 'Unknown Applicant'}</div>
+                                 <div className="text-xs text-[#475569] mt-0.5">{visa.applicantEmail || user?.email || 'N/A'}</div>
+                                 <div className="text-xs text-[#EA580C] font-bold tabular-nums mt-0.5">{visa.applicantPhone || user?.phoneNumber || 'N/A'}</div>
+                                 {visa.passportNumber && (
+                                   <div className="text-[11px] font-semibold text-slate-600 mt-0.5">PP: {visa.passportNumber}</div>
+                                 )}
                               </td>
-                              <td className="px-10 py-8">
-                                 <div className="font-bold text-slate-900">{visa.visaType}</div>
-                                 <div className="text-[10px] text-slate-400 uppercase font-mono mt-1">Submitted: {new Date(visa.submissionDate).toLocaleDateString()}</div>
+                              <td className="px-8 py-6">
+                                 <div className="flex flex-wrap items-center gap-1.5">
+                                   <span className="font-bold text-[#111827]">{visa.visaType}</span>
+                                   {docEval.config.priority === 'high' && (
+                                     <span className="px-2 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10px] font-extrabold uppercase">
+                                       Priority
+                                     </span>
+                                   )}
+                                 </div>
+                                 {visa.visaDuration && (
+                                   <div className="text-xs font-semibold text-slate-600 mt-0.5">{visa.visaDuration}</div>
+                                 )}
+                                 <div className="text-xs text-[#475569] mt-0.5 tabular-nums">{new Date(visa.submissionDate).toLocaleDateString()}</div>
                                  {visa.notes && (
-                                   <div className="text-[11px] text-slate-500 italic bg-slate-50 border border-slate-100 p-2 rounded-xl mt-2 max-w-xs leading-relaxed">
+                                   <div className="text-xs text-[#475569] neu-inset-sm p-2.5 rounded-xl mt-2 max-w-xs leading-relaxed">
                                      Notes: {visa.notes}
                                    </div>
                                  )}
                               </td>
-                              <td className="px-10 py-8">
-                                 {visa.passportCopyUrl ? (
-                                   <a 
-                                     href={visa.passportCopyUrl} 
-                                     target="_blank" 
-                                     rel="noreferrer"
-                                     className="flex items-center space-x-2 text-orange-500 hover:text-orange-600 transition-colors"
-                                   >
-                                     <FileText size={16} />
-                                     <span className="text-xs font-bold font-mono">VIEW PASSPORT</span>
-                                   </a>
-                                 ) : (
-                                   <span className="text-xs text-slate-300 italic">No document</span>
-                                 )}
+                              <td className="px-8 py-6">
+                                 <div className="space-y-1.5">
+                                   <span className={cn(
+                                     "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase",
+                                     docEval.isComplete ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                                   )}>
+                                     {docEval.isComplete ? 'All Required Attached' : `Missing ${docEval.missingRequired.length} Required`}
+                                   </span>
+                                   {attachedDocs.length > 0 ? (
+                                     <div className="flex flex-wrap gap-2">
+                                       {attachedDocs.map((docItem) => (
+                                         <a
+                                           key={docItem.key}
+                                           href={docItem.url}
+                                           target="_blank"
+                                           rel="noreferrer"
+                                           className="inline-flex items-center space-x-1 text-[#EA580C] hover:underline font-bold text-xs"
+                                         >
+                                           <FileText size={12} />
+                                           <span>{docItem.shortLabel}</span>
+                                         </a>
+                                       ))}
+                                     </div>
+                                   ) : (
+                                     <div className="text-xs text-[#64748B] italic">No documents uploaded yet</div>
+                                   )}
+                                   {!docEval.isComplete && (
+                                     <div className="text-[11px] text-amber-800 font-semibold max-w-xs">
+                                       Pending: {docEval.missingRequired.map((m) => m.shortLabel).join(', ')}
+                                     </div>
+                                   )}
+                                 </div>
                               </td>
-                              <td className="px-10 py-8">
+                              <td className="px-8 py-6">
                                  <span className={cn(
-                                   "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest",
-                                   visa.status === 'approved' ? "bg-emerald-100 text-emerald-700" :
-                                   visa.status === 'rejected' ? "bg-rose-100 text-rose-700" :
-                                   visa.status === 'processing' ? "bg-sky-100 text-sky-700" :
-                                   "bg-amber-100 text-amber-700"
+                                   "px-3 py-1 rounded-full text-xs font-bold capitalize",
+                                   visa.status === 'approved' ? "bg-emerald-100 text-emerald-800" :
+                                   visa.status === 'rejected' ? "bg-rose-100 text-rose-800" :
+                                   visa.status === 'processing' ? "bg-sky-100 text-sky-800" :
+                                   "bg-amber-100 text-amber-800"
                                  )}>
                                    {visa.status}
                                  </span>
                               </td>
-                              <td className="px-10 py-8">
+                              <td className="px-8 py-6">
                                  <select 
-                                   className="bg-slate-50 border border-slate-100 rounded-xl text-[10px] font-black uppercase tracking-widest px-3 py-2 outline-none focus:border-orange-500 appearance-none transition-all"
+                                   className="neu-inset rounded-xl text-xs font-bold text-[#111827] px-3 py-2 outline-none"
                                    value={visa.status}
                                    onChange={(e) => handleVisaStatusUpdate(visa.id, e.target.value)}
                                  >
-                                    <option value="pending">PENDING</option>
-                                    <option value="processing">PROcessing</option>
-                                    <option value="approved">APPROVED</option>
-                                    <option value="rejected">REJECTED</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="processing">Processing</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
                                  </select>
                               </td>
                            </tr>
@@ -2295,7 +2346,7 @@ export default function Admin() {
                        })}
                        {visaRequests.length === 0 && (
                          <tr>
-                           <td colSpan={5} className="px-10 py-20 text-center text-slate-400 font-medium">No visa requests in the system.</td>
+                           <td colSpan={5} className="px-10 py-16 text-center text-[#475569] font-medium">No visa requests in the system.</td>
                          </tr>
                        )}
                     </tbody>
@@ -2305,18 +2356,18 @@ export default function Admin() {
           )}
 
           {activeTab === 'chat' && (
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 h-[600px]">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-[600px]">
               {/* Chat List */}
-              <div className="md:col-span-4 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col">
-                <div className="p-6 border-b border-slate-50 shrink-0">
-                  <h3 className="text-lg font-bold">Active Sessions</h3>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Customer Support Feed</p>
+              <div className="md:col-span-4 neu-surface rounded-[2.5rem] overflow-hidden flex flex-col">
+                <div className="p-6 border-b border-slate-300/50 shrink-0">
+                  <h3 className="text-lg font-bold text-[#111827]">Active Sessions</h3>
+                  <p className="text-xs text-[#475569] font-medium">Customer support feed</p>
                 </div>
                 <div className="flex-grow overflow-y-auto custom-scrollbar">
                   {chatSessions.length === 0 ? (
-                    <div className="p-10 text-center text-slate-400">
-                      <MessageSquare className="mx-auto mb-4 opacity-20" size={32} />
-                      <p className="text-xs font-bold uppercase tracking-widest">No active sessions</p>
+                    <div className="p-10 text-center text-[#475569]">
+                      <MessageSquare className="mx-auto mb-3 opacity-40" size={32} />
+                      <p className="text-xs font-bold">No active sessions</p>
                     </div>
                   ) : (
                     chatSessions.map((session) => (
@@ -2324,22 +2375,22 @@ export default function Admin() {
                         key={session.id}
                         onClick={() => setSelectedChat(session)}
                         className={cn(
-                          "w-full p-6 text-left border-b border-slate-50 transition-all hover:bg-slate-50 flex items-start space-x-4",
-                          selectedChat?.id === session.id ? "bg-orange-50 border-l-4 border-l-orange-500" : ""
+                          "w-full p-5 text-left border-b border-slate-300/40 transition-all hover:bg-white/40 flex items-start space-x-3",
+                          selectedChat?.id === session.id ? "bg-[#F97316]/10" : ""
                         )}
                       >
-                        <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 shrink-0 font-bold">
+                        <div className="w-10 h-10 neu-inset-sm rounded-xl flex items-center justify-center text-[#111827] shrink-0 font-bold">
                           {session.userName.charAt(0)}
                         </div>
                         <div className="min-w-0 flex-grow">
                           <div className="flex justify-between items-start mb-1">
-                            <span className="font-bold text-sm truncate">{session.userName}</span>
+                            <span className="font-bold text-sm text-[#111827] truncate">{session.userName}</span>
                             {session.unreadCount > 0 && (
-                              <span className="w-2 h-2 bg-orange-500 rounded-full" />
+                              <span className="w-2 h-2 bg-[#F97316] rounded-full shrink-0" />
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 truncate">{session.lastMessage}</p>
-                          <p className="text-[8px] text-slate-300 mt-2 font-bold uppercase tracking-widest">
+                          <p className="text-xs text-[#475569] truncate">{session.lastMessage}</p>
+                          <p className="text-[11px] text-[#64748B] mt-1 tabular-nums">
                             {session.updatedAt ? new Date(session.updatedAt.toDate()).toLocaleTimeString() : ''}
                           </p>
                         </div>
@@ -2350,28 +2401,25 @@ export default function Admin() {
               </div>
 
               {/* Chat View */}
-              <div className="md:col-span-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+              <div className="md:col-span-8 neu-surface rounded-[2.5rem] overflow-hidden flex flex-col">
                 {selectedChat ? (
                   <>
-                    <div className="p-6 border-b border-slate-50 flex justify-between items-center bg-slate-900 text-white shrink-0">
+                    <div className="p-5 flex justify-between items-center neu-dark-panel text-white shrink-0">
                       <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center text-white font-bold">
+                        <div className="w-9 h-9 neu-dark-card rounded-xl flex items-center justify-center text-white font-bold">
                           {selectedChat.userName.charAt(0)}
                         </div>
                         <div>
                           <h4 className="font-bold text-sm">{selectedChat.userName}</h4>
-                          <p className="text-[10px] text-white/40 uppercase tracking-widest">Level 1 Support Thread</p>
+                          <p className="text-xs text-slate-300">Support Thread</p>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-2 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full uppercase tracking-widest">
-                        <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                        <span>Live Session</span>
-                      </div>
+                      <span className="text-xs font-bold text-emerald-400">Live Session</span>
                     </div>
 
                     <div 
                       ref={chatScrollRef}
-                      className="flex-grow p-8 overflow-y-auto space-y-6 bg-slate-50/50 custom-scrollbar"
+                      className="flex-grow p-6 overflow-y-auto space-y-5 custom-scrollbar"
                     >
                       {chatMessages.map((msg, i) => (
                         <div key={msg.id || i} className={cn(
@@ -2379,32 +2427,33 @@ export default function Admin() {
                           msg.isAdmin ? "ml-auto items-end" : "mr-auto items-start"
                         )}>
                           <div className={cn(
-                            "px-5 py-3 rounded-2xl text-sm font-medium shadow-sm",
-                            msg.isAdmin ? "bg-slate-900 text-white rounded-br-none" : "bg-white text-slate-900 rounded-bl-none border border-slate-100"
+                            "px-5 py-3 rounded-2xl text-sm font-medium",
+                            msg.isAdmin ? "neu-dark-panel text-white rounded-br-none" : "neu-surface-sm text-[#111827] rounded-bl-none"
                           )}>
                             {msg.text}
                           </div>
-                          <span className="text-[8px] font-bold text-slate-300 mt-1 uppercase tracking-widest">
+                          <span className="text-[11px] font-medium text-[#64748B] mt-1 tabular-nums">
                             {msg.timestamp ? new Date(msg.timestamp.toDate()).toLocaleTimeString() : 'Sending...'}
                           </span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="p-6 bg-white border-t border-slate-50 shrink-0">
-                      <div className="flex items-center space-x-4">
+                    <div className="p-5 border-t border-slate-300/50 shrink-0">
+                      <div className="flex items-center space-x-3">
                         <input
                           type="text"
                           value={chatInput}
                           onChange={(e) => setChatInput(e.target.value)}
                           onKeyPress={(e) => e.key === 'Enter' && handleSendChatMessage()}
-                          placeholder="Command input console..."
-                          className="flex-grow bg-slate-50 border-none rounded-2xl px-6 py-4 outline-none focus:ring-2 focus:ring-orange-500/10 text-sm font-medium"
+                          placeholder="Write a reply..."
+                          className="neu-inset flex-grow rounded-full px-6 py-3.5 outline-none text-sm font-medium text-[#111827] placeholder:text-[#64748B]"
                         />
                         <button
                           onClick={handleSendChatMessage}
                           disabled={!chatInput.trim()}
-                          className="p-4 bg-orange-500 text-white rounded-2xl hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/20 disabled:opacity-50"
+                          aria-label="Send message"
+                          className="neu-orange-btn p-3.5 text-white rounded-full disabled:opacity-50"
                         >
                           <ChevronRight size={20} />
                         </button>
@@ -2412,9 +2461,9 @@ export default function Admin() {
                     </div>
                   </>
                 ) : (
-                  <div className="flex-grow flex flex-col items-center justify-center text-slate-300">
-                    <MessageSquare size={48} className="mb-4 opacity-10" />
-                    <p className="text-xs font-bold uppercase tracking-widest">Select a terminal to engage support</p>
+                  <div className="flex-grow flex flex-col items-center justify-center text-[#475569]">
+                    <MessageSquare size={44} className="mb-3 opacity-30" />
+                    <p className="text-sm font-bold text-[#111827]">Select a conversation to reply</p>
                   </div>
                 )}
               </div>
@@ -2424,42 +2473,42 @@ export default function Admin() {
           {activeTab === 'media' && <MediaManager />}
           {activeTab === 'universities' && <UniversitiesManager />}
           {activeTab === 'blogs' && (
-            <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden">
-               <div className="p-10 border-b border-slate-50 flex justify-between items-center">
+            <div className="neu-surface rounded-[2.5rem] overflow-hidden">
+               <div className="p-8 md:p-10 border-b border-slate-300/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
-                    <h3 className="text-2xl font-bold">News & Blog Manager</h3>
-                    <p className="text-sm text-slate-400 font-medium">Manage and publish news and blog content.</p>
+                    <h3 className="text-2xl font-bold text-[#111827]">News & Blog Manager</h3>
+                    <p className="text-sm text-[#475569] font-medium">Manage and publish news and travel blog articles.</p>
                   </div>
                   <button 
                     onClick={() => {
                         setCurrentBlog({ title: '', excerpt: '', content: '', date: new Date().toLocaleDateString(), readTime: '5 min read', category: 'General', type: 'blog' });
                         setIsEditingBlog(true);
                     }}
-                    className="flex items-center space-x-2 bg-orange-500 text-white px-6 py-4 rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/20"
+                    className="neu-orange-btn flex items-center space-x-2 text-white px-7 py-3.5 rounded-full font-bold text-sm whitespace-nowrap shrink-0"
                   >
                     <Plus size={18} />
-                    <span>Create Blog</span>
+                    <span>Create Post</span>
                   </button>
                </div>
                <div className="overflow-x-auto">
                  <table className="w-full text-left">
-                    <thead className="bg-slate-50/50 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <thead className="bg-[#DFE6EE]/70 text-xs font-bold text-[#475569]">
                        <tr>
-                          <th className="px-10 py-6">Title</th>
-                          <th className="px-10 py-6">Category</th>
-                          <th className="px-10 py-6">Date</th>
-                          <th className="px-10 py-6">Actions</th>
+                          <th className="px-8 py-5">Title</th>
+                          <th className="px-8 py-5">Category</th>
+                          <th className="px-8 py-5">Date</th>
+                          <th className="px-8 py-5">Actions</th>
                        </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-slate-300/40">
                        {blogs.map(blog => (
-                         <tr key={blog.id}>
-                            <td className="px-10 py-8 font-bold text-slate-900">{blog.title}</td>
-                            <td className="px-10 py-8 text-xs font-bold text-slate-500">{blog.category}</td>
-                            <td className="px-10 py-8 text-xs font-bold text-slate-400">{blog.date}</td>
-                            <td className="px-10 py-8 flex items-center">
-                               <button onClick={() => { setCurrentBlog(blog); setIsEditingBlog(true); }} className="text-slate-400 hover:text-orange-500 mr-4"><Edit3 size={16} /></button>
-                               <button onClick={async () => { if(confirm('Are you sure?')) await deleteDoc(doc(db, 'blogs', blog.id)); }} className="text-slate-400 hover:text-rose-500"><Trash2 size={16} /></button>
+                         <tr key={blog.id} className="hover:bg-white/30 transition-colors">
+                            <td className="px-8 py-6 font-bold text-[#111827]">{blog.title}</td>
+                            <td className="px-8 py-6 text-xs font-bold text-[#475569]">{blog.category}</td>
+                            <td className="px-8 py-6 text-xs font-medium text-[#475569] tabular-nums">{blog.date}</td>
+                            <td className="px-8 py-6 flex items-center space-x-3">
+                               <button onClick={() => { setCurrentBlog(blog); setIsEditingBlog(true); }} aria-label="Edit post" className="neu-btn p-2.5 rounded-xl text-[#475569] hover:text-[#EA580C]"><Edit3 size={15} /></button>
+                               <button onClick={async () => { if(confirm('Are you sure?')) await deleteDoc(doc(db, 'blogs', blog.id)); }} aria-label="Delete post" className="neu-btn p-2.5 rounded-xl text-[#475569] hover:text-rose-600"><Trash2 size={15} /></button>
                             </td>
                          </tr>
                        ))}
@@ -2470,32 +2519,30 @@ export default function Admin() {
           )}
 
           {activeTab === 'sheets' && (
-            <div className="space-y-10">
+            <div className="space-y-8">
               {/* Sheets Dashboard Card */}
-              <div className="bg-slate-950 text-white rounded-[3rem] p-10 relative overflow-hidden group shadow-2xl">
-                <div className="absolute -inset-10 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 blur-3xl opacity-50 group-hover:opacity-75 transition-all duration-1000" />
-                
+              <div className="neu-dark-panel text-white rounded-[2.5rem] p-8 md:p-10 relative overflow-hidden">
                 <div className="relative flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
                   <div>
-                    <span className="px-4 py-1.5 bg-emerald-500/10 text-emerald-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-500/20">
-                      Google Workspace Core
+                    <span className="text-xs font-bold text-emerald-400">
+                      Google Workspace Sync
                     </span>
-                    <h2 className="text-4xl font-bold mt-4 tracking-tight">Google Sheets Operations Panel</h2>
-                    <p className="text-slate-400 text-sm mt-2 max-w-xl font-medium leading-relaxed">
-                      Sync live system databases—bookings, Visa requests, package catalogues, and financial summary sheets—instantly to one central Google Sheet document.
+                    <h2 className="text-3xl font-extrabold mt-2 tracking-tight">Google Sheets Operations Panel</h2>
+                    <p className="text-slate-300 text-sm mt-2 max-w-xl font-medium leading-relaxed">
+                      Sync live bookings, visa requests, package catalogues, and financial summary sheets directly to your Google Sheet.
                     </p>
                   </div>
                   
                   <div className="shrink-0 flex items-center space-x-3">
                     {sheetsAuthorized ? (
                       <div className="flex items-center space-x-3">
-                        <span className="px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-2xl text-xs font-bold flex items-center space-x-1.5 border border-emerald-500/10">
+                        <span className="px-4 py-2 neu-dark-card text-emerald-400 rounded-full text-xs font-bold flex items-center space-x-1.5">
                           <CheckCircle2 size={14} />
                           <span>Connected</span>
                         </span>
                         <button 
                           onClick={handleDisconnectSheets}
-                          className="px-6 py-4 bg-white/5 text-rose-400 rounded-2xl text-xs font-bold hover:bg-rose-500/10 hover:text-rose-300 transition-all border border-white/5"
+                          className="neu-dark-card px-6 py-3 text-rose-400 rounded-full text-xs font-bold hover:text-rose-300 transition-all"
                         >
                           Revoke
                         </button>
@@ -2504,9 +2551,9 @@ export default function Admin() {
                       <button 
                         onClick={handleAuthorizeSheets}
                         disabled={isAuthorizingSheets}
-                        className="px-8 py-5 bg-emerald-555 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-[1.5rem] text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-emerald-500/20 hover:from-emerald-600 hover:to-teal-600 transition-all hover:-translate-y-0.5"
+                        className="px-7 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-full text-xs font-bold shadow-lg whitespace-nowrap shrink-0"
                       >
-                        {isAuthorizingSheets ? 'Authorizing...' : 'Connect Admin Google Account'}
+                        {isAuthorizingSheets ? 'Authorizing...' : 'Connect Google Account'}
                       </button>
                     )}
                   </div>
@@ -2516,27 +2563,27 @@ export default function Admin() {
               {/* Configuration Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Left: Connected Document */}
-                <div className="lg:col-span-8 bg-white rounded-[3rem] border border-slate-100 p-10 shadow-sm flex flex-col justify-between">
+                <div className="lg:col-span-8 neu-surface rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-2xl font-bold text-slate-800 tracking-tight">Active Google Sheet Spreadsheet</h3>
-                    <p className="text-slate-400 text-sm mt-1 mb-8 font-medium">This is the shared target registry of your travels operation.</p>
+                    <h3 className="text-2xl font-bold text-[#111827] tracking-tight">Active Google Spreadsheet</h3>
+                    <p className="text-[#475569] text-sm mt-1 mb-6 font-medium">Shared registry spreadsheet for your agency operations.</p>
                     
                     {sheetsConfig?.spreadsheetId ? (
-                      <div className="p-8 bg-slate-50 rounded-[2rem] border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div className="flex items-center space-x-4">
-                          <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center shadow-inner">
-                            <FileText size={24} />
+                      <div className="p-6 neu-inset rounded-[2rem] flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex items-center space-x-4 min-w-0">
+                          <div className="w-12 h-12 neu-surface-sm text-[#059669] rounded-2xl flex items-center justify-center shrink-0">
+                            <FileText size={22} />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-slate-900 truncate">Linked Spreadsheet Document</p>
-                            <p className="text-xs font-mono text-slate-400 mt-1 truncate">ID: {sheetsConfig.spreadsheetId}</p>
+                            <p className="font-bold text-[#111827] truncate">Linked Spreadsheet Document</p>
+                            <p className="text-xs font-mono text-[#475569] mt-1 truncate">ID: {sheetsConfig.spreadsheetId}</p>
                           </div>
                         </div>
                         <a 
                           href={sheetsConfig.spreadsheetUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="px-6 py-4 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white rounded-2xl text-xs font-bold text-center transition-all flex items-center justify-center space-x-2 shadow-sm shrink-0"
+                          className="neu-btn px-6 py-3 text-[#059669] rounded-full text-xs font-bold text-center flex items-center justify-center space-x-2 shrink-0 whitespace-nowrap"
                         >
                           <span>Open Sheet ↗</span>
                         </a>
@@ -2645,19 +2692,17 @@ export default function Admin() {
           )}
 
           {activeTab === 'sliders' && (
-            <div className="space-y-10">
+            <div className="space-y-8">
               {/* Sliders Administration Header */}
-              <div className="bg-slate-950 text-white rounded-[3rem] p-10 relative overflow-hidden group shadow-2xl">
-                <div className="absolute -inset-10 bg-gradient-to-r from-orange-500/20 to-amber-500/20 blur-3xl opacity-50 group-hover:opacity-75 transition-all duration-1000" />
-                
+              <div className="neu-dark-panel text-white rounded-[2.5rem] p-8 md:p-10 relative overflow-hidden">
                 <div className="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
                   <div>
-                    <span className="px-4 py-1.5 bg-orange-500/10 text-orange-400 rounded-full text-[10px] font-black uppercase tracking-widest border border-orange-500/20">
-                      Wanderlust Portal Core
+                    <span className="text-xs font-bold text-[#FB923C]">
+                      Homepage Banner Control
                     </span>
-                    <h2 className="text-4xl font-bold mt-4 tracking-tight">Homepage Hero Slider</h2>
-                    <p className="text-slate-400 text-sm mt-2 max-w-xl font-medium leading-relaxed">
-                      Manage visual banner slides shown on the main user landing page. Link directly to specific service listings, visa systems, or custom URLs.
+                    <h2 className="text-3xl font-extrabold mt-2 tracking-tight">Homepage Hero Slider</h2>
+                    <p className="text-slate-300 text-sm mt-2 max-w-xl font-medium leading-relaxed">
+                      Manage visual banner slides shown on the main landing page and link directly to specific packages or visas.
                     </p>
                   </div>
                   
@@ -2666,7 +2711,7 @@ export default function Admin() {
                       <button 
                         onClick={handleSeedSlides}
                         type="button"
-                        className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-black uppercase tracking-widest border border-white/15 transition-all"
+                        className="neu-dark-card px-6 py-3 text-white rounded-full text-xs font-bold whitespace-nowrap"
                       >
                         Reset Defaults
                       </button>
@@ -2683,7 +2728,7 @@ export default function Admin() {
                           });
                           setIsEditingSlide(true);
                         }}
-                        className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:shadow-lg hover:shadow-orange-500/25 transition-all flex items-center space-x-2"
+                        className="neu-orange-btn px-6 py-3 text-white rounded-full text-xs font-bold flex items-center space-x-2 whitespace-nowrap"
                       >
                         <Plus size={14} />
                         <span>Add Hero Banner</span>
@@ -2998,27 +3043,28 @@ export default function Admin() {
 
       {/* Package Editor Modal */}
       {isEditing && currentPackage && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-xl p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/60 backdrop-blur-md p-4">
            <motion.div 
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-white w-full max-w-4xl rounded-[3rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            className="neu-surface-lg w-full max-w-4xl rounded-[2.5rem] overflow-hidden max-h-[90vh] flex flex-col"
            >
-              <div className="p-10 border-b border-slate-50 flex justify-between items-center">
+              <div className="p-8 border-b border-slate-300/60 flex justify-between items-center">
                  <div>
-                   <h3 className="text-2xl font-bold">{currentPackage.id ? 'Edit Package' : 'Create New Package'}</h3>
-                   <p className="text-sm text-slate-400 font-medium">Define package details, pricing, and itinerary.</p>
+                   <h3 className="text-2xl font-extrabold text-[#111827]">{currentPackage.id ? 'Edit Package' : 'Create New Package'}</h3>
+                   <p className="text-sm text-[#475569] font-medium">Define package details, pricing, and itinerary.</p>
                  </div>
                  <button 
                   onClick={() => setIsEditing(false)}
-                  className="p-3 bg-slate-50 text-slate-400 rounded-2xl hover:text-rose-500 transition-colors"
+                  aria-label="Close modal"
+                  className="neu-btn p-3 text-[#475569] rounded-2xl hover:text-rose-600 transition-colors"
                  >
-                   <XCircle size={24} />
-                  </button>
-               </div>
+                   <XCircle size={22} />
+                 </button>
+              </div>
 
-                                              {/* Modular Premium Tab Bar */}
-               <div className="px-10 py-4 bg-slate-50 border-b border-slate-100 flex gap-2 overflow-x-auto scrollbar-none">
+              {/* Modular Premium Tab Bar */}
+              <div className="px-8 py-4 border-b border-slate-300/50 flex gap-2 overflow-x-auto no-scrollbar">
                  {[
                    { id: 'essential', label: 'Basic Details', icon: <Tag size={14} /> },
                    { id: 'narrative', label: 'Description', icon: <FileText size={14} /> },
@@ -3031,17 +3077,17 @@ export default function Admin() {
                      key={tab.id}
                      onClick={() => setEditorTab(tab.id as any)}
                      className={cn(
-                       "px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all shrink-0",
+                       "px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-2 transition-all shrink-0 whitespace-nowrap",
                        editorTab === tab.id 
-                         ? "bg-slate-900 text-white shadow-md shadow-slate-900/15" 
-                         : "bg-white text-slate-500 border border-slate-200/60 hover:bg-slate-100"
+                         ? "neu-orange-btn text-white" 
+                         : "neu-btn text-[#475569] hover:text-[#111827]"
                      )}
                    >
                      {tab.icon}
                      <span>{tab.label}</span>
                    </button>
                  ))}
-               </div>
+              </div>
 
                <div className="p-10 overflow-y-auto flex-grow">
                  <AnimatePresence mode="wait">
@@ -3865,24 +3911,24 @@ export default function Admin() {
 
                     
 
-              <div className="p-10 bg-slate-50 flex justify-between items-center border-t border-slate-100">
-                 <div className="flex items-center space-x-3 text-slate-400">
-                    <ShieldCheck size={16} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Changes persist globally</span>
+              <div className="p-8 flex justify-between items-center border-t border-slate-300/60">
+                 <div className="flex items-center space-x-2 text-[#475569]">
+                    <ShieldCheck size={16} className="text-[#EA580C]" />
+                    <span className="text-xs font-semibold">Changes persist globally</span>
                  </div>
-                 <div className="flex space-x-4">
+                 <div className="flex space-x-3">
                     <button 
                       onClick={() => setIsEditing(false)}
-                      className="px-8 py-4 rounded-2xl font-bold text-slate-500 hover:text-slate-900 transition-colors"
+                      className="neu-btn px-7 py-3.5 rounded-full font-bold text-sm text-[#475569] hover:text-[#111827]"
                     >
                       Discard
                     </button>
                     <button 
                       onClick={handleSavePackage}
-                      className="flex items-center space-x-2 bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold hover:bg-orange-500 transition-all shadow-xl shadow-slate-900/10"
+                      className="neu-orange-btn flex items-center space-x-2 text-white px-8 py-3.5 rounded-full font-bold text-sm whitespace-nowrap"
                     >
-                      <Save size={18} />
-                      <span>Commit Changes</span>
+                      <Save size={17} />
+                      <span>Save Changes</span>
                     </button>
                  </div>
               </div>
@@ -3892,22 +3938,23 @@ export default function Admin() {
 
       {/* Visa Request Creation Modal */}
       {isCreatingVisa && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-xl p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/60 backdrop-blur-md p-4">
            <motion.div 
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            className="neu-surface-lg w-full max-w-2xl rounded-[2.5rem] overflow-hidden max-h-[90vh] flex flex-col"
            >
-              <div className="p-10 border-b border-slate-50 flex justify-between items-center">
+              <div className="p-8 border-b border-slate-300/60 flex justify-between items-center">
                  <div>
-                   <h3 className="text-2xl font-bold">New Visa Protocol</h3>
-                   <p className="text-sm text-slate-400 font-medium">Initialize a manual visa application for a verified user.</p>
+                   <h3 className="text-2xl font-extrabold text-[#111827]">New Visa Request</h3>
+                   <p className="text-sm text-[#475569] font-medium">Create a manual visa application for a registered user.</p>
                  </div>
                  <button 
                   onClick={() => setIsCreatingVisa(false)}
-                  className="p-3 bg-slate-50 text-slate-400 rounded-2xl hover:text-rose-500 transition-colors"
+                  aria-label="Close modal"
+                  className="neu-btn p-3 text-[#475569] rounded-2xl hover:text-rose-600 transition-colors"
                  >
-                   <XCircle size={24} />
+                   <XCircle size={22} />
                  </button>
               </div>
 
@@ -3939,10 +3986,11 @@ export default function Admin() {
                       value={newVisaRequest.visaType}
                       onChange={(e) => setNewVisaRequest({ ...newVisaRequest, visaType: e.target.value })}
                     >
-                       <option value="Umrah Visa">Umrah Visa</option>
-                       <option value="Tourist Visa">Tourist Visa</option>
-                       <option value="Business Visa">Business Visa</option>
-                       <option value="Student Visa">Student Visa</option>
+                       {VISA_PRIORITY_CONFIGS.map((cfg) => (
+                         <option key={cfg.id} value={cfg.label}>
+                           {cfg.shortTitle}
+                         </option>
+                       ))}
                     </select>
                  </div>
 
@@ -3977,19 +4025,19 @@ export default function Admin() {
                  </div>
               </div>
 
-              <div className="p-10 bg-slate-50 flex justify-end items-center border-t border-slate-100 space-x-4">
+              <div className="p-8 flex justify-end items-center border-t border-slate-300/60 space-x-3">
                  <button 
                    onClick={() => setIsCreatingVisa(false)}
-                   className="px-8 py-4 rounded-2xl font-bold text-slate-500 hover:text-slate-900 transition-colors"
+                   className="neu-btn px-7 py-3.5 rounded-full font-bold text-sm text-[#475569] hover:text-[#111827]"
                  >
                    Cancel
                  </button>
                  <button 
                    onClick={handleCreateVisaRequest}
-                   className="flex items-center space-x-2 bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold hover:bg-orange-500 transition-all shadow-xl shadow-slate-900/10"
+                   className="neu-orange-btn flex items-center space-x-2 text-white px-8 py-3.5 rounded-full font-bold text-sm whitespace-nowrap"
                  >
-                   <Save size={18} />
-                   <span>Initialize Request</span>
+                   <Save size={17} />
+                   <span>Create Request</span>
                  </button>
               </div>
            </motion.div>
@@ -3998,50 +4046,51 @@ export default function Admin() {
       
       {/* Generated Itinerary Editor Modal */}
       {generatingItinerary && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/60 backdrop-blur-xl p-4">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F172A]/60 backdrop-blur-md p-4">
            <motion.div 
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-white w-full max-w-4xl rounded-[3rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            className="neu-surface-lg w-full max-w-4xl rounded-[2.5rem] overflow-hidden max-h-[90vh] flex flex-col"
            >
-              <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-slate-900 text-white">
+              <div className="p-8 flex justify-between items-center neu-dark-panel text-white">
                  <div>
                    <h3 className="text-2xl font-bold flex items-center gap-3">
-                      <Sparkles className="text-orange-400" />
-                      AI Itinerary Protocol
+                      <Sparkles className="text-[#FB923C]" />
+                      AI Itinerary Editor
                    </h3>
-                   <p className="text-sm text-white/40 font-medium">Review and refine the AI-generated day-by-day plan.</p>
+                   <p className="text-sm text-slate-300 font-medium">Review and refine the generated day-by-day plan.</p>
                  </div>
                  <button 
                   onClick={() => setGeneratingItinerary(null)}
-                  className="p-3 bg-white/10 text-white/40 rounded-2xl hover:text-white transition-colors"
+                  aria-label="Close modal"
+                  className="p-3 neu-dark-card text-slate-300 rounded-2xl hover:text-white transition-colors"
                  >
-                   <XCircle size={24} />
+                   <XCircle size={22} />
                  </button>
               </div>
 
-              <div className="p-10 overflow-y-auto flex-grow bg-slate-50">
+              <div className="p-8 overflow-y-auto flex-grow">
                  <textarea 
-                   rows={20}
-                   className="w-full bg-white border border-slate-200 rounded-[2rem] p-10 text-sm font-mono leading-relaxed outline-none focus:border-orange-500 transition-all shadow-inner"
+                   rows={18}
+                   className="neu-inset w-full rounded-[2rem] p-8 text-sm font-mono leading-relaxed outline-none text-[#111827]"
                    value={itineraryContent}
                    onChange={(e) => setItineraryContent(e.target.value)}
                  />
               </div>
 
-              <div className="p-10 bg-white flex justify-end items-center border-t border-slate-100 space-x-4">
+              <div className="p-8 flex justify-end items-center border-t border-slate-300/60 space-x-3">
                  <button 
                    onClick={() => setGeneratingItinerary(null)}
-                   className="px-8 py-4 rounded-2xl font-bold text-slate-500 hover:text-slate-900 transition-colors"
+                   className="neu-btn px-7 py-3.5 rounded-full font-bold text-sm text-[#475569] hover:text-[#111827]"
                  >
                    Discard
                  </button>
                  <button 
                    onClick={() => saveGeneratedItinerary(generatingItinerary)}
-                   className="flex items-center space-x-2 bg-orange-500 text-white px-10 py-4 rounded-2xl font-bold hover:bg-orange-600 transition-all shadow-xl shadow-orange-500/20"
+                   className="neu-orange-btn flex items-center space-x-2 text-white px-8 py-3.5 rounded-full font-bold text-sm whitespace-nowrap"
                  >
-                   <Save size={18} />
-                   <span>Commit to Package</span>
+                   <Save size={17} />
+                   <span>Save to Package</span>
                  </button>
               </div>
            </motion.div>
@@ -4051,23 +4100,23 @@ export default function Admin() {
       {/* Booking Detail Intelligence Modal */}
       <AnimatePresence>
         {selectedBooking && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-xl p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0F172A]/60 backdrop-blur-md p-4">
             <motion.div 
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-[3rem] shadow-2xl flex flex-col"
+              className="neu-surface-lg w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-[2.5rem] flex flex-col"
             >
-              <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-slate-900 text-white shrink-0">
+              <div className="p-8 flex justify-between items-center neu-dark-panel text-white shrink-0">
                 <div>
                   <div className="flex items-center space-x-3 mb-1">
-                    <Package size={24} className="text-orange-400" />
-                    <h3 className="text-xl font-bold italic tracking-tighter">APPLICATION MASTER PROTOCOL: #{selectedBooking.id.toUpperCase().slice(0, 8)}</h3>
+                    <Package size={22} className="text-[#FB923C]" />
+                    <h3 className="text-xl font-extrabold tracking-tight">Booking Details #{selectedBooking.id.toUpperCase().slice(0, 8)}</h3>
                   </div>
-                  <p className="text-xs text-white/40 font-mono tracking-widest uppercase">Deep inspection of traveler fulfillment documents</p>
+                  <p className="text-xs text-slate-300 font-medium">Review traveler details and submitted documents</p>
                 </div>
-                <button onClick={() => setSelectedBooking(null)} className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl text-white/40 transition-all">
-                  <X size={24} />
+                <button onClick={() => setSelectedBooking(null)} aria-label="Close modal" className="p-3 neu-dark-card rounded-2xl text-slate-300 hover:text-white transition-all">
+                  <X size={22} />
                 </button>
               </div>
 
@@ -4477,16 +4526,16 @@ export default function Admin() {
                 </div>
               </div>
 
-              <div className="p-10 bg-slate-50 shrink-0 border-t border-slate-100 flex justify-between items-center">
-                 <div className="flex items-center space-x-2 text-slate-400 italic">
-                    <ShieldCheck size={14} />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Administrative Audit Tracked</span>
+              <div className="p-8 shrink-0 border-t border-slate-300/60 flex justify-between items-center">
+                 <div className="flex items-center space-x-2 text-[#475569]">
+                    <ShieldCheck size={15} className="text-[#EA580C]" />
+                    <span className="text-xs font-semibold">Administrative audit tracked</span>
                  </div>
                  <button 
                    onClick={() => setSelectedBooking(null)}
-                   className="px-10 py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-xl shadow-slate-900/10 hover:bg-orange-500 transition-all"
+                   className="neu-orange-btn px-8 py-3.5 text-white rounded-full font-bold text-sm"
                  >
-                   Intelligence Verified
+                   Close Details
                  </button>
               </div>
             </motion.div>
@@ -4499,21 +4548,21 @@ export default function Admin() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-[#0F172A]/60 backdrop-blur-sm"
               onClick={() => setViewingDocument(null)}
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl flex flex-col overflow-hidden max-h-full"
+              className="relative w-full max-w-5xl neu-surface-lg rounded-[2rem] flex flex-col overflow-hidden max-h-full"
             >
-              <div className="flex items-center justify-between p-6 bg-slate-50 border-b border-slate-100 shrink-0">
+              <div className="flex items-center justify-between p-6 border-b border-slate-300/60 shrink-0">
                 <div className="flex items-center space-x-3">
-                  <FileText className="text-orange-500" size={24} />
+                  <FileText className="text-[#EA580C]" size={24} />
                   <div>
-                    <h3 className="text-lg font-black text-slate-900">{viewingDocument.title}</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Secure Document Viewer</p>
+                    <h3 className="text-lg font-extrabold text-[#111827]">{viewingDocument.title}</h3>
+                    <p className="text-xs font-medium text-[#475569]">Document Viewer</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -4521,21 +4570,22 @@ export default function Admin() {
                     href={viewingDocument.url}
                     target="_blank"
                     download
-                    className="p-3 bg-white text-slate-600 rounded-xl hover:bg-orange-50 hover:text-orange-500 transition-colors border border-slate-200"
+                    className="neu-btn p-3 text-[#111827] rounded-xl hover:text-[#EA580C] transition-colors"
                     title="Download Document"
                   >
                     <Download size={18} />
                   </a>
                   <button 
                     onClick={() => setViewingDocument(null)}
-                    className="p-3 bg-white text-slate-600 rounded-xl hover:bg-rose-50 hover:text-rose-500 transition-colors border border-slate-200"
+                    aria-label="Close document viewer"
+                    className="neu-btn p-3 text-[#111827] rounded-xl hover:text-rose-600 transition-colors"
                   >
                     <X size={18} />
                   </button>
                 </div>
               </div>
               
-              <div className="flex-1 bg-slate-100 overflow-hidden flex items-center justify-center p-4 relative min-h-[500px]">
+              <div className="flex-1 bg-[#DFE6EE] overflow-hidden flex items-center justify-center p-4 relative min-h-[500px]">
                 <iframe 
                   src={`${viewingDocument.url}#view=FitH`} 
                   className="w-full h-full rounded-xl bg-white shadow-inner"
@@ -4550,81 +4600,82 @@ export default function Admin() {
 
     
     {isEditingBlog && currentBlog && (
-       <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          <div className="bg-white rounded-[2.5rem] p-8 md:p-12 w-full max-w-4xl max-h-[95vh] overflow-y-auto shadow-2xl relative my-auto">
-             <button onClick={() => setIsEditingBlog(false)} className="absolute top-8 right-8 p-3 bg-slate-100 rounded-full hover:bg-slate-200 transition-colors">
-               <X size={20} className="text-slate-600" />
+       <div className="fixed inset-0 z-[100] bg-[#0F172A]/60 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className="neu-surface-lg rounded-[2.5rem] p-8 md:p-10 w-full max-w-4xl max-h-[95vh] overflow-y-auto relative my-auto">
+             <button onClick={() => setIsEditingBlog(false)} aria-label="Close modal" className="neu-btn absolute top-8 right-8 p-3 rounded-full text-[#475569] hover:text-rose-600">
+               <X size={20} />
              </button>
-             <h2 className="text-3xl font-black mb-8 text-slate-900 flex items-center gap-3">
-               <BookOpen className="text-orange-500" size={28} />
+             <h2 className="text-2xl md:text-3xl font-extrabold mb-8 text-[#111827] flex items-center gap-3">
+               <BookOpen className="text-[#F97316]" size={26} />
                {currentBlog.id ? 'Edit Content Post' : 'Create Content Post'}
              </h2>
              
              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                <div className="lg:col-span-2 space-y-5">
                  <div>
-                   <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Title</label>
-                   <input type="text" placeholder="Enter post title" value={currentBlog.title || ''} onChange={e => setCurrentBlog({...currentBlog, title: e.target.value})} className="w-full p-4 bg-slate-50 rounded-2xl border border-slate-100 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all font-medium text-slate-900" />
+                   <label className="block text-xs font-bold text-[#475569] mb-2">Title</label>
+                   <input type="text" placeholder="Enter post title" value={currentBlog.title || ''} onChange={e => setCurrentBlog({...currentBlog, title: e.target.value})} className="neu-inset w-full p-4 rounded-2xl font-medium text-[#111827] outline-none" />
                  </div>
                  
                  <div>
-                   <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Short Excerpt</label>
-                   <textarea placeholder="Brief summary of the post..." value={currentBlog.excerpt || ''} onChange={e => setCurrentBlog({...currentBlog, excerpt: e.target.value})} className="w-full p-4 bg-slate-50 rounded-2xl border border-slate-100 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all font-medium text-slate-900 h-24 resize-none" />
+                   <label className="block text-xs font-bold text-[#475569] mb-2">Short Excerpt</label>
+                   <textarea placeholder="Brief summary of the post..." value={currentBlog.excerpt || ''} onChange={e => setCurrentBlog({...currentBlog, excerpt: e.target.value})} className="neu-inset w-full p-4 rounded-2xl font-medium text-[#111827] h-24 resize-none outline-none" />
                  </div>
                  
                  <div>
-                   <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Content Body</label>
-                   <div className="h-96 rounded-2xl overflow-hidden border border-slate-100">
+                   <label className="block text-xs font-bold text-[#475569] mb-2">Content Body</label>
+                   <div className="h-96 rounded-2xl overflow-hidden neu-surface-sm">
                      <RichTextEditor value={currentBlog.content || ''} onChange={value => setCurrentBlog({...currentBlog, content: value})} className="h-full border-0" />
                    </div>
                  </div>
                </div>
                
-               <div className="space-y-6 bg-slate-50 p-6 rounded-[2rem] border border-slate-100 h-fit">
+               <div className="space-y-6 neu-inset p-6 rounded-[2rem] h-fit">
                  <div className="space-y-4">
-                   <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 mb-4 flex items-center gap-2"><Sparkles size={16} className="text-orange-500"/> SEO & Meta</h3>
+                   <h3 className="text-sm font-bold text-[#111827] mb-4 flex items-center gap-2"><Sparkles size={16} className="text-[#EA580C]"/> SEO & Meta</h3>
                    
                    <div>
-                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Content Type</label>
-                     <select value={currentBlog.type || 'blog'} onChange={e => setCurrentBlog({...currentBlog, type: e.target.value as 'blog' | 'news'})} className="w-full p-3.5 bg-white rounded-xl border border-slate-200 font-medium text-slate-700">
+                     <label className="block text-xs font-bold text-[#475569] mb-2">Content Type</label>
+                     <select value={currentBlog.type || 'blog'} onChange={e => setCurrentBlog({...currentBlog, type: e.target.value as 'blog' | 'news'})} className="neu-surface-sm w-full p-3.5 rounded-xl font-medium text-[#111827] outline-none">
                        <option value="blog">Blog Post</option>
                        <option value="news">News Article</option>
                      </select>
                    </div>
                    
                    <div>
-                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Category</label>
-                     <input type="text" placeholder="e.g. Travel, Corporate, Umrah" value={currentBlog.category || ''} onChange={e => setCurrentBlog({...currentBlog, category: e.target.value})} className="w-full p-3.5 bg-white rounded-xl border border-slate-200 font-medium text-slate-700" />
+                     <label className="block text-xs font-bold text-[#475569] mb-2">Category</label>
+                     <input type="text" placeholder="e.g. Travel, Corporate, Umrah" value={currentBlog.category || ''} onChange={e => setCurrentBlog({...currentBlog, category: e.target.value})} className="neu-surface-sm w-full p-3.5 rounded-xl font-medium text-[#111827] outline-none" />
                    </div>
                    
                    <div>
-                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Cover Image URL</label>
-                     <input type="text" placeholder="https://..." value={currentBlog.imageUrl || ''} onChange={e => setCurrentBlog({...currentBlog, imageUrl: e.target.value})} className="w-full p-3.5 bg-white rounded-xl border border-slate-200 font-medium text-slate-700 text-sm" />
+                     <label className="block text-xs font-bold text-[#475569] mb-2">Cover Image URL</label>
+                     <input type="text" placeholder="https://..." value={currentBlog.imageUrl || ''} onChange={e => setCurrentBlog({...currentBlog, imageUrl: e.target.value})} className="neu-surface-sm w-full p-3.5 rounded-xl font-medium text-[#111827] text-sm outline-none" />
                    </div>
                    
-                   <div className="pt-4 border-t border-slate-200">
-                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">SEO Title</label>
-                     <input type="text" placeholder="Optimal SEO Title" value={currentBlog.seoTitle || ''} onChange={e => setCurrentBlog({...currentBlog, seoTitle: e.target.value})} className="w-full p-3.5 bg-white rounded-xl border border-slate-200 font-medium text-slate-700 text-sm" />
+                   <div className="pt-4 border-t border-slate-300/60">
+                     <label className="block text-xs font-bold text-[#475569] mb-2">SEO Title</label>
+                     <input type="text" placeholder="Optimal SEO Title" value={currentBlog.seoTitle || ''} onChange={e => setCurrentBlog({...currentBlog, seoTitle: e.target.value})} className="neu-surface-sm w-full p-3.5 rounded-xl font-medium text-[#111827] text-sm outline-none" />
                    </div>
                    
                    <div>
-                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">SEO Keywords</label>
-                     <input type="text" placeholder="travel, umrah, news..." value={currentBlog.seoKeywords || ''} onChange={e => setCurrentBlog({...currentBlog, seoKeywords: e.target.value})} className="w-full p-3.5 bg-white rounded-xl border border-slate-200 font-medium text-slate-700 text-sm" />
+                     <label className="block text-xs font-bold text-[#475569] mb-2">SEO Keywords</label>
+                     <input type="text" placeholder="travel, umrah, news..." value={currentBlog.seoKeywords || ''} onChange={e => setCurrentBlog({...currentBlog, seoKeywords: e.target.value})} className="neu-surface-sm w-full p-3.5 rounded-xl font-medium text-[#111827] text-sm outline-none" />
                    </div>
                  </div>
                </div>
              </div>
              
-             <div className="flex gap-4 justify-end mt-10 pt-6 border-t border-slate-100">
-                <button onClick={() => setIsEditingBlog(false)} className="px-8 py-4 rounded-2xl bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors">Cancel</button>
-                <button onClick={handleSaveBlog} className="px-8 py-4 rounded-2xl bg-slate-900 text-white font-bold hover:bg-orange-500 transition-colors shadow-xl shadow-slate-900/20 flex items-center gap-2">
-                  <Save size={18} />
+             <div className="flex gap-3 justify-end mt-8 pt-6 border-t border-slate-300/60">
+                <button onClick={() => setIsEditingBlog(false)} className="neu-btn px-7 py-3.5 rounded-full text-[#475569] font-bold">Cancel</button>
+                <button onClick={handleSaveBlog} className="neu-orange-btn px-8 py-3.5 rounded-full text-white font-bold flex items-center gap-2 whitespace-nowrap">
+                  <Save size={17} />
                   <span>Publish Content</span>
                 </button>
              </div>
           </div>
        </div>
     )}
+    </div>
     </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { collection, query, onSnapshot } from 'firebase/firestore';
 import { optimizeImageUrl } from '@/src/lib/utils';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
+import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function MobileNewsView() {
   const navigate = useNavigate();
@@ -27,21 +28,23 @@ export default function MobileNewsView() {
   };
 
   const filteredPosts = posts.filter(post => {
-    const matchesCat = activeCategory === 'All Updates' || 
-                       post.category?.toLowerCase() === activeCategory.toLowerCase() ||
-                       post.type?.toLowerCase() === activeCategory.toLowerCase();
-    const matchesSearch = !searchQuery || 
-                          post.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          post.excerpt?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCat = activeCategory === 'All Updates' ||
+      post.category?.toLowerCase() === activeCategory.toLowerCase() ||
+      post.type?.toLowerCase() === activeCategory.toLowerCase();
+    const matchesSearch = !searchQuery ||
+      post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      post.excerpt?.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesSearch;
   });
 
   return (
-    <div className="bg-[#f7f9fb] text-[#191c1e] font-sans antialiased min-h-screen pb-24 relative">
+    <div className="bg-[#E6ECF2] text-[#111827] font-sans antialiased min-h-screen pb-28 relative overflow-x-hidden">
+      <NeumorphicCornerContours />
+
       {/* TopAppBar */}
-      <header className="fixed top-0 w-full z-50 flex justify-between items-center px-5 h-14 backdrop-blur-xl bg-[#131b2e]/90 shadow-sm transition-opacity duration-200">
-        <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
-          <div className="w-8 h-8 rounded-full bg-[#fd761a] flex items-center justify-center text-[#5c2400] font-bold overflow-hidden">
+      <header className="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-5 h-14 backdrop-blur-xl bg-[#0F172A]/95 border-b border-white/10 shadow-md">
+        <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
+          <div className="w-9 h-9 rounded-full bg-[#EA580C] flex items-center justify-center text-white font-bold shadow-sm">
             <span className="material-symbols-outlined text-[20px]">flight_takeoff</span>
           </div>
           <h1 className="font-['Plus_Jakarta_Sans'] text-[18px] font-bold text-white tracking-tight">Agility Travels</h1>
@@ -53,12 +56,13 @@ export default function MobileNewsView() {
               placeholder="Search news..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="px-3 py-1 bg-white/10 text-white rounded-lg text-xs placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#fd761a]"
+              className="px-3 py-1.5 neu-dark-inset text-white rounded-xl text-xs placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#F97316] w-36"
             />
           )}
-          <button 
+          <button
             onClick={() => setShowSearch(!showSearch)}
-            className="text-white p-2 hover:opacity-80 rounded-full transition-colors cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+            aria-label="Toggle search"
           >
             <span className="material-symbols-outlined">search</span>
           </button>
@@ -66,66 +70,69 @@ export default function MobileNewsView() {
       </header>
 
       {/* Main Content */}
-      <main className="pt-20 px-5 max-w-4xl mx-auto">
+      <main className="pt-20 px-5 max-w-4xl mx-auto relative z-10">
         {/* Page Title */}
-        <div className="mb-6 pb-2">
-          <h2 className="font-['Plus_Jakarta_Sans'] text-[28px] leading-[34px] tracking-[-0.04em] font-extrabold text-[#000000] mb-2">
+        <div className="mb-6 pb-1">
+          <h2 className="font-['Plus_Jakarta_Sans'] text-[28px] leading-[34px] tracking-[-0.03em] font-extrabold text-[#111827] mb-2">
             Travel News & Alerts
           </h2>
-          <p className="font-['Inter'] text-[16px] leading-[24px] text-[#45464d] font-medium">
+          <p className="font-['Inter'] text-[15px] leading-[22px] text-[#475569] font-medium">
             Stay updated with the latest regulations, visa policies, and travel advisories.
           </p>
         </div>
 
         {/* Featured News Hero Card */}
-        <section className="mb-8">
-          <div 
+        <section className="mb-7">
+          <div
             onClick={() => {
               if (posts[0]) navigate(`/blog/${posts[0].id}`);
               else navigate('/blog');
             }}
-            className="relative w-full rounded-[32px] overflow-hidden bg-[#131b2e] shadow-lg group cursor-pointer border border-[#c6c6cd]/20 hover:-translate-y-1 transition-transform duration-300"
+            className="neu-surface-lg p-1.5 rounded-[30px] cursor-pointer group"
           >
-            <div className="h-64 w-full relative">
-              <img 
-                alt="Featured News" 
-                className="w-full h-full object-cover" 
-                src={optimizeImageUrl(posts[0]?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa", 600, 75)} 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#131b2e] via-[#131b2e]/60 to-transparent"></div>
-              <div className="absolute top-4 left-4 bg-[#ba1a1a] text-white px-3 py-1 rounded-full font-['Inter'] text-[12px] font-semibold shadow-sm flex items-center gap-1 backdrop-blur-md">
-                <span className="material-symbols-outlined text-[14px]">campaign</span>
-                Critical Update
+            <div className="relative w-full rounded-[24px] overflow-hidden bg-[#0F172A]">
+              <div className="h-64 w-full relative">
+                <img
+                  alt="Featured News"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  src={optimizeImageUrl(posts[0]?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa", 600, 75)}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/65 to-transparent" />
+                <div className="absolute top-4 left-4 bg-[#DC2626] text-white px-3 py-1 rounded-full font-['Inter'] text-[12px] font-bold shadow-sm flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[14px]">campaign</span>
+                  Critical Update
+                </div>
               </div>
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col gap-2">
-              <div className="flex items-center gap-3 text-[#7c839b] font-['Inter'] text-[12px] font-semibold">
-                <span className="bg-[#fd761a] text-[#5c2400] px-2 py-0.5 rounded-full">
-                  {posts[0]?.category || "Visa Policy"}
-                </span>
-                <span>{posts[0]?.date || "Oct 24, 2024"}</span>
+              <div className="p-5 -mt-20 relative z-10 flex flex-col gap-2">
+                <div className="flex items-center gap-3 text-slate-300 font-['Inter'] text-[12px] font-semibold">
+                  <span className="bg-[#EA580C] text-white px-2.5 py-0.5 rounded-full font-bold">
+                    {posts[0]?.category || "Visa Policy"}
+                  </span>
+                  <span>{posts[0]?.date || "Oct 24, 2024"}</span>
+                </div>
+                <h3 className="font-['Plus_Jakarta_Sans'] text-[20px] leading-[26px] font-bold text-white">
+                  {posts[0]?.title || "New Saudi Visa Policy Guidelines for 2025 Pilgrims"}
+                </h3>
+                <p className="font-['Inter'] text-[13px] leading-[19px] text-slate-300 line-clamp-2">
+                  {posts[0]?.excerpt || "Saudi authorities have announced significant updates to the Umrah and Hajj visa processing timelines, introducing a new streamlined digital portal to reduce wait times."}
+                </p>
               </div>
-              <h3 className="font-['Plus_Jakarta_Sans'] text-[20px] leading-[28px] font-bold text-white">
-                {posts[0]?.title || "New Saudi Visa Policy Guidelines for 2025 Pilgrims"}
-              </h3>
-              <p className="font-['Inter'] text-[14px] leading-[20px] text-[#7c839b] line-clamp-2 mt-1">
-                {posts[0]?.excerpt || "Saudi authorities have announced significant updates to the Umrah and Hajj visa processing timelines, introducing a new streamlined digital portal to reduce wait times."}
-              </p>
             </div>
           </div>
         </section>
 
-        {/* Category Pills (Horizontal Scroll) */}
-        <section className="mb-6 -mx-5 px-5 overflow-x-auto hide-scrollbar">
-          <div className="flex gap-2 min-w-max pb-2">
+        {/* Category Chips */}
+        <section className="mb-6 -mx-5 px-5 overflow-x-auto no-scrollbar">
+          <div className="flex gap-2.5 min-w-max pb-2">
             {['All Updates', 'Visa Alerts', 'Umrah News', 'Flight Schedules', 'Travel Tips'].map(cat => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2.5 rounded-full font-['Inter'] text-[12px] font-semibold transition-colors cursor-pointer ${
+                className={`px-5 py-2.5 rounded-full font-['Inter'] text-[12px] font-bold transition-all min-h-[44px] cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-[#131b2e] text-white shadow-sm border border-transparent'
-                    : 'bg-[#f2f4f6] text-[#45464d] border border-[#c6c6cd] hover:bg-[#e0e3e5]'
+                    ? 'neu-dark-panel text-white'
+                    : 'neu-btn text-[#1E293B]'
                 }`}
               >
                 {cat}
@@ -138,33 +145,34 @@ export default function MobileNewsView() {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredPosts.length > 0 ? (
             filteredPosts.map(post => (
-              <article 
+              <article
                 key={post.id}
                 onClick={() => navigate(`/blog/${post.id}`)}
-                className="bg-white rounded-2xl p-4 flex gap-4 border border-[#f1f5f9] shadow-sm hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
+                className="neu-surface rounded-[24px] p-4 flex gap-4 hover:-translate-y-0.5 transition-transform cursor-pointer group"
               >
-                <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-[#e0e3e5]">
-                  <img 
-                    alt={post.title} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    src={optimizeImageUrl(post.imageUrl || "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957", 400, 75)} 
+                <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden neu-inset-sm">
+                  <img
+                    alt={post.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    src={optimizeImageUrl(post.imageUrl || "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957", 400, 75)}
                   />
                 </div>
-                <div className="flex flex-col justify-between py-1 w-full">
+                <div className="flex flex-col justify-between py-0.5 w-full min-w-0">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[#9d4300] font-['Inter'] text-[12px] font-semibold uppercase tracking-wider">
+                    <div className="flex items-center justify-between mb-1 gap-2">
+                      <span className="text-[#C2410C] font-['Inter'] text-[11px] font-bold uppercase tracking-wider truncate">
                         {post.category || "News"}
                       </span>
-                      <span className="text-[#45464d] font-['Inter'] text-[12px] opacity-70">
+                      <span className="text-[#475569] font-['Inter'] text-[11px] font-medium shrink-0">
                         {post.date}
                       </span>
                     </div>
-                    <h4 className="font-['Plus_Jakarta_Sans'] text-[16px] font-bold text-[#191c1e] line-clamp-2 leading-tight group-hover:text-[#9d4300] transition-colors">
+                    <h4 className="font-['Plus_Jakarta_Sans'] text-[15px] font-bold text-[#111827] line-clamp-2 leading-snug group-hover:text-[#EA580C] transition-colors">
                       {post.title}
                     </h4>
                   </div>
-                  <p className="font-['Inter'] text-[12px] text-[#45464d] line-clamp-2 mt-2 opacity-80">
+                  <p className="font-['Inter'] text-[12px] text-[#475569] line-clamp-2 mt-1.5">
                     {post.excerpt}
                   </p>
                 </div>
@@ -173,55 +181,57 @@ export default function MobileNewsView() {
           ) : (
             <>
               {/* Fallback Static Items if Firestore is empty */}
-              <article 
+              <article
                 onClick={() => navigate('/blog')}
-                className="bg-white rounded-2xl p-4 flex gap-4 border border-[#f1f5f9] shadow-sm hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
+                className="neu-surface rounded-[24px] p-4 flex gap-4 hover:-translate-y-0.5 transition-transform cursor-pointer group"
               >
-                <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-[#e0e3e5]">
-                  <img 
-                    alt="Winter Flight Schedules" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=400&auto=format&fit=crop" 
+                <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden neu-inset-sm">
+                  <img
+                    alt="Winter Flight Schedules"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=400&auto=format&fit=crop"
                   />
                 </div>
-                <div className="flex flex-col justify-between py-1 w-full">
+                <div className="flex flex-col justify-between py-0.5 w-full min-w-0">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[#9d4300] font-['Inter'] text-[12px] font-semibold uppercase tracking-wider">Flights</span>
-                      <span className="text-[#45464d] font-['Inter'] text-[12px] opacity-70">2 hrs ago</span>
+                    <div className="flex items-center justify-between mb-1 gap-2">
+                      <span className="text-[#C2410C] font-['Inter'] text-[11px] font-bold uppercase tracking-wider">Flights</span>
+                      <span className="text-[#475569] font-['Inter'] text-[11px] font-medium">2 hrs ago</span>
                     </div>
-                    <h4 className="font-['Plus_Jakarta_Sans'] text-[16px] font-bold text-[#191c1e] line-clamp-2 leading-tight group-hover:text-[#9d4300] transition-colors">
+                    <h4 className="font-['Plus_Jakarta_Sans'] text-[15px] font-bold text-[#111827] line-clamp-2 leading-snug group-hover:text-[#EA580C] transition-colors">
                       Winter Flight Schedules Updated for Major Middle East Routes
                     </h4>
                   </div>
-                  <p className="font-['Inter'] text-[12px] text-[#45464d] line-clamp-2 mt-2 opacity-80">
+                  <p className="font-['Inter'] text-[12px] text-[#475569] line-clamp-2 mt-1.5">
                     Review the latest departure adjustments to ensure smooth connections during the peak winter holiday season.
                   </p>
                 </div>
               </article>
 
-              <article 
+              <article
                 onClick={() => navigate('/blog')}
-                className="bg-white rounded-2xl p-4 flex gap-4 border border-[#f1f5f9] shadow-sm hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden"
+                className="neu-surface rounded-[24px] p-4 flex gap-4 hover:-translate-y-0.5 transition-transform cursor-pointer group"
               >
-                <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-[#e0e3e5]">
-                  <img 
-                    alt="Schengen Visa Processing" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                    src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=400&auto=format&fit=crop" 
+                <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden neu-inset-sm">
+                  <img
+                    alt="Schengen Visa Processing"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=400&auto=format&fit=crop"
                   />
                 </div>
-                <div className="flex flex-col justify-between py-1 w-full">
+                <div className="flex flex-col justify-between py-0.5 w-full min-w-0">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[#9d4300] font-['Inter'] text-[12px] font-semibold uppercase tracking-wider">Visa Alerts</span>
-                      <span className="text-[#45464d] font-['Inter'] text-[12px] opacity-70">Yesterday</span>
+                    <div className="flex items-center justify-between mb-1 gap-2">
+                      <span className="text-[#C2410C] font-['Inter'] text-[11px] font-bold uppercase tracking-wider">Visa Alerts</span>
+                      <span className="text-[#475569] font-['Inter'] text-[11px] font-medium">Yesterday</span>
                     </div>
-                    <h4 className="font-['Plus_Jakarta_Sans'] text-[16px] font-bold text-[#191c1e] line-clamp-2 leading-tight group-hover:text-[#9d4300] transition-colors">
+                    <h4 className="font-['Plus_Jakarta_Sans'] text-[15px] font-bold text-[#111827] line-clamp-2 leading-snug group-hover:text-[#EA580C] transition-colors">
                       Schengen & Saudi Visa Processing Times Extended in Q4
                     </h4>
                   </div>
-                  <p className="font-['Inter'] text-[12px] text-[#45464d] line-clamp-2 mt-2 opacity-80">
+                  <p className="font-['Inter'] text-[12px] text-[#475569] line-clamp-2 mt-1.5">
                     Applicants are advised to submit documents at least 6 weeks prior to travel due to increased seasonal demand.
                   </p>
                 </div>
@@ -230,55 +240,51 @@ export default function MobileNewsView() {
           )}
         </section>
 
-        <div className="mt-8 flex justify-center pb-8">
-          <button 
+        <div className="mt-8 flex justify-center pb-4">
+          <button
             onClick={() => navigate('/blog')}
-            className="bg-[#f2f4f6] text-[#191c1e] font-['Inter'] text-[14px] px-6 py-3 rounded-[16px] hover:bg-[#e0e3e5] transition-colors shadow-sm flex items-center gap-2 border border-[#c6c6cd] cursor-pointer font-semibold"
+            className="neu-btn text-[#111827] font-['Inter'] text-[14px] px-6 py-3.5 rounded-2xl flex items-center gap-2 cursor-pointer font-bold min-h-[44px]"
           >
             <span>Explore All Blog Guides</span>
-            <span className="material-symbols-outlined text-sm">east</span>
+            <span className="material-symbols-outlined text-sm text-[#EA580C]">east</span>
           </button>
         </div>
       </main>
 
       {/* BottomNavBar */}
-      <nav className="fixed bottom-4 left-4 right-4 z-50 flex justify-around items-center h-16 px-4 bg-[#131b2e] shadow-xl rounded-full">
-        {/* Home */}
-        <button 
+      <nav className="fixed bottom-4 left-4 right-4 z-50 flex justify-around items-center h-16 px-4 neu-dark-panel rounded-full">
+        <button
           onClick={() => navigate('/')}
-          className="flex flex-col items-center justify-center text-[#7c839b] hover:text-[#fd761a] transition-all duration-300 cursor-pointer"
+          className="flex flex-col items-center justify-center text-slate-300 hover:text-[#FB923C] transition-colors min-w-[44px] min-h-[44px] cursor-pointer"
         >
           <span className="material-symbols-outlined">home</span>
-          <span className="font-['Inter'] text-[12px] font-semibold mt-0.5">Home</span>
+          <span className="font-['Inter'] text-[10px] font-semibold mt-0.5">Home</span>
         </button>
 
-        {/* Explore (Active) */}
-        <button 
+        <button
           onClick={() => navigate('/news')}
-          className="flex flex-col items-center justify-center text-[#fd761a] scale-110 transition-all duration-300 cursor-pointer"
+          className="flex flex-col items-center justify-center text-[#FB923C] min-w-[44px] min-h-[44px] cursor-pointer"
         >
           <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
             explore
           </span>
-          <span className="font-['Inter'] text-[12px] font-bold mt-0.5">Explore</span>
+          <span className="font-['Inter'] text-[10px] font-bold mt-0.5">Explore</span>
         </button>
 
-        {/* Assistant */}
-        <button 
+        <button
           onClick={handleWhatsApp}
-          className="flex flex-col items-center justify-center text-[#7c839b] hover:text-[#fd761a] transition-all duration-300 cursor-pointer"
+          className="flex flex-col items-center justify-center text-slate-300 hover:text-[#FB923C] transition-colors min-w-[44px] min-h-[44px] cursor-pointer"
         >
           <span className="material-symbols-outlined">smart_toy</span>
-          <span className="font-['Inter'] text-[12px] font-semibold mt-0.5">Assistant</span>
+          <span className="font-['Inter'] text-[10px] font-semibold mt-0.5">Assistant</span>
         </button>
 
-        {/* Portal */}
-        <button 
+        <button
           onClick={() => navigate('/admin')}
-          className="flex flex-col items-center justify-center text-[#7c839b] hover:text-[#fd761a] transition-all duration-300 cursor-pointer"
+          className="flex flex-col items-center justify-center text-slate-300 hover:text-[#FB923C] transition-colors min-w-[44px] min-h-[44px] cursor-pointer"
         >
           <span className="material-symbols-outlined">confirmation_number</span>
-          <span className="font-['Inter'] text-[12px] font-semibold mt-0.5">Portal</span>
+          <span className="font-['Inter'] text-[10px] font-semibold mt-0.5">Portal</span>
         </button>
       </nav>
     </div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agility-travels-v1';
+const CACHE_NAME = 'agility-travels-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -42,6 +42,17 @@ self.addEventListener('fetch', (event) => {
     request.destination === 'image' && 
     (request.url.includes('images.unsplash.com') || 
      request.url.includes('firebasestorage.googleapis.com'));
+
+  // Never intercept or cache Vite dev modules, source files, or backend API routes
+  const url = new URL(request.url);
+  if (
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/api/')
+  ) {
+    return;
+  }
 
   // Skip cross-origin non-image or non-GET requests (such as Firestore APIs, login, etc.)
   if (request.method !== 'GET' || (!request.url.startsWith(self.location.origin) && !isExternalImage)) {

@@ -1,87 +1,101 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Star, Clock } from 'lucide-react';
-import { cn } from '@/src/lib/utils';
+import { Star, Clock, ArrowRight } from 'lucide-react';
 import { optimizeImageUrl } from '@/src/lib/utils';
 import { TravelPackage } from '@/src/types';
-import { GlassButton } from '@/src/components/ui/GlassButton';
 
 interface PackageCardProps {
   pkg: TravelPackage;
 }
 
 export default function PackageCard({ pkg }: PackageCardProps) {
-  // Use a default mock rating for UI consistency if we want
   const mockRating = "4.9";
-  
-  return (
-    <Link 
-      to={`/package/${pkg.id}`}
-      className="group relative flex flex-col w-full h-[450px] md:h-[500px] rounded-[32px] overflow-hidden bg-slate-900 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.4)] border border-white/5 hover:border-white/20 transition-all duration-500 hover:-translate-y-2 cursor-pointer isolate flex-shrink-0"
-    >
-      {/* Background Images with Swap Effect */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden bg-slate-900">
-        <img loading="lazy" decoding="async"
-          src={optimizeImageUrl(pkg.images?.[0] || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800&auto=format&fit=crop', 600, 75)}
-          alt={pkg.title}
-          className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1.5s] ease-in-out group-hover:scale-110 ${pkg.images && pkg.images.length > 1 ? 'group-hover:opacity-0' : ''}`}
-        />
-        {pkg.images && pkg.images.length > 1 && (
-          <img loading="lazy" decoding="async"
-            src={optimizeImageUrl(pkg.images[1], 600, 75)}
-            alt={pkg.title + " view 2"}
-            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-[1.5s] ease-in-out group-hover:opacity-100 group-hover:scale-110"
-          />
-        )}
-      </div>
-      
-      {/* Heavy Dark Gradient Overlay - Covers bottom half to pure black */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/0 opacity-95 transition-opacity duration-500 group-hover:opacity-100" />
-      
-      {/* Top Badges */}
-      <div className="absolute top-5 left-5 right-5 flex justify-between z-10">
-        {pkg.category && (
-          <span className="px-3 py-1 bg-black/40 backdrop-blur-md text-white text-[10px] font-bold rounded-full uppercase tracking-wider border border-white/20">
-            {pkg.category}
-          </span>
-        )}
-      </div>
 
-      {/* Content Container (Bottom Aligned) */}
-      <div className="absolute inset-0 flex flex-col justify-end p-6 z-10">
-        <h3 className="text-2xl font-bold text-white mb-2 drop-shadow-md line-clamp-2">
-          {pkg.title}
-        </h3>
-        
-        <p className="text-xs text-slate-300 font-medium leading-relaxed line-clamp-2 mb-4 drop-shadow-sm">
-          {pkg.description || 'All-inclusive premium tailored package with pristine accommodations.'}
-        </p>
-        
-        {/* Pills / Badges */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/10 text-white text-[10px] font-bold uppercase tracking-widest">
-            <Star size={12} className="text-white fill-white" />
-            <span>{mockRating}</span>
-          </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/10 text-white text-[10px] font-bold uppercase tracking-widest">
-            <Clock size={12} className="text-white" />
-            <span>{pkg.duration}</span>
-          </div>
+  return (
+    <Link
+      to={`/package/${pkg.id}`}
+      aria-label={`View and reserve ${pkg.title}`}
+      className="group relative flex flex-col w-full h-[430px] md:h-[465px] rounded-[28px] p-1.5 neu-surface hover:-translate-y-1.5 transition-all duration-300 cursor-pointer isolate flex-shrink-0"
+    >
+      <div className="relative w-full h-full rounded-[22px] overflow-hidden bg-[#111827] flex flex-col justify-end">
+        {/* Background Images with Swap Effect */}
+        <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#111827]">
+          <img
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            src={optimizeImageUrl(
+              pkg.images?.[0] ||
+                'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800&auto=format&fit=crop',
+              600,
+              75
+            )}
+            alt={pkg.title}
+            className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1.2s] ease-out group-hover:scale-105 ${
+              pkg.images && pkg.images.length > 1 ? 'group-hover:opacity-0' : ''
+            }`}
+          />
+          {pkg.images && pkg.images.length > 1 && (
+            <img
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              src={optimizeImageUrl(pkg.images[1], 600, 75)}
+              alt={`${pkg.title} view 2`}
+              className="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-[1.2s] ease-out group-hover:opacity-100 group-hover:scale-105"
+            />
+          )}
         </div>
-        
-        {/* Price & Action Row */}
-        <div className="flex items-end justify-between pt-4 border-t border-white/10 mt-2">
-          <div className="flex flex-col">
-            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Starting from</span>
-            <div className="flex items-baseline gap-1 text-white">
-              <span className="text-xs font-bold text-slate-300">{pkg.currency || 'PKR'}</span>
-              <span className="text-xl md:text-2xl font-black">{pkg.price ? pkg.price.toLocaleString() : '---'}</span>
+
+        {/* High-Contrast Dark Scrim Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#0F172A]/75 to-[#0F172A]/15 transition-opacity duration-300" />
+
+        {/* Top Category Badge */}
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+          {pkg.category && (
+            <span className="px-3.5 py-1 bg-slate-900/65 backdrop-blur-md text-white text-[10px] font-bold rounded-full uppercase tracking-wider border border-white/20 shadow-sm">
+              {pkg.category}
+            </span>
+          )}
+        </div>
+
+        {/* Content Container */}
+        <div className="relative z-10 p-5 md:p-6 flex flex-col">
+          <h3 className="text-xl md:text-[22px] font-extrabold text-white mb-1.5 leading-snug line-clamp-2 drop-shadow-sm">
+            {pkg.title}
+          </h3>
+
+          <p className="text-xs text-slate-200 font-medium leading-relaxed line-clamp-2 mb-3.5">
+            {pkg.description || 'All-inclusive premium tailored package with pristine accommodations.'}
+          </p>
+
+          {/* Rating & Duration Pills */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-white text-[11px] font-bold">
+              <Star size={11} className="text-amber-300 fill-amber-300" />
+              <span>{mockRating}</span>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-white text-[11px] font-bold">
+              <Clock size={11} className="text-slate-200" />
+              <span>{pkg.duration}</span>
             </div>
           </div>
-          
-          {/* Big White Button */}
-          <GlassButton as="div" className="pointer-events-none">
-            Reserve
-          </GlassButton>
+
+          {/* Bottom Price & Reserve CTA */}
+          <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-white/15">
+            <div className="flex items-baseline gap-1.5 text-white min-w-0">
+              <span className="text-[11px] font-bold text-slate-300 uppercase">
+                {pkg.currency || 'PKR'}
+              </span>
+              <span className="text-xl md:text-2xl font-black tracking-tight truncate">
+                {pkg.price ? pkg.price.toLocaleString() : '---'}
+              </span>
+            </div>
+
+            <span className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#C2410C] text-white text-[11px] font-extrabold uppercase tracking-wider shadow-[0_6px_16px_rgba(249,115,22,0.45)] group-hover:brightness-110 transition-all whitespace-nowrap shrink-0">
+              <span>Reserve Now</span>
+              <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+            </span>
+          </div>
         </div>
       </div>
     </Link>

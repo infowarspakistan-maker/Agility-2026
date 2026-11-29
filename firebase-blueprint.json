@@ -193,7 +193,17 @@
       "description": "System event and AI process logs."
     },
     "/settings/{settingId}": {
-      "schema": { "type": "object", "properties": { "spreadsheetId": { "type": "string" }, "spreadsheetUrl": { "type": "string" }, "lastSync": { "type": "string" } } },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "spreadsheetId": { "type": "string" },
+          "spreadsheetUrl": { "type": "string" },
+          "lastSync": { "type": "string" },
+          "googleReviewUrl": { "type": "string" },
+          "progressByRecord": { "type": "object" },
+          "updatedAt": { "type": "string" }
+        }
+      },
       "description": "Administrative configurations and app settings."
     },
     "/slides/{slideId}": {

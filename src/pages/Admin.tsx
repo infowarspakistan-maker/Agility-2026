@@ -35,6 +35,16 @@ import MediaManager from '@/src/components/MediaManager';
 import UniversitiesManager from '@/src/components/UniversitiesManager';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 import { evaluateVisaDocuments, VISA_PRIORITY_CONFIGS } from '@/src/lib/visaRequirements';
+import {
+  WhatsAppReviewLoopWorkspace,
+  WhatsAppReviewLoopModal,
+  ReviewLoopTarget,
+  ReviewLoopProgressEntry,
+  detectReviewScript,
+  getReviewButtonStatus,
+  readStoredReviewUrl,
+  readStoredReviewProgressMap,
+} from '@/src/components/WhatsAppReviewLoop';
 
 const STANDARD_TIERS: ExpoPass[] = [
   { id: 't1', title: 'Standard / Economy', price: 50000, currency: 'PKR', description: 'Basic entry ticket with access to main halls and public areas.', badgeColor: 'slate', features: ['Main Hall Access', 'Digital Brochure', 'Basic Seating'] },
@@ -113,6 +123,11 @@ export default function Admin() {
     }
   };
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [reviewLoopTarget, setReviewLoopTarget] = useState<ReviewLoopTarget | null>(null);
+  const [googleReviewUrl, setGoogleReviewUrl] = useState<string>(readStoredReviewUrl);
+  const [reviewProgressMap, setReviewProgressMap] = useState<Record<string, ReviewLoopProgressEntry>>(
+    readStoredReviewProgressMap
+  );
   const [isUploadingDoc, setIsUploadingDoc] = useState<'passport' | 'idCard' | 'educationDegree' | null>(null);
   const [pulseEvents, setPulseEvents] = useState<any[]>([]);
   const [isCreatingVisa, setIsCreatingVisa] = useState(false);
@@ -236,6 +251,28 @@ export default function Admin() {
       handleFirestoreError(error, OperationType.GET, 'settings/googleSheets');
     });
 
+    // 8b. WhatsApp Review Automation Settings Sync
+    const unsubReviewAutomation = onSnapshot(doc(db, 'settings', 'reviewAutomation'), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (typeof data.googleReviewUrl === 'string' && data.googleReviewUrl.trim()) {
+          setGoogleReviewUrl(data.googleReviewUrl);
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem('agility_google_review_url', data.googleReviewUrl);
+          }
+        }
+        if (data.progressByRecord && typeof data.progressByRecord === 'object') {
+          const syncedMap = data.progressByRecord as Record<string, ReviewLoopProgressEntry>;
+          setReviewProgressMap(syncedMap);
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem('agility_review_loop_progress', JSON.stringify(syncedMap));
+          }
+        }
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'settings/reviewAutomation');
+    });
+
     // 9. Slides Sync
     const unsubSlides = onSnapshot(collection(db, 'slides'), (snap) => {
       const slideList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })) as HeroSlide[];
@@ -266,6 +303,7 @@ export default function Admin() {
       unsubLogs();
       unsubChats();
       unsubSheets();
+      unsubReviewAutomation();
       unsubSlides();
       unsubBlogs();
     };
@@ -371,6 +409,48 @@ export default function Admin() {
       setReviews(reviews.filter(r => r.id !== id));
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleSaveReviewUrl = async (nextUrl: string) => {
+    setGoogleReviewUrl(nextUrl);
+    try {
+      await setDoc(doc(db, 'settings', 'reviewAutomation'), {
+        googleReviewUrl: nextUrl,
+        progressByRecord: reviewProgressMap,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/reviewAutomation');
+    }
+  };
+
+  const handleUpdateReviewProgress = async (recordId: string, entry: ReviewLoopProgressEntry) => {
+    const nextMap = { ...reviewProgressMap, [recordId]: entry };
+    setReviewProgressMap(nextMap);
+    try {
+      await setDoc(doc(db, 'settings', 'reviewAutomation'), {
+        googleReviewUrl,
+        progressByRecord: nextMap,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/reviewAutomation');
+    }
+  };
+
+  const handleResetReviewProgress = async (recordId: string) => {
+    const nextMap = { ...reviewProgressMap };
+    delete nextMap[recordId];
+    setReviewProgressMap(nextMap);
+    try {
+      await setDoc(doc(db, 'settings', 'reviewAutomation'), {
+        googleReviewUrl,
+        progressByRecord: nextMap,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'settings/reviewAutomation');
     }
   };
 
@@ -1780,20 +1860,38 @@ export default function Admin() {
                               >
                                 <FileText size={14} />
                               </button>
-                              {(booking.status === 'confirmed' || booking.status === 'completed') && (
-                                <a
-                                  href={`https://wa.me/${(booking.contactPhone || '923154256263').replace(/[^0-9]/g, '').replace(/^0/, '92')}?text=${encodeURIComponent(
-                                    `As-salam-alaikum ${booking.contactName || booking.passengers[0]?.name || ''}! Thank you for choosing Agility Travels - Umrah & Dubai Visas Johar Town for your ${booking.packageName}. If you liked our service, please mention your 1-Year Umrah Visa, Umrah package, or Dubai trip in your Google review here: https://maps.app.goo.gl/24hdbwgyJhLuvWg97 JazakAllah Khair!`
-                                  )}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  title="Send Post-Trip Google Review WhatsApp Follow-Up"
-                                  className="px-3 py-2.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white rounded-xl transition-all shadow-sm text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap"
-                                >
-                                  <MessageSquare size={12} />
-                                  <span>Ask Review</span>
-                                </a>
-                              )}
+                              {(booking.status === 'confirmed' || booking.status === 'completed') && (() => {
+                                const loopBtn = getReviewButtonStatus(reviewProgressMap[`booking_${booking.id}`]);
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const matchedUser = users.find(u => u.uid === booking.userId);
+                                      setReviewLoopTarget({
+                                        recordId: `booking_${booking.id}`,
+                                        clientName: booking.contactName || booking.passengers[0]?.name || '',
+                                        clientPhone: booking.contactPhone || matchedUser?.phoneNumber || '',
+                                        contextLabel: booking.packageName,
+                                        scriptKey: detectReviewScript(`${booking.packageName} ${booking.packageType}`),
+                                      });
+                                    }}
+                                    title="Launch 3-Step WhatsApp Review Automation Loop"
+                                    className={cn(
+                                      "px-3 py-2.5 rounded-xl transition-all shadow-sm text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap shrink-0",
+                                      loopBtn.tone === 'done'
+                                        ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                        : loopBtn.tone === 'ready'
+                                        ? "bg-orange-100 text-[#C2410C] hover:bg-orange-600 hover:text-white"
+                                        : loopBtn.tone === 'warmup'
+                                        ? "bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white"
+                                        : "bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                                    )}
+                                  >
+                                    <MessageSquare size={12} />
+                                    <span>{loopBtn.label}</span>
+                                  </button>
+                                );
+                              })()}
                            </div>
                         </td>
                       </tr>
@@ -2154,11 +2252,20 @@ export default function Admin() {
           )}
 
           {activeTab === 'reviews' && (
-            <div className="neu-surface rounded-[2.5rem] overflow-hidden">
-               <div className="p-8 md:p-10 border-b border-slate-300/50">
-                  <h3 className="text-2xl font-bold text-[#111827]">Feedback Intelligence</h3>
-                  <p className="text-sm text-[#475569] font-medium">Monitoring traveler reviews and service quality.</p>
-               </div>
+            <div className="space-y-8">
+              <WhatsAppReviewLoopWorkspace
+                reviewUrl={googleReviewUrl}
+                progressMap={reviewProgressMap}
+                onSaveReviewUrl={handleSaveReviewUrl}
+                onUpdateProgress={handleUpdateReviewProgress}
+                onResetProgress={handleResetReviewProgress}
+              />
+
+              <div className="neu-surface rounded-[2.5rem] overflow-hidden">
+                 <div className="p-8 md:p-10 border-b border-slate-300/50">
+                    <h3 className="text-2xl font-bold text-[#111827]">Feedback Intelligence</h3>
+                    <p className="text-sm text-[#475569] font-medium">Monitoring traveler reviews and service quality.</p>
+                 </div>
                <div className="overflow-x-auto">
                  <table className="w-full text-left">
                     <thead className="bg-[#DFE6EE]/70 text-xs font-bold text-[#475569]">
@@ -2221,6 +2328,7 @@ export default function Admin() {
                     </tbody>
                  </table>
                </div>
+              </div>
             </div>
           )}
 
@@ -2338,16 +2446,49 @@ export default function Admin() {
                                  </span>
                               </td>
                               <td className="px-8 py-6">
-                                 <select 
-                                   className="neu-inset rounded-xl text-xs font-bold text-[#111827] px-3 py-2 outline-none"
-                                   value={visa.status}
-                                   onChange={(e) => handleVisaStatusUpdate(visa.id, e.target.value)}
-                                 >
-                                    <option value="pending">Pending</option>
-                                    <option value="processing">Processing</option>
-                                    <option value="approved">Approved</option>
-                                    <option value="rejected">Rejected</option>
-                                 </select>
+                                 <div className="flex items-center gap-2">
+                                   <select 
+                                     className="neu-inset rounded-xl text-xs font-bold text-[#111827] px-3 py-2 outline-none"
+                                     value={visa.status}
+                                     onChange={(e) => handleVisaStatusUpdate(visa.id, e.target.value)}
+                                   >
+                                      <option value="pending">Pending</option>
+                                      <option value="processing">Processing</option>
+                                      <option value="approved">Approved</option>
+                                      <option value="rejected">Rejected</option>
+                                   </select>
+                                   {visa.status === 'approved' && (() => {
+                                     const loopBtn = getReviewButtonStatus(reviewProgressMap[`visa_${visa.id}`]);
+                                     return (
+                                       <button
+                                         type="button"
+                                         onClick={() =>
+                                           setReviewLoopTarget({
+                                             recordId: `visa_${visa.id}`,
+                                             clientName: visa.applicantName || user?.displayName || '',
+                                             clientPhone: visa.applicantPhone || user?.phoneNumber || '',
+                                             contextLabel: `${visa.visaType}${visa.visaDuration ? ` · ${visa.visaDuration}` : ''}`,
+                                             scriptKey: detectReviewScript(`${visa.visaType} ${visa.visaDuration || ''}`),
+                                           })
+                                         }
+                                         title="Launch 3-Step WhatsApp Review Automation Loop"
+                                         className={cn(
+                                           "px-3 py-2 rounded-xl transition-all text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0",
+                                           loopBtn.tone === 'done'
+                                             ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                             : loopBtn.tone === 'ready'
+                                             ? "bg-orange-100 text-[#C2410C] hover:bg-orange-600 hover:text-white"
+                                             : loopBtn.tone === 'warmup'
+                                             ? "bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white"
+                                             : "bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                                         )}
+                                       >
+                                         <MessageSquare size={12} />
+                                         <span>{loopBtn.label}</span>
+                                       </button>
+                                     );
+                                   })()}
+                                 </div>
                               </td>
                            </tr>
                          );
@@ -4695,8 +4836,17 @@ export default function Admin() {
                 </button>
              </div>
           </div>
-       </div>
-    )}
+        </div>
+     )}
+    <WhatsAppReviewLoopModal
+      target={reviewLoopTarget}
+      onClose={() => setReviewLoopTarget(null)}
+      reviewUrl={googleReviewUrl}
+      progressMap={reviewProgressMap}
+      onSaveReviewUrl={handleSaveReviewUrl}
+      onUpdateProgress={handleUpdateReviewProgress}
+      onResetProgress={handleResetReviewProgress}
+    />
     </div>
     </div>
     </div>

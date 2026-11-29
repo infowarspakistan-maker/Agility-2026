@@ -9,6 +9,12 @@ import { initializeApp } from "firebase/app";
 import { getFirestore, collection, getDocs, doc, getDoc } from "firebase/firestore";
 import fs from "fs";
 import { GoogleGenAI, Type } from "@google/genai";
+import {
+  STATIC_SITEMAP_ENTRIES,
+  SITE_DOMAIN,
+  SitemapEntry,
+  buildSitemapXml,
+} from "./src/lib/seoSitemapRoutes";
 
 dotenv.config();
 
@@ -1021,34 +1027,8 @@ Output a JSON response with the following structure exactly:
   app.get("/sitemap.xml", async (req, res) => {
     res.header("Content-Type", "application/xml");
 
-    const staticEntries = [
-      { path: "/", changefreq: "daily", priority: "1.0" },
-      { path: "/packages/all", changefreq: "daily", priority: "0.9" },
-      { path: "/packages/umrah", changefreq: "daily", priority: "0.9" },
-      { path: "/packages/haj", changefreq: "weekly", priority: "0.8" },
-      { path: "/packages/visa", changefreq: "daily", priority: "0.9" },
-      { path: "/visa-application", changefreq: "daily", priority: "0.9" },
-      { path: "/umrah-golden-visa", changefreq: "weekly", priority: "0.9" },
-      { path: "/umrah-without-ticket", changefreq: "weekly", priority: "0.9" },
-      { path: "/umrah-suspension-2026", changefreq: "weekly", priority: "0.8" },
-      { path: "/nusuk-umrah-2026", changefreq: "weekly", priority: "0.9" },
-      { path: "/packages/study-abroad", changefreq: "weekly", priority: "0.8" },
-      { path: "/packages/expo", changefreq: "weekly", priority: "0.8" },
-      { path: "/packages/domestic-group", changefreq: "weekly", priority: "0.8" },
-      { path: "/rituals", changefreq: "monthly", priority: "0.7" },
-      { path: "/about", changefreq: "monthly", priority: "0.7" },
-      { path: "/contact", changefreq: "monthly", priority: "0.8" },
-      { path: "/faq", changefreq: "weekly", priority: "0.7" },
-      { path: "/news", changefreq: "daily", priority: "0.7" },
-      { path: "/blog", changefreq: "daily", priority: "0.7" },
-      { path: "/terms", changefreq: "yearly", priority: "0.3" },
-      { path: "/privacy", changefreq: "yearly", priority: "0.3" }
-    ];
-
-    const domain = "https://agilitytravels.com";
     const today = new Date().toISOString().split('T')[0];
-
-    const dynamicEntries: Array<{ path: string; changefreq: string; priority: string }> = [];
+    const dynamicEntries: SitemapEntry[] = [];
     try {
       const db = getFirestoreDb();
       if (db) {
@@ -1065,18 +1045,25 @@ Output a JSON response with the following structure exactly:
       console.error("Failed to fetch dynamic items for sitemap.xml:", err);
     }
 
-    const allEntries = [...staticEntries, ...dynamicEntries];
-    const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allEntries.map(entry => `  <url>
-    <loc>${domain}${entry.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`).join("\n")}
-</urlset>`;
+    const seenPaths = new Set<string>();
+    const allEntries: SitemapEntry[] = [];
+    for (const entry of [...STATIC_SITEMAP_ENTRIES, ...dynamicEntries]) {
+      if (!seenPaths.has(entry.path)) {
+        seenPaths.add(entry.path);
+        allEntries.push(entry);
+      }
+    }
 
-    res.send(sitemapContent);
+    res.send(buildSitemapXml(allEntries, today, SITE_DOMAIN));
+  });
+
+  app.get("/:indexNowKey.txt", (req, res, next) => {
+    const configuredKey = process.env.INDEXNOW_KEY?.trim();
+    if (configuredKey && req.params.indexNowKey === configuredKey) {
+      res.header("Content-Type", "text/plain");
+      return res.send(configuredKey);
+    }
+    return next();
   });
 
   app.get("/robots.txt", (req, res) => {

@@ -18,6 +18,7 @@ import {
   Ticket
 } from 'lucide-react';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildPackageImageAlt } from '@/src/lib/storageSeo';
 import { TravelPackage } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
@@ -109,7 +110,7 @@ export default function MobilePackageDetailsView({
         <section className="neu-surface-lg p-1.5 rounded-[30px]">
           <div className="relative rounded-[24px] overflow-hidden bg-slate-800 h-[340px]">
             <img
-              alt={pkg.title}
+              alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, activeSlide)}
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover transition-all duration-500"
               src={optimizeImageUrl(images[activeSlide], 800, 80)}

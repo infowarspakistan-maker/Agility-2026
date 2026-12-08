@@ -109,6 +109,7 @@ export default function Navbar() {
   ];
 
   const drawerMoreLinks = [
+    { name: '2026 Umrah Prices (PKR)', href: '/umrah-packages-prices', icon: Landmark },
     { name: '1-Year Umrah Golden Visa', href: '/umrah-golden-visa', icon: ShieldCheck },
     { name: 'Umrah Without Ticket (Land-Only)', href: '/umrah-without-ticket', icon: Plane },
     { name: '2026 Dhu al-Hijjah Rules', href: '/umrah-suspension-2026', icon: FileText },

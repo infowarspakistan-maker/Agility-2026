@@ -13,8 +13,7 @@ import {
 } from 'lucide-react';
 import { cn, formatCurrency } from '@/src/lib/utils';
 import { Link, useNavigate } from 'react-router-dom';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from '@/src/lib/firebase';
+import { uploadClientDocumentToStorage } from '@/src/lib/documentUploadHelper';
 import { authorizeGoogleSheets, exportPersonalItinerarySheet } from '@/src/services/googleSheetsService';
 import { useToast } from '@/src/components/layout/ToastContext';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
@@ -333,62 +332,27 @@ export default function Profile() {
     }
   };
 
-  const fileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result as string;
-        resolve(result.split(',')[1]); // Only data part
-      };
-      reader.onerror = (err) => reject(err);
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const uploadFileToBackend = async (file: File): Promise<string> => {
-    const base64 = await fileToBase64(file);
-    const response = await fetch("/api/upload", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        fileName: file.name,
-        fileType: file.type,
-        base64,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Server upload returned status ${response.status}`);
-    }
-
-    const json = await response.json();
-    if (!json.success || !json.url) {
-      throw new Error(json.error || "Failed to upload to server");
-    }
-
-    return json.url;
-  };
-
   const handleProfileDocUpload = async (docKey: VisaDocKey, e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !auth.currentUser) return;
 
     setUploadingDocKey(docKey);
     try {
-      let downloadURL = '';
-      try {
-        const storageRef = ref(
-          storage,
-          `clients/${auth.currentUser.uid}/documents/${docKey}-${Date.now()}`
-        );
-        const snapshot = await uploadBytes(storageRef, file);
-        downloadURL = await getDownloadURL(snapshot.ref);
-      } catch (storageError) {
-        console.warn('Firebase Storage failed, trying server-side upload fallback:', storageError);
-        downloadURL = await uploadFileToBackend(file);
-      }
+      const activePackageType =
+        bookings[0]?.packageType || visaRequests[0]?.visaType || 'umrah';
+      const activePackageTitle = bookings[0]?.packageName || visaRequests[0]?.visaType;
+
+      const { downloadURL } = await uploadClientDocumentToStorage({
+        file,
+        clientName: profile?.displayName || auth.currentUser.displayName,
+        uid: auth.currentUser.uid,
+        email: profile?.email || auth.currentUser.email,
+        clientLocation: profile?.address,
+        packageType: activePackageType,
+        packageTitle: activePackageTitle,
+        docType: docKey,
+        compressImagesOnFallback: false,
+      });
 
       const userRef = doc(db, 'users', auth.currentUser.uid);
       try {

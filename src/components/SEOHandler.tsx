@@ -149,6 +149,42 @@ const ROUTE_SEO_MAP: Record<string, RouteSEO> = {
     description: 'Step-by-step guide to Nusuk app requirements for Umrah 2026, Rawdah permit registration, QR checkpoints, and Saudi e-visa linking from Lahore.',
     keywords: 'Nusuk app requirements for Umrah 2026, Rawdah permit booking Pakistan, Nusuk Umrah 2026 guide'
   },
+  '/umrah-packages-prices': {
+    title: '2026 Umrah Packages & PKR Price List | Agility Travels',
+    description: 'Compare 7-day budget (PKR 235k-265k), 5-star VIP (PKR 345k+), 21-day Direct Saudi Airlines (PKR 308k-392k), 15-day luxury (up to 610k+), and land-only Umrah prices from PKR 85,000.',
+    keywords: 'Umrah package price 2026 Pakistan, 7 day Umrah package price Lahore, 21 day Saudi Airlines Umrah package, 15 day luxury Umrah price, land and visa only Umrah package price',
+    ogType: 'product'
+  },
+  '/umrah-packages-lahore': {
+    title: 'Umrah Packages From Lahore 2026 (PKR Rates) | Agility Travels',
+    description: 'Book 2026 All-Inclusive & Land-Only Umrah packages from Lahore (LHE). 7-day budget PKR 235k-265k, 5-star VIP PKR 345k+, 21-day Direct Saudia PKR 308k-392k. Johar Town HQ.',
+    keywords: 'Umrah packages Lahore 2026, Umrah packages from Lahore, cheap Umrah packages Lahore, 21 day Umrah package Lahore Saudi Airlines, Johar Town Umrah agency',
+    ogType: 'product'
+  },
+  '/umrah-packages-islamabad': {
+    title: 'Umrah Packages From Islamabad 2026 (Direct ISB) | Agility Travels',
+    description: 'Transparent 2026 Umrah packages from Islamabad & Rawalpindi (ISB) with direct Saudi Airlines & PIA flights, 5-star Haram hotels, and Land-Only packages from PKR 85,000.',
+    keywords: 'Umrah packages Islamabad 2026, Umrah packages from Islamabad, Umrah travel agency Islamabad Rawalpindi, direct ISB Umrah flights, 5 star Umrah Islamabad',
+    ogType: 'product'
+  },
+  '/umrah-packages-karachi': {
+    title: 'Umrah Packages From Karachi 2026 (Direct KHI) | Agility Travels',
+    description: 'Compare 2026 Umrah packages from Karachi (KHI) with 4-hour direct Jeddah flights, 7-day budget PKR 235k-265k, 21-day Direct Saudia PKR 308k-392k & Land-Only from PKR 85k.',
+    keywords: 'Umrah packages Karachi 2026, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, 21 day Umrah Karachi, Land only Umrah Karachi',
+    ogType: 'product'
+  },
+  '/umrah-packages-sargodha': {
+    title: 'Umrah Packages From Sargodha 2026 (LHE & ISB) | Agility Travels',
+    description: 'Book 2026 family Umrah packages from Sargodha with M-2 airport transfers to Lahore (LHE) & Islamabad (ISB), online document filing & wholesale PKR rates from PKR 85k–235k.',
+    keywords: 'Umrah packages Sargodha 2026, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
+    ogType: 'product'
+  },
+  '/dubai-via-umrah-visa': {
+    title: 'Dubai via Umrah Visa & Combo Packages 2026 | Agility Travels',
+    description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha). Compare 30/60-day UAE Visit Visa, 96-hour stopover & Saudi Umrah e-Visa combos from PKR 325,000.',
+    keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai from Lahore Islamabad Karachi, UAE visit visa and Umrah combo 2026, 96 hour Dubai transit Umrah visa',
+    ogType: 'product'
+  },
   '/admin': {
     title: 'Admin Operations Cockpit | Agility Travels',
     description: 'Internal agency operations and booking administration.',
@@ -277,6 +313,14 @@ export default function SEOHandler() {
             'postalCode': '54782',
             'addressCountry': 'PK'
           },
+          'areaServed': [
+            { '@type': 'City', 'name': 'Lahore' },
+            { '@type': 'City', 'name': 'Islamabad' },
+            { '@type': 'City', 'name': 'Rawalpindi' },
+            { '@type': 'City', 'name': 'Karachi' },
+            { '@type': 'City', 'name': 'Sargodha' },
+            { '@type': 'Country', 'name': 'Pakistan' }
+          ],
           'contactPoint': {
             '@type': 'ContactPoint',
             'telephone': '+92-315-4256263',

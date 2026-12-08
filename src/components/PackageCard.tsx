@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Star, Clock, ArrowRight } from 'lucide-react';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildPackageImageAlt } from '@/src/lib/storageSeo';
 import { TravelPackage } from '@/src/types';
 
 interface PackageCardProps {
@@ -29,7 +30,7 @@ export default function PackageCard({ pkg }: PackageCardProps) {
               600,
               75
             )}
-            alt={pkg.title}
+            alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, 0)}
             className={`absolute inset-0 w-full h-full object-cover transition-all duration-[1.2s] ease-out group-hover:scale-105 ${
               pkg.images && pkg.images.length > 1 ? 'group-hover:opacity-0' : ''
             }`}
@@ -40,7 +41,7 @@ export default function PackageCard({ pkg }: PackageCardProps) {
               decoding="async"
               referrerPolicy="no-referrer"
               src={optimizeImageUrl(pkg.images[1], 600, 75)}
-              alt={`${pkg.title} view 2`}
+              alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, 1)}
               className="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-[1.2s] ease-out group-hover:opacity-100 group-hover:scale-105"
             />
           )}

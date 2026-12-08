@@ -6,6 +6,7 @@ import { collection, query, onSnapshot } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildArticleImageAlt } from '@/src/lib/storageSeo';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function News() {
@@ -73,7 +74,7 @@ export default function News() {
                     <div className="w-full h-full rounded-[20px] overflow-hidden relative">
                       <img
                         src={optimizeImageUrl(post.imageUrl, 600, 75)}
-                        alt={post.title}
+                        alt={buildArticleImageAlt(post.title, post.category)}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
                         decoding="async"

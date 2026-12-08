@@ -1,0 +1,56 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/studio-5367437135-24ac6.firebasestorage.app/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAgilityAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true && (
+          request.auth.token.email == 'almalikaewan@gmail.com' ||
+          request.auth.token.email == 'agilitytravels29@gmail.com'
+        );
+    }
+
+    function isValidPublicMedia() {
+      return request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*|application/pdf');
+    }
+
+    function isValidClientDocument() {
+      return request.resource.size < 8 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*|application/pdf');
+    }
+
+    // Default deny outside /agility namespace
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Categorized Visual SEO Images: agility/images/{pillar}/{city}/{seo-file}
+    match /agility/images/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAgilityAdmin() && isValidPublicMedia();
+      allow delete: if isAgilityAdmin();
+    }
+
+    // Operational Website Uploads: agility/website-uploads/{section}/{seo-file}
+    match /agility/website-uploads/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAgilityAdmin() && isValidPublicMedia();
+      allow delete: if isAgilityAdmin();
+    }
+
+    // Isolated Client Document Vaults: agility/clients/{client-name-uid}/documents/{file}
+    match /agility/clients/{clientFolder}/documents/{fileName} {
+      allow read: if isAgilityAdmin() ||
+        (isSignedIn() && clientFolder.matches('.*-' + request.auth.uid + '$'));
+      allow write: if isValidClientDocument() && (
+        isAgilityAdmin() ||
+        (isSignedIn() && clientFolder.matches('.*-' + request.auth.uid + '$'))
+      );
+      allow delete: if isAgilityAdmin();
+    }
+  }
+}

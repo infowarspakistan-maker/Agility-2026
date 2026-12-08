@@ -15,12 +15,12 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import { auth, db, handleFirestoreError, OperationType, storage } from '@/src/lib/firebase';
+import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { addDoc, collection, doc, updateDoc } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { uploadClientDocumentToStorage } from '@/src/lib/documentUploadHelper';
 import { UserProfile, VisaRequest } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
-import { cn, compressImage } from '@/src/lib/utils';
+import { cn } from '@/src/lib/utils';
 import {
   buildVisaQueryText,
   buildVisaWhatsAppUrl,
@@ -114,45 +114,6 @@ export default function VisaApplicationForm({
     setAttemptedCompleteSubmit(false);
   };
 
-  const uploadFileToBackend = async (file: File): Promise<string> => {
-    let payloadBase64 = '';
-    let payloadMime = file.type || 'application/octet-stream';
-    let payloadName = file.name;
-
-    if (file.type.startsWith('image/')) {
-      const compressed = await compressImage(file, 1500, 0.85);
-      payloadBase64 = compressed.base64;
-      payloadMime = compressed.mimeType;
-      payloadName = `${file.name.split('.')[0]}.jpg`;
-    } else {
-      payloadBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(((reader.result as string) || '').split(',')[1] || '');
-        reader.onerror = (err) => reject(err);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    const response = await fetch('/api/upload', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fileName: payloadName,
-        fileType: payloadMime,
-        base64: payloadBase64,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Upload error (${response.status})`);
-    }
-    const json = await response.json();
-    if (!json.success || !json.url) {
-      throw new Error(json.error || 'Server upload failed');
-    }
-    return json.url;
-  };
-
   const handleDocumentUpload = async (docKey: VisaDocKey, e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -171,18 +132,15 @@ export default function VisaApplicationForm({
 
     setUploadingKey(docKey);
     try {
-      let downloadURL = '';
-      try {
-        const storageRef = ref(
-          storage,
-          `clients/${auth.currentUser.uid}/documents/${docKey}-${Date.now()}`
-        );
-        const snapshot = await uploadBytes(storageRef, file);
-        downloadURL = await getDownloadURL(snapshot.ref);
-      } catch (storageErr) {
-        console.warn('Firebase Storage fallback to backend upload:', storageErr);
-        downloadURL = await uploadFileToBackend(file);
-      }
+      const { downloadURL } = await uploadClientDocumentToStorage({
+        file,
+        clientName: applicantName || profile?.displayName || auth.currentUser.displayName,
+        uid: auth.currentUser.uid,
+        email: profile?.email || auth.currentUser.email,
+        clientLocation: profile?.address,
+        packageType: selectedVisaType,
+        docType: docKey,
+      });
 
       const userRef = doc(db, 'users', auth.currentUser.uid);
       try {

@@ -21,12 +21,12 @@ import {
 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { auth, db, handleFirestoreError, OperationType, storage } from '@/src/lib/firebase';
+import { auth, db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
+import { uploadClientDocumentToStorage } from '@/src/lib/documentUploadHelper';
 import { UserProfile, VisaRequest } from '@/src/types';
 import { useToast } from '@/src/components/layout/ToastContext';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
-import { cn, compressImage } from '@/src/lib/utils';
+import { cn } from '@/src/lib/utils';
 import {
   buildVisaQueryText,
   buildVisaWhatsAppUrl,
@@ -107,36 +107,6 @@ export default function VisaTracking() {
 
   const evaluation = activeVisa ? evaluateVisaDocuments(activeVisa.visaType, activeDocs) : null;
 
-  const uploadFileToBackend = async (file: File): Promise<string> => {
-    let payloadBase64 = '';
-    let payloadMime = file.type || 'application/octet-stream';
-    let payloadName = file.name;
-
-    if (file.type.startsWith('image/')) {
-      const compressed = await compressImage(file, 1400, 0.8);
-      payloadBase64 = compressed.base64;
-      payloadMime = compressed.mimeType;
-      payloadName = file.name.replace(/\.[^.]+$/, '.jpg');
-    } else {
-      payloadBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve((reader.result as string).split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fileName: payloadName, fileType: payloadMime, base64: payloadBase64 }),
-    });
-    if (!res.ok) throw new Error(`Upload failed (${res.status})`);
-    const json = await res.json();
-    if (!json.success || !json.url) throw new Error(json.error || 'Upload error');
-    return json.url;
-  };
-
   const handleAttachMissingDoc = async (
     docKey: VisaDocKey,
     e: ChangeEvent<HTMLInputElement>
@@ -146,17 +116,15 @@ export default function VisaTracking() {
 
     setUploadingKey(docKey);
     try {
-      let downloadURL = '';
-      try {
-        const storageRef = ref(
-          storage,
-          `clients/${authUser.uid}/documents/${docKey}-${Date.now()}`
-        );
-        const snap = await uploadBytes(storageRef, file);
-        downloadURL = await getDownloadURL(snap.ref);
-      } catch {
-        downloadURL = await uploadFileToBackend(file);
-      }
+      const { downloadURL } = await uploadClientDocumentToStorage({
+        file,
+        clientName: activeVisa.applicantName || profile?.displayName || authUser.displayName,
+        uid: authUser.uid,
+        email: activeVisa.applicantEmail || authUser.email,
+        clientLocation: profile?.address,
+        packageType: activeVisa.visaType,
+        docType: docKey,
+      });
 
       const nextDocs: VisaDocumentMap = { ...activeDocs, [docKey]: downloadURL };
       const nextEval = evaluateVisaDocuments(activeVisa.visaType, nextDocs);

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { collection, query, onSnapshot } from 'firebase/firestore';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildArticleImageAlt } from '@/src/lib/storageSeo';
 import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
@@ -93,7 +94,7 @@ export default function MobileNewsView() {
             <div className="relative w-full rounded-[24px] overflow-hidden bg-[#0F172A]">
               <div className="h-64 w-full relative">
                 <img
-                  alt="Featured News"
+                  alt={buildArticleImageAlt(posts[0]?.title || 'New Saudi Umrah & Dubai Visa Policy Guidelines 2026', posts[0]?.category || 'Visa Policy')}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   src={optimizeImageUrl(posts[0]?.imageUrl || "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa", 600, 75)}
@@ -152,7 +153,7 @@ export default function MobileNewsView() {
               >
                 <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden neu-inset-sm">
                   <img
-                    alt={post.title}
+                    alt={buildArticleImageAlt(post.title, post.category)}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src={optimizeImageUrl(post.imageUrl || "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957", 400, 75)}
@@ -187,7 +188,7 @@ export default function MobileNewsView() {
               >
                 <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden neu-inset-sm">
                   <img
-                    alt="Winter Flight Schedules"
+                    alt={buildArticleImageAlt('Winter Flight Schedules Updated for Direct Lahore, Islamabad & Karachi to Jeddah/Madinah & Dubai Routes', 'Flights')}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=400&auto=format&fit=crop"
@@ -215,7 +216,7 @@ export default function MobileNewsView() {
               >
                 <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden neu-inset-sm">
                   <img
-                    alt="Schengen Visa Processing"
+                    alt={buildArticleImageAlt('Saudi Umrah & Dubai Visit Visa Processing Timelines 2026', 'Visa Alerts')}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=400&auto=format&fit=crop"

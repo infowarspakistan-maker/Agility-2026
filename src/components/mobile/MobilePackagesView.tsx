@@ -15,6 +15,7 @@ import {
   Ticket
 } from 'lucide-react';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildPackageImageAlt } from '@/src/lib/storageSeo';
 import { TravelPackage } from '@/src/types';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
@@ -156,7 +157,7 @@ export default function MobilePackagesView({
                       decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
-                      alt={pkg.title}
+                      alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, 0)}
                       src={optimizeImageUrl(pkg.images?.[0] || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa', 600, 75)}
                     />
                     <div className="absolute top-3.5 left-3.5 bg-[#0F172A]/90 backdrop-blur-md border border-white/15 rounded-full px-3 py-1 flex items-center gap-1.5 shadow-sm">

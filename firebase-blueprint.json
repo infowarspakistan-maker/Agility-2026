@@ -153,6 +153,29 @@
         "preferences": { "type": "object" }
       },
       "required": ["bookingId", "userId", "text", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "Categorized Storage Media Item",
+      "description": "Metadata record for organized Firebase Storage assets under gs://studio-5367437135-24ac6.firebasestorage.app/agility with visual SEO alt text.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 240 },
+        "seoFileName": { "type": "string", "maxLength": 240 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "folder": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "enum": ["images", "website-uploads", "documents"] },
+        "pillarTag": { "type": "string", "maxLength": 80 },
+        "cityTag": { "type": "string", "maxLength": 80 },
+        "altText": { "type": "string", "maxLength": 400 },
+        "seoTitle": { "type": "string", "maxLength": 200 },
+        "clientFolder": { "type": "string", "maxLength": 160 },
+        "uploadedBy": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "maxLength": 120 },
+        "size": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "url", "type", "size", "createdAt"]
     }
   },
   "firestore": {
@@ -229,6 +252,10 @@
     "/personalizedItineraries/{itineraryId}": {
       "schema": "PersonalizedItinerary",
       "description": "Saved personalized itineraries keyed by booking ID."
+    },
+    "/media/{mediaId}": {
+      "schema": "MediaItem",
+      "description": "Categorized media and document catalog indexed from gs://studio-5367437135-24ac6.firebasestorage.app/agility."
     }
   }
 }

@@ -12,9 +12,11 @@ import {
   FileCheck2,
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import TierIconBadge, { UmrahTierKey } from '@/src/components/TierIconBadge';
 
 export interface PricingTierRow {
   tier: string;
+  iconTier?: UmrahTierKey;
   badge?: string;
   duration: string;
   hotelOrValidity: string;
@@ -28,52 +30,69 @@ export interface PricingTierRow {
 
 const UMRAH_PRICING_TIERS: PricingTierRow[] = [
   {
-    tier: '7-Day Budget Umrah',
-    badge: 'Economy',
-    duration: '7 Days / 6 Nights',
-    hotelOrValidity: 'Economy Hotel (700m–900m Shuttle)',
-    flights: 'Return Direct / Transit Air Ticket Included',
-    transport: 'Jeddah–Makkah–Madinah AC Coach',
-    pricePkr: 195000,
-    priceNote: 'Per Person (Quad Sharing)',
-    ctaPath: '/packages/umrah',
-    whatsappText: 'Hi, I am interested in the 7-Day Budget Umrah Package (PKR 195,000). Can we discuss?',
+    tier: '7-Day Budget / Group Umrah',
+    iconTier: 'budget',
+    badge: 'All-Inclusive',
+    duration: '7 Days',
+    hotelOrValidity: 'Quad Sharing or 3-Star Hotels',
+    flights: 'Return Air Ticket Included',
+    transport: 'Umrah Visa + KSA Ground Transport',
+    pricePkr: 235000,
+    priceNote: 'PKR 235,000 – 265,000 / Person',
+    ctaPath: '/umrah-packages-prices',
+    whatsappText: 'Hi, I am interested in the 7-Day Budget / Group Umrah Package (PKR 235,000 to PKR 265,000). Can we discuss?',
   },
   {
-    tier: '14-Day Economy Plus Umrah',
+    tier: '7-Day 5-Star / VIP Umrah',
+    iconTier: 'vip',
+    badge: 'Near Haram',
+    duration: '7 Days',
+    hotelOrValidity: '5-Star Closer-to-Haram Hotels',
+    flights: 'Upgraded Direct / Preferred Flights',
+    transport: 'Umrah Visa + Upgraded VIP Transport',
+    pricePkr: 345000,
+    priceNote: 'PKR 345,000+ Per Person',
+    ctaPath: '/umrah-packages-prices',
+    whatsappText: 'Hi, I am interested in the 7-Day 5-Star / VIP Umrah Package (PKR 345,000+). Can we discuss?',
+  },
+  {
+    tier: '21-Day Direct Saudi Airlines',
+    iconTier: 'budget',
     badge: 'Popular',
-    duration: '14 Days / 13 Nights',
-    hotelOrValidity: '3-Star Walking Distance (400m Haram)',
-    flights: 'Return Economy Air Ticket Included',
-    transport: 'Shared GMC / Luxury AC Coach + Ziyarat',
-    pricePkr: 245000,
-    priceNote: 'Per Person (Quad Sharing)',
-    ctaPath: '/packages/umrah',
-    whatsappText: 'Hi, I am interested in the 14-Day Economy Plus Umrah Package (PKR 245,000). Can we discuss?',
+    duration: '21 Days',
+    hotelOrValidity: 'Sharing 308k · Quad 318k · Triple 342k · Double 392k',
+    flights: 'Direct Saudi Airlines Flights Included',
+    transport: 'Umrah Visa + Complete KSA Transport',
+    pricePkr: 308000,
+    priceNote: 'From PKR 308,000 (Sharing)',
+    ctaPath: '/umrah-packages-prices',
+    whatsappText: 'Hi, I am interested in the 21-Day Direct Saudi Airlines Umrah Package (PKR 308,000–392,000). Can we discuss?',
   },
   {
-    tier: '15-Day Luxury 5-Star Umrah',
+    tier: '15-Day Luxury / Double Room',
+    iconTier: 'luxury',
     badge: 'VIP Haram View',
-    duration: '15 Days / 14 Nights',
-    hotelOrValidity: '5-Star Clock Tower / Courtyard Hotels',
-    flights: 'Direct Return Airline (Saudia / PIA)',
-    transport: 'Private GMC Yukon & VIP Haramain Rail Option',
-    pricePkr: 465000,
-    priceNote: 'Per Person (Double / Twin)',
-    ctaPath: '/packages/umrah',
-    whatsappText: 'Hi, I am interested in the 15-Day Luxury 5-Star Umrah Package (PKR 465,000). Can we discuss?',
+    duration: '15 Days',
+    hotelOrValidity: '5-Star Double Room (Tier & Airline Dependent)',
+    flights: 'Premium Airline Included',
+    transport: 'Umrah Visa + Private VIP Transfers',
+    pricePkr: 610000,
+    priceNote: 'Up to PKR 610,000+ / Person',
+    ctaPath: '/umrah-packages-prices',
+    whatsappText: 'Hi, I am interested in the 15-Day Luxury Double Room Umrah Package (up to PKR 610,000+). Can we discuss?',
   },
   {
-    tier: '14-Day Umrah Without Ticket',
-    badge: 'Land-Only',
-    duration: '14 Days / Flexible',
-    hotelOrValidity: '3-Star / 4-Star Makkah & Madinah Hotels',
-    flights: 'Excluded (Bring Your Own Air Ticket)',
-    transport: 'Umrah Visa + Complete KSA Ground Transport',
-    pricePkr: 118000,
-    priceNote: 'Per Person (Visa + Hotel + Transport)',
-    ctaPath: '/umrah-without-ticket',
-    whatsappText: 'Hi, I am interested in the 14-Day Umrah Without Ticket Package (PKR 118,000). Can we discuss?',
+    tier: '7-Day Land & Visa Only',
+    iconTier: 'land-only',
+    badge: 'Without Airfare',
+    duration: '7 / 14 / 21 / 25 Days',
+    hotelOrValidity: '7d 85k · 14d 140k · 21d 195k · 25d 230k',
+    flights: 'Excluded (Without Airfare)',
+    transport: 'Umrah Visa + Hotels + KSA Ground Transport',
+    pricePkr: 85000,
+    priceNote: 'Starting PKR 85,000 / Person',
+    ctaPath: '/umrah-packages-prices',
+    whatsappText: 'Hi, I am interested in the Land & Visa Only Umrah Packages without airfare (7d PKR 85,000 / 14d 140,000 / 21d 195,000 / 25d 230,000).',
   },
 ];
 
@@ -245,14 +264,17 @@ export default function PricingComparisonTable({
                   className="hover:bg-white/45 transition-colors"
                 >
                   <th scope="row" className="py-4 px-4 font-extrabold text-[#111827] align-top">
-                    <div className="flex flex-col gap-1">
-                      <span>{row.tier}</span>
-                      {row.badge && (
-                        <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full neu-surface-sm text-[10px] font-extrabold uppercase tracking-wider text-[#C2410C]">
-                          <ShieldCheck size={10} />
-                          <span>{row.badge}</span>
-                        </span>
-                      )}
+                    <div className="flex items-start gap-3">
+                      {row.iconTier && <TierIconBadge tier={row.iconTier} size="sm" />}
+                      <div className="flex flex-col gap-1">
+                        <span>{row.tier}</span>
+                        {row.badge && (
+                          <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full neu-surface-sm text-[10px] font-extrabold uppercase tracking-wider text-[#C2410C]">
+                            <ShieldCheck size={10} />
+                            <span>{row.badge}</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </th>
                   <td className="py-4 px-4 font-bold text-slate-700 align-top whitespace-nowrap">
@@ -317,28 +339,52 @@ export default function PricingComparisonTable({
               Specialized 2026 Guides:
             </span>
             <Link
+              to="/umrah-packages-prices"
+              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
+            >
+              2026 Umrah Price List
+            </Link>
+            <Link
+              to="/dubai-via-umrah-visa"
+              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
+            >
+              Dubai via Umrah Visa
+            </Link>
+            <Link
+              to="/umrah-packages-lahore"
+              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
+            >
+              Lahore
+            </Link>
+            <Link
+              to="/umrah-packages-islamabad"
+              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
+            >
+              Islamabad
+            </Link>
+            <Link
+              to="/umrah-packages-karachi"
+              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
+            >
+              Karachi
+            </Link>
+            <Link
+              to="/umrah-packages-sargodha"
+              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
+            >
+              Sargodha
+            </Link>
+            <Link
               to="/umrah-golden-visa"
               className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
             >
-              1-Year Multiple-Entry Golden Visa
+              1-Year Golden Visa
             </Link>
             <Link
               to="/umrah-without-ticket"
               className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
             >
-              Umrah Without Ticket (Land-Only)
-            </Link>
-            <Link
-              to="/umrah-suspension-2026"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              2026 Dhu al-Hijjah Rules
-            </Link>
-            <Link
-              to="/nusuk-umrah-2026"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Nusuk Requirements 2026
+              Land-Only Umrah
             </Link>
           </div>
           <Link

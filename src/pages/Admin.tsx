@@ -3,6 +3,14 @@ import RichTextEditor from '@/src/components/RichTextEditor';
 import { auth, db, storage, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, onSnapshot, orderBy, limit } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, uploadBytesResumable } from 'firebase/storage';
+import {
+  buildPackageImageAlt,
+  buildSlideImageAlt,
+  buildWebsiteUploadPath,
+  inferCityFromText,
+  inferPillarFromPackageType,
+} from '@/src/lib/storageSeo';
+import { uploadClientDocumentToStorage } from '@/src/lib/documentUploadHelper';
 import { Booking, UserProfile, TravelPackage, PackageType, Review, VisaRequest, ChatMessage, ChatSession, HeroSlide, ExpoPass, BlogPost } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -115,9 +123,9 @@ export default function Admin() {
       );
       setExecutiveInsights(report);
       toast.success("Strategic intelligence report generated successfully!");
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error("Failed to compile executive intelligence report.");
+      toast.error(error?.message || "Failed to compile executive intelligence report.");
     } finally {
       setLoadingInsights(false);
     }
@@ -492,8 +500,24 @@ export default function Admin() {
     try {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const storageRef = ref(storage, `packages/${Date.now()}-${file.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, file);
+        const seoPath = buildWebsiteUploadPath({
+          section: 'packages',
+          pillar: inferPillarFromPackageType(currentPackage.type, currentPackage.title),
+          city: inferCityFromText(`${currentPackage.title || ''} ${currentPackage.locations || ''}`),
+          subject: currentPackage.title || file.name,
+          fileName: file.name,
+          mimeType: file.type,
+        });
+        const storageRef = ref(storage, seoPath.storagePath);
+        const uploadTask = uploadBytesResumable(storageRef, file, {
+          contentType: file.type || 'image/jpeg',
+          cacheControl: 'public, max-age=31536000, immutable',
+          customMetadata: {
+            altText: seoPath.altText,
+            seoFileName: seoPath.seoFileName,
+            section: 'packages',
+          },
+        });
 
         await new Promise((resolve, reject) => {
           uploadTask.on('state_changed', 
@@ -868,11 +892,27 @@ export default function Admin() {
     
     setIsUploadingSlideImage(true);
     try {
-      const storageRef = ref(storage, `slides/image-${Date.now()}`);
-      const snapshot = await uploadBytes(storageRef, file);
+      const seoPath = buildWebsiteUploadPath({
+        section: 'sliders',
+        pillar: inferPillarFromPackageType(undefined, currentSlideItem?.title || currentSlideItem?.tagline),
+        city: inferCityFromText(`${currentSlideItem?.title || ''} ${currentSlideItem?.description || ''}`),
+        subject: currentSlideItem?.title || currentSlideItem?.tagline || file.name,
+        fileName: file.name,
+        mimeType: file.type,
+      });
+      const storageRef = ref(storage, seoPath.storagePath);
+      const snapshot = await uploadBytes(storageRef, file, {
+        contentType: file.type || 'image/jpeg',
+        cacheControl: 'public, max-age=31536000, immutable',
+        customMetadata: {
+          altText: seoPath.altText,
+          seoFileName: seoPath.seoFileName,
+          section: 'sliders',
+        },
+      });
       const url = await getDownloadURL(snapshot.ref);
       setCurrentSlideItem(prev => prev ? { ...prev, image: url } : { image: url } as Partial<HeroSlide>);
-      toast.success("Slide asset uploaded successfully!");
+      toast.success("Slide asset uploaded to agility/website-uploads/sliders!");
     } catch (error) {
       console.error(error);
       toast.error("Failed to upload slide image asset.");
@@ -960,9 +1000,16 @@ export default function Admin() {
 
     setIsUploadingDoc(type);
     try {
-      const storageRef = ref(storage, `clients/${selectedBooking.userId}/documents/${type}-${Date.now()}`);
-      const snapshot = await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(snapshot.ref);
+      const { downloadURL } = await uploadClientDocumentToStorage({
+        file,
+        clientName: selectedBooking.contactName || selectedBooking.passengers?.[0]?.name || 'Traveler',
+        uid: selectedBooking.userId,
+        email: selectedBooking.contactEmail,
+        clientLocation: selectedBooking.contactAddress,
+        packageType: selectedBooking.packageType,
+        packageTitle: selectedBooking.packageName,
+        docType: type,
+      });
       
       const updateData = type === 'passport' 
         ? { passportUrl: downloadURL } 
@@ -1216,7 +1263,7 @@ export default function Admin() {
               { id: 'overview', icon: BarChart3, label: 'Analytics Overview' },
               { id: 'sheets', icon: FileText, label: 'Google Sheets Sync' },
               { id: 'sliders', icon: ImageIcon, label: 'Hero Banners Manager' },
-              { id: 'seo', icon: Sparkles, label: 'SEO Content AI' }
+              { id: 'seo', icon: Sparkles, label: 'SEO Report & AI' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -3036,7 +3083,7 @@ export default function Admin() {
                       <div className="flex flex-col sm:flex-row items-center gap-4">
                         <div className="w-full sm:w-1/3 h-32 rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 relative shrink-0">
                           {currentSlideItem.image ? (
-                            <img src={currentSlideItem.image} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            <img src={currentSlideItem.image} alt={buildSlideImageAlt(currentSlideItem.title, currentSlideItem.tagline)} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                           ) : (
                             <div className="flex flex-col items-center justify-center h-full text-slate-400">
                               <ImageIcon size={28} />
@@ -3130,7 +3177,7 @@ export default function Admin() {
                         >
                           <div>
                             <div className="relative h-44 bg-slate-900 overflow-hidden">
-                              <img src={slide.image} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" referrerPolicy="no-referrer" />
+                              <img src={slide.image} alt={buildSlideImageAlt(slide.title, slide.tagline)} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" referrerPolicy="no-referrer" />
                               <div className="absolute top-4 left-4 bg-black/50 text-white px-2.5 py-1 rounded-md text-[10px] font-mono font-bold select-none backdrop-blur-sm">
                                 RANK #{slide.order || sIdx + 1}
                               </div>
@@ -3544,7 +3591,7 @@ export default function Admin() {
                            <div className="grid grid-cols-4 gap-4 mb-6">
                              {currentPackage.images?.map((img, idx) => (
                                <div key={idx} className="relative aspect-[4/3] rounded-2xl overflow-hidden group border border-slate-100 shadow-sm">
-                                 <img src={img} className="w-full h-full object-cover" alt="" referrerPolicy="no-referrer" />
+                                 <img src={img} className="w-full h-full object-cover" alt={buildPackageImageAlt(currentPackage.title || 'Umrah Package', currentPackage.type, currentPackage.locations, idx)} referrerPolicy="no-referrer" />
                                  <button 
                                    onClick={() => removeImage(idx)}
                                    className="absolute top-2 right-2 p-2 bg-rose-500 text-white rounded-xl opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"

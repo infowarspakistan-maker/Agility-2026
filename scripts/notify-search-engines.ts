@@ -243,6 +243,92 @@ async function getGoogleAccessToken(
   return data.access_token;
 }
 
+function normalizeGscSiteUrl(rawSiteUrl: string): string {
+  const trimmed = rawSiteUrl.trim();
+  if (!trimmed) return `${SITE_DOMAIN}/`;
+  if (trimmed.startsWith('sc-domain:')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (!parsed.pathname || parsed.pathname === '/') {
+      return `${parsed.origin}/`;
+    }
+    return parsed.pathname.endsWith('/') ? parsed.toString() : `${parsed.toString()}/`;
+  } catch {
+    return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+  }
+}
+
+function formatGoogleApiError(status: number, rawBody: string): string {
+  try {
+    const parsed = JSON.parse(rawBody) as {
+      error?: {
+        message?: string;
+        status?: string;
+        errors?: Array<{ reason?: string; message?: string; domain?: string }>;
+      };
+    };
+    const topMessage = parsed?.error?.message || parsed?.error?.errors?.[0]?.message;
+    const reason = parsed?.error?.errors?.[0]?.reason || parsed?.error?.status;
+    if (topMessage) {
+      return `HTTP ${status}${reason ? ` (${reason})` : ''}: ${topMessage}`;
+    }
+  } catch {
+    // Non-JSON response body
+  }
+  return `HTTP ${status}: ${rawBody.replace(/\s+/g, ' ').trim().slice(0, 300)}`;
+}
+
+function resolveSitemapUrlForProperty(siteUrl: string, defaultSitemapUrl: string): string {
+  if (siteUrl.startsWith('http://') || siteUrl.startsWith('https://')) {
+    try {
+      const siteOrigin = new URL(siteUrl).origin;
+      const sitemapPath = new URL(defaultSitemapUrl).pathname || '/sitemap.xml';
+      return `${siteOrigin}${sitemapPath}`;
+    } catch {
+      return defaultSitemapUrl;
+    }
+  }
+  return defaultSitemapUrl;
+}
+
+async function listVerifiedGscSites(
+  accessToken: string
+): Promise<{
+  ok: boolean;
+  sites: Array<{ siteUrl: string; permissionLevel?: string }>;
+  errorDetail?: string;
+}> {
+  try {
+    const res = await fetchWithTimeout('https://searchconsole.googleapis.com/webmasters/v3/sites', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        sites: [],
+        errorDetail: formatGoogleApiError(res.status, await res.text()),
+      };
+    }
+    const data = (await res.json()) as {
+      siteEntry?: Array<{ siteUrl?: string; permissionLevel?: string }>;
+    };
+    const sites = (data.siteEntry || []).filter(
+      (entry): entry is { siteUrl: string; permissionLevel?: string } =>
+        Boolean(entry.siteUrl) && entry.permissionLevel !== 'siteUnverifiedUser'
+    );
+    return { ok: true, sites };
+  } catch (err) {
+    return {
+      ok: false,
+      sites: [],
+      errorDetail: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
 async function submitSitemapToGoogleSearchConsole(
   account: GoogleServiceAccount,
   siteUrl: string,
@@ -252,22 +338,94 @@ async function submitSitemapToGoogleSearchConsole(
     account,
     'https://www.googleapis.com/auth/webmasters'
   );
-  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(
-    siteUrl
-  )}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
 
-  const res = await fetchWithTimeout(endpoint, {
-    method: 'PUT',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
+  const normalizedRequested = normalizeGscSiteUrl(siteUrl);
+  const targetHost = new URL(SITE_DOMAIN).hostname.replace(/^www\./i, '').toLowerCase();
+  const sitesLookup = await listVerifiedGscSites(accessToken);
+
+  if (!sitesLookup.ok && sitesLookup.errorDetail) {
+    return {
+      ok: false,
+      detail: `Unable to list Google Search Console properties (${sitesLookup.errorDetail}). Verify Search Console API is enabled in Google Cloud.`,
+    };
+  }
+
+  const verifiedSites = sitesLookup.sites;
+  const matchingVerified = verifiedSites.filter((entry) => {
+    const lower = entry.siteUrl.toLowerCase();
+    return lower === `sc-domain:${targetHost}` || lower.includes(targetHost);
   });
 
-  if (res.ok || res.status === 204) {
-    return { ok: true, detail: `Submitted ${sitemapUrl} for property ${siteUrl}` };
+  if (sitesLookup.ok && matchingVerified.length === 0) {
+    const foundSuffix =
+      verifiedSites.length > 0
+        ? ` (found: ${verifiedSites.map((s) => s.siteUrl).join(', ')})`
+        : '';
+    return {
+      ok: false,
+      detail: `Service account ${account.client_email} has no verified Search Console property for ${targetHost}${foundSuffix}. Add it as Full User / Owner in Google Search Console.`,
+    };
   }
-  const errorText = await res.text();
-  return { ok: false, detail: `GSC Sitemaps API returned ${res.status}: ${errorText}` };
+
+  const candidateSiteUrls: string[] = [];
+  const exactMatch = matchingVerified.find(
+    (s) => s.siteUrl.toLowerCase() === normalizedRequested.toLowerCase()
+  );
+  if (exactMatch) {
+    candidateSiteUrls.push(exactMatch.siteUrl);
+  }
+  for (const preferred of [
+    `${SITE_DOMAIN}/`,
+    `sc-domain:${targetHost}`,
+    `https://www.${targetHost}/`,
+  ]) {
+    const found = matchingVerified.find((s) => s.siteUrl.toLowerCase() === preferred.toLowerCase());
+    if (found && !candidateSiteUrls.includes(found.siteUrl)) {
+      candidateSiteUrls.push(found.siteUrl);
+    }
+  }
+  for (const extra of matchingVerified) {
+    if (!candidateSiteUrls.includes(extra.siteUrl)) {
+      candidateSiteUrls.push(extra.siteUrl);
+    }
+  }
+  if (candidateSiteUrls.length === 0) {
+    candidateSiteUrls.push(normalizedRequested, `sc-domain:${targetHost}`);
+  }
+
+  let lastErrorDetail = '';
+  for (const candidateSiteUrl of candidateSiteUrls) {
+    const effectiveSitemapUrl = resolveSitemapUrlForProperty(candidateSiteUrl, sitemapUrl);
+    const endpoint = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(
+      candidateSiteUrl
+    )}/sitemaps/${encodeURIComponent(effectiveSitemapUrl)}`;
+
+    const res = await fetchWithTimeout(endpoint, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Length': '0',
+      },
+    });
+
+    if (res.ok || res.status === 204) {
+      return {
+        ok: true,
+        detail: `Submitted ${effectiveSitemapUrl} for property ${candidateSiteUrl}`,
+      };
+    }
+
+    const errorText = await res.text();
+    lastErrorDetail = `Property ${candidateSiteUrl} (${effectiveSitemapUrl}) -> ${formatGoogleApiError(
+      res.status,
+      errorText
+    )}`;
+  }
+
+  return {
+    ok: false,
+    detail: `GSC Sitemaps API failed. ${lastErrorDetail}`,
+  };
 }
 
 async function publishUrlsToGoogleIndexingApi(
@@ -300,7 +458,7 @@ async function publishUrlsToGoogleIndexingApi(
       okCount += 1;
     } else {
       failCount += 1;
-      if (!sampleError) sampleError = `${res.status} ${await res.text()}`;
+      if (!sampleError) sampleError = formatGoogleApiError(res.status, await res.text());
     }
   }
   return { okCount, failCount, sampleError };

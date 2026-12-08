@@ -39,6 +39,9 @@ const UmrahGoldenVisa = lazy(() => import('@/src/pages/UmrahGoldenVisa'));
 const UmrahWithoutTicket = lazy(() => import('@/src/pages/UmrahWithoutTicket'));
 const UmrahSuspensionPolicy = lazy(() => import('@/src/pages/UmrahSuspensionPolicy'));
 const NusukGuide2026 = lazy(() => import('@/src/pages/NusukGuide2026'));
+const UmrahPackagesPrices = lazy(() => import('@/src/pages/UmrahPackagesPrices'));
+const CityUmrahLanding = lazy(() => import('@/src/pages/CityUmrahLanding'));
+const DubaiViaUmrahVisa = lazy(() => import('@/src/pages/DubaiViaUmrahVisa'));
 
 const RouteFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-[#E6ECF2]">
@@ -270,6 +273,12 @@ function AppShell({
             <Route path="/umrah-without-ticket" element={<UmrahWithoutTicket />} />
             <Route path="/umrah-suspension-2026" element={<UmrahSuspensionPolicy />} />
             <Route path="/nusuk-umrah-2026" element={<NusukGuide2026 />} />
+            <Route path="/umrah-packages-prices" element={<UmrahPackagesPrices />} />
+            <Route path="/umrah-packages-lahore" element={<CityUmrahLanding city="lahore" />} />
+            <Route path="/umrah-packages-islamabad" element={<CityUmrahLanding city="islamabad" />} />
+            <Route path="/umrah-packages-karachi" element={<CityUmrahLanding city="karachi" />} />
+            <Route path="/umrah-packages-sargodha" element={<CityUmrahLanding city="sargodha" />} />
+            <Route path="/dubai-via-umrah-visa" element={<DubaiViaUmrahVisa />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route
               path="/profile"

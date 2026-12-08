@@ -13,6 +13,7 @@ import {
   Ticket
 } from 'lucide-react';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildPackageImageAlt } from '@/src/lib/storageSeo';
 import { TravelPackage } from '@/src/types';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
@@ -51,7 +52,7 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
           <div className="neu-surface-lg p-1.5 rounded-[30px]">
             <div className="relative w-full h-[240px] rounded-[24px] overflow-hidden">
               <img
-                alt="Hero Background"
+                alt="2026 All-Inclusive Umrah Packages & Dubai via Umrah Visa from Lahore, Islamabad, Karachi & Sargodha — Agility Travels"
                 className="absolute inset-0 w-full h-full object-cover"
                 src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=70&w=600&auto=format&fit=crop"
                 fetchPriority="high"
@@ -147,7 +148,7 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        alt={pkg.title}
+                        alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, 0)}
                         className="w-full h-full object-cover"
                         src={optimizeImageUrl(pkg.images?.[0] || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa', 600, 75)}
                       />
@@ -182,7 +183,7 @@ export default function MobileHomeView({ featuredPackages = [] }: MobileHomeView
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      alt="Luxury Umrah Package"
+                      alt="Premium 14-Day 5-Star Umrah Package from Lahore, Islamabad, Karachi & Sargodha — Agility Travels"
                       className="w-full h-full object-cover"
                       src="https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=800"
                     />

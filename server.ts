@@ -74,48 +74,123 @@ async function startServer() {
   // Serve uploads directory
   app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
 
-  // File Upload Endpoint
+  // File Upload Endpoint (preserves /agility/... categorized folder structure safely)
   app.post("/api/upload", async (req, res) => {
     try {
-      const { fileName, fileType, base64 } = req.body;
+      const { fileName, base64, folderPath } = req.body;
       if (!fileName || !base64) {
         return res.status(400).json({ error: "Missing file name or content" });
       }
 
-      const uploadsDir = path.join(process.cwd(), "public", "uploads");
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
+      const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
+      let relativeFolder = "";
+      if (typeof folderPath === "string" && folderPath.trim()) {
+        const sanitizedSegments = folderPath
+          .replace(/\\/g, "/")
+          .split("/")
+          .map((seg) => seg.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""))
+          .filter((seg) => seg && seg !== "." && seg !== "..");
+        if (sanitizedSegments.length > 0) {
+          if (sanitizedSegments[0] !== "agility") {
+            sanitizedSegments.unshift("agility");
+          }
+          relativeFolder = sanitizedSegments.join("/");
+        }
       }
 
-      // Sanitize filename to prevent directory traversal
-      const safeName = `${Date.now()}_${path.basename(fileName)}`;
-      const filePath = path.join(uploadsDir, safeName);
-      
+      const targetDir = relativeFolder
+        ? path.resolve(uploadsRoot, relativeFolder)
+        : uploadsRoot;
+
+      if (!targetDir.startsWith(uploadsRoot)) {
+        return res.status(400).json({ error: "Invalid upload folder path" });
+      }
+
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
+      }
+
+      const baseSafe = path
+        .basename(String(fileName))
+        .replace(/[^a-zA-Z0-9._-]/g, "-")
+        .replace(/-{2,}/g, "-");
+      const safeName = relativeFolder ? baseSafe : `${Date.now()}_${baseSafe}`;
+      const filePath = path.join(targetDir, safeName);
+
+      if (!filePath.startsWith(uploadsRoot)) {
+        return res.status(400).json({ error: "Invalid file path" });
+      }
+
       const buffer = Buffer.from(base64, "base64");
       fs.writeFileSync(filePath, buffer);
 
-      const fileUrl = `/uploads/${safeName}`;
-      res.json({ success: true, url: fileUrl });
+      const fileUrl = relativeFolder
+        ? `/uploads/${relativeFolder}/${safeName}`
+        : `/uploads/${safeName}`;
+      res.json({ success: true, url: fileUrl, storagePath: relativeFolder ? `${relativeFolder}/${safeName}` : safeName });
     } catch (err: any) {
       console.error("Upload error:", err);
       res.status(500).json({ error: "Failed to save file: " + err.message });
     }
   });
 
-  // Robust Gemini content generation helper with self-healing fallback model
+  // Robust Gemini content generation helper with exponential backoff & fallback model
   async function generateContentWithFallback(params: any): Promise<any> {
-    const primaryModel = params.model || "gemini-3.5-flash";
-    const fallbackModel = "gemini-flash-latest";
+    const primaryModel = params.model || "gemini-4-hydrogen";
+    const fallbackModel = "gemini-3.1-flash-lite";
+    const sanitizeConfigForModel = (cfg: any, modelName: string) => {
+      if (!cfg) return undefined;
+      if (modelName.startsWith("gemini-4")) {
+        const { temperature, topP, topK, candidateCount, thinkingBudget, ...rest } = cfg;
+        return rest;
+      }
+      return cfg;
+    };
+
+    const isRetryableError = (err: any): boolean => {
+      const status = err?.status || err?.code;
+      const msg = String(err?.message || "").toLowerCase();
+      return (
+        status === 429 ||
+        status === 503 ||
+        msg.includes("503") ||
+        msg.includes("unavailable") ||
+        msg.includes("high demand") ||
+        msg.includes("rate limit")
+      );
+    };
+
+    const attemptGenerate = async (modelName: string, maxAttempts = 2): Promise<any> => {
+      let lastErr: any;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          return await ai.models.generateContent({
+            ...params,
+            model: modelName,
+            config: sanitizeConfigForModel(params.config, modelName),
+          });
+        } catch (err: any) {
+          lastErr = err;
+          if (attempt < maxAttempts && isRetryableError(err)) {
+            const delayMs = 600 * attempt;
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr;
+    };
+
     try {
-      return await ai.models.generateContent(params);
+      return await attemptGenerate(primaryModel, 2);
     } catch (err: any) {
-      console.warn(`Primary model ${primaryModel} failed. Retrying with fallback ${fallbackModel}. Error:`, err);
+      console.warn(`Primary model ${primaryModel} failed. Retrying with fallback ${fallbackModel}. Error:`, err?.message || err);
       try {
-        const fallbackParams = { ...params, model: fallbackModel };
-        return await ai.models.generateContent(fallbackParams);
+        return await attemptGenerate(fallbackModel, 2);
       } catch (fallbackErr: any) {
-        console.error(`Fallback model ${fallbackModel} also failed:`, fallbackErr);
-        throw err; // throw original error if fallback also fails
+        console.error(`Fallback model ${fallbackModel} also failed:`, fallbackErr?.message || fallbackErr);
+        throw fallbackErr || err;
       }
     }
   }
@@ -137,16 +212,16 @@ ${packagesContext}`;
     try {
       try {
         const chat = ai.chats.create({
-          model: "gemini-3.5-flash",
+          model: "gemini-4-hydrogen",
           history: history,
           config: { systemInstruction }
         });
         const response = await chat.sendMessage({ message: message });
         res.json({ success: true, text: response.text });
       } catch (err: any) {
-        console.warn("Primary chat model failed. Retrying with fallback...", err);
+        console.warn("Primary chat model failed. Retrying with fallback...", err?.message || err);
         const chatFallback = ai.chats.create({
-          model: "gemini-flash-latest",
+          model: "gemini-3.1-flash-lite",
           history: history,
           config: { systemInstruction }
         });
@@ -162,46 +237,59 @@ ${packagesContext}`;
   // SEO AI Content Generator Endpoint
   app.post("/api/ai/seo-generate", async (req, res) => {
     try {
-      const { topic, type, wordCount = 1000 } = req.body;
+      const { topic, type = "Service", wordCount = 1000 } = req.body;
       
       if (!topic) {
         return res.status(400).json({ error: "Topic is required" });
       }
 
-      const prompt = `You are an expert SEO Specialist, Content Strategist, and AI Copywriter. Your task is to generate high-quality web content following strict topical mapping, semantic optimization, and exact length constraints.
+      const safeWordCount = Math.max(300, Math.min(3500, Number(wordCount) || 1000));
+      const systemInstruction = `You are an expert SEO Specialist and Travel Content Strategist for Agility Travels (Lahore, Islamabad, Karachi, Sargodha — Pakistan). Produce comprehensive, semantically rich travel SEO content targeting approximately ${safeWordCount} words in the markdown body.`;
 
-Task: Generate optimized SEO content for a ${type} page focused on the primary keyword/topic: "${topic}".
+      const prompt = `Generate optimized SEO content for a ${type} page focused on the primary keyword/topic: "${topic}".
 
-STRICT INSTRUCTIONS:
-1. Prompt Engineering for Topical Authority: Start the body content with a structured outline based on topical maps related to the core topic. Act as a cluster page and include natural sub-topics.
-2. Semantic Content Writing: Write the content including closely related entities, LSI (Latent Semantic Indexing) terms, and semantic keywords to achieve a high relevance score.
-3. Length Requirements: The body content MUST meet or exceed the specific word count target of exactly ${wordCount} words. This is a hard requirement. Expand thoroughly on each sub-topic.
-4. On-Page Formatting: Generate an optimized H1 Heading (under 70 characters), a Title Tag (50-60 characters, containing the primary keyword), and a Meta Description (130-150 characters, persuasive, includes CTA and keyword).
-
-Output a JSON response with the following structure exactly:
-{
-  "titleTag": "string",
-  "metaDescription": "string",
-  "h1Heading": "string",
-  "content": "string (Rich markdown with H2/H3/H4 headings, paragraphs, and lists)"
-}`;
+REQUIREMENTS:
+1. Topical Authority: Start the markdown body with a structured topical outline covering core Pakistan pilgrim/traveler questions, transparent PKR pricing guidance where relevant, and related LSI entities.
+2. Target Length: Expand thoroughly on each sub-topic so the markdown content approaches ${safeWordCount} words with structured H2/H3 headings, bullet lists, and clear comparisons.
+3. On-Page Metadata:
+   - titleTag: 50-60 characters containing the primary keyword.
+   - metaDescription: 130-150 characters with primary keyword and CTA.
+   - h1Heading: Under 70 characters containing the primary keyword.
+   - content: Clean markdown body using H2/H3/H4 headings, tables/lists, and natural internal anchor recommendations (e.g., /umrah-packages-prices, /dubai-via-umrah-visa, /visa-application).`;
 
       const response = await generateContentWithFallback({
-        model: "gemini-3.5-pro",
+        model: "gemini-4-hydrogen",
         contents: prompt,
         config: {
+          systemInstruction,
           responseMimeType: "application/json",
-          temperature: 0.7
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              titleTag: { type: Type.STRING, description: "SEO Title Tag (50-60 characters)" },
+              metaDescription: { type: Type.STRING, description: "SEO Meta Description (130-150 characters)" },
+              h1Heading: { type: Type.STRING, description: "Primary H1 Heading (under 70 characters)" },
+              content: { type: Type.STRING, description: "Full structured markdown body content" },
+            },
+            required: ["titleTag", "metaDescription", "h1Heading", "content"],
+          },
         }
       });
 
-      if (!response.text) throw new Error("No response generated.");
-      
-      const jsonResponse = JSON.parse(response.text);
+      const rawText = (response?.text || "").trim();
+      if (!rawText) throw new Error("No response generated.");
+
+      const cleanedJson = rawText
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+
+      const jsonResponse = JSON.parse(cleanedJson);
       res.json({ success: true, data: jsonResponse });
     } catch (err: any) {
       console.error("SEO Generator Error:", err);
-      res.status(500).json({ error: "Failed to generate SEO content: " + err.message });
+      res.status(500).json({ error: "Failed to generate SEO content: " + (err?.message || "Unknown error") });
     }
   });
 
@@ -214,7 +302,7 @@ Output a JSON response with the following structure exactly:
 
     try {
       const response = await generateContentWithFallback({
-        model: "gemini-3.5-flash",
+        model: "gemini-4-hydrogen",
         contents: [
           {
             parts: [
@@ -279,7 +367,7 @@ Output a JSON response with the following structure exactly:
 
     try {
       const response = await generateContentWithFallback({
-        model: "gemini-3.5-flash",
+        model: "gemini-4-hydrogen",
         contents: [
           {
             parts: [
@@ -360,7 +448,7 @@ Output a JSON response with the following structure exactly:
       5. Output ONLY clean, modern, professionally structured Markdown. Do not include any meta-introductions or conversational filler at the start. Go straight into the itinerary.`;
 
       const response = await generateContentWithFallback({
-        model: "gemini-3.5-flash",
+        model: "gemini-4-hydrogen",
         contents: [
           {
             parts: [
@@ -383,7 +471,7 @@ Output a JSON response with the following structure exactly:
 
     try {
       const response = await generateContentWithFallback({
-        model: "gemini-3.5-flash",
+        model: "gemini-4-hydrogen",
         contents: [
           {
             parts: [
@@ -571,6 +659,10 @@ Output a JSON response with the following structure exactly:
       url: string;
       duration?: string;
     }>;
+    faqs?: Array<{
+      question: string;
+      answer: string;
+    }>;
   }
 
   const ROUTE_SEO_MAP: Record<string, ServerRouteSEO> = {
@@ -742,6 +834,157 @@ Output a JSON response with the following structure exactly:
       description: 'Step-by-step guide to Nusuk app requirements for Umrah 2026, Rawdah permit registration, QR checkpoints, and Saudi e-visa linking from Lahore.',
       keywords: 'Nusuk app requirements for Umrah 2026, Rawdah permit booking Pakistan, Nusuk Umrah 2026 guide'
     },
+    '/umrah-packages-prices': {
+      title: '2026 Umrah Packages & PKR Price List | Agility Travels',
+      description: 'Compare 7-day budget (PKR 235k-265k), 5-star VIP (PKR 345k+), 21-day Direct Saudi Airlines (PKR 308k-392k), 15-day luxury (up to 610k+), and land-only Umrah prices from PKR 85,000.',
+      keywords: 'Umrah package price 2026 Pakistan, 7 day budget Umrah price, 21 day Saudi Airlines Umrah package, 15 day luxury Umrah price, land and visa only Umrah package PKR',
+      ogType: 'product',
+      products: [
+        {
+          id: 'umrah-7-day-budget-group',
+          name: '7-Day Budget / Group All-Inclusive Umrah Package',
+          description: 'All-inclusive (flights, visa, hotels, transport): ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).',
+          price: 235000,
+          url: '/umrah-packages-prices',
+          duration: '7 Days'
+        },
+        {
+          id: 'umrah-7-day-5-star-vip',
+          name: '7-Day 5-Star / VIP All-Inclusive Umrah Package',
+          description: 'All-inclusive (flights, visa, hotels, transport): ~PKR 345,000+ per person (closer to Haram or upgraded flights/transport).',
+          price: 345000,
+          url: '/umrah-packages-prices',
+          duration: '7 Days'
+        },
+        {
+          id: 'umrah-21-day-direct-saudia',
+          name: '21-Day Umrah Package (Direct Saudi Airlines)',
+          description: 'All-inclusive Direct Saudi Airlines: ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), or PKR 392,000 (double) per person.',
+          price: 308000,
+          url: '/umrah-packages-prices',
+          duration: '21 Days'
+        },
+        {
+          id: 'umrah-15-day-luxury-double',
+          name: '15-Day Luxury / Double Room Umrah Package',
+          description: 'All-inclusive luxury double room Umrah package: up to PKR 610,000+ depending on hotel tier and airline.',
+          price: 610000,
+          url: '/umrah-packages-prices',
+          duration: '15 Days'
+        },
+        {
+          id: 'umrah-land-only-7-days',
+          name: '7-Day Land & Visa Only Umrah Package (Without Airfare)',
+          description: 'Land and Visa only without airfare for 7 days starting around PKR 85,000 per person.',
+          price: 85000,
+          url: '/umrah-packages-prices',
+          duration: '7 Days'
+        },
+        {
+          id: 'umrah-land-only-14-days',
+          name: '14-Day Land & Visa Only Umrah Package (Without Airfare)',
+          description: 'Land and Visa only without airfare for 14 days starting around PKR 140,000 per person.',
+          price: 140000,
+          url: '/umrah-packages-prices',
+          duration: '14 Days'
+        },
+        {
+          id: 'umrah-land-only-21-days',
+          name: '21-Day Land & Visa Only Umrah Package (Without Airfare)',
+          description: 'Land and Visa only without airfare for 21 days starting around PKR 195,000 per person.',
+          price: 195000,
+          url: '/umrah-packages-prices',
+          duration: '21 Days'
+        },
+        {
+          id: 'umrah-land-only-25-days',
+          name: '25-Day Land & Visa Only Umrah Package (Without Airfare)',
+          description: 'Land and Visa only without airfare for 25 days starting around PKR 230,000 per person.',
+          price: 230000,
+          url: '/umrah-packages-prices',
+          duration: '25 Days'
+        }
+      ],
+      faqs: [
+        {
+          question: 'What are the 2026 All-Inclusive Umrah package prices from Pakistan?',
+          answer: 'All-inclusive Umrah packages (flights, visa, hotels, transport) cost approximately PKR 235,000 to PKR 265,000 for 7-Day Budget/Group, PKR 345,000+ for 7-Day 5-Star/VIP, PKR 308,000 to PKR 392,000 for 21-Day Direct Saudi Airlines, and up to PKR 610,000+ for 15-Day Luxury Double Room.'
+        },
+        {
+          question: 'What are the Land & Visa Only Umrah package prices without airfare?',
+          answer: 'Land & Visa Only Umrah packages without airfare start around PKR 85,000 for 7 days, PKR 140,000 for 14 days, PKR 195,000 for 21 days, and PKR 230,000 for 25 days per person.'
+        }
+      ]
+    },
+    '/umrah-packages-lahore': {
+      title: 'Umrah Packages From Lahore 2026 (PKR Rates) | Agility Travels',
+      description: 'Book 2026 All-Inclusive & Land-Only Umrah packages from Lahore (LHE). 7-day budget PKR 235k-265k, 5-star VIP PKR 345k+, 21-day Direct Saudi Airlines PKR 308k-392k. Johar Town HQ.',
+      keywords: 'Umrah packages Lahore 2026, Umrah packages from Lahore, 21 day Umrah package Lahore Saudi Airlines, Land only Umrah Lahore',
+      ogType: 'product',
+      products: [
+        { id: 'lhe-7d-budget', name: '7-Day Budget Umrah Package from Lahore (LHE)', description: 'All-inclusive flights, Umrah visa, hotels & transport departing Lahore.', price: 235000, url: '/umrah-packages-lahore' },
+        { id: 'lhe-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Lahore', description: 'Direct LHE-JED/MED Saudia flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-lahore' },
+        { id: 'lhe-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Lahore', description: 'Near-Haram 5-star hotels, upgraded flights & VIP KSA transport from Lahore.', price: 345000, url: '/umrah-packages-lahore' }
+      ],
+      faqs: [
+        { question: 'What is the 2026 Umrah package price from Lahore with flights?', answer: 'All-inclusive Umrah packages from Lahore (LHE) start from PKR 235,000 to PKR 265,000 (7-day budget), PKR 345,000+ (7-day 5-star VIP), PKR 308,000 to PKR 392,000 (21-day Direct Saudi Airlines), and up to PKR 610,000+ (15-day Luxury Double).' }
+      ]
+    },
+    '/umrah-packages-islamabad': {
+      title: 'Umrah Packages From Islamabad 2026 (Direct ISB) | Agility Travels',
+      description: 'Transparent 2026 Umrah packages from Islamabad & Rawalpindi (ISB) with direct Saudi Airlines & PIA flights, 5-star Haram hotels, and Land-Only packages from PKR 85,000.',
+      keywords: 'Umrah packages Islamabad 2026, Umrah packages from Islamabad, Umrah agency Islamabad Rawalpindi, direct ISB Umrah flights',
+      ogType: 'product',
+      products: [
+        { id: 'isb-7d-budget', name: '7-Day Budget Umrah Package from Islamabad (ISB)', description: 'All-inclusive flights from Islamabad International Airport, Umrah e-Visa & hotels.', price: 235000, url: '/umrah-packages-islamabad' },
+        { id: 'isb-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Islamabad', description: 'Direct ISB-JED/MED Saudia departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-islamabad' },
+        { id: 'isb-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Islamabad', description: '5-star Haram courtyard hotels & direct ISB flights for Islamabad & Rawalpindi families.', price: 345000, url: '/umrah-packages-islamabad' }
+      ],
+      faqs: [
+        { question: 'How much do 2026 Umrah packages from Islamabad (ISB) cost?', answer: '2026 All-Inclusive Umrah packages departing Islamabad (ISB) range from PKR 235,000–265,000 (7-day budget) to PKR 345,000+ (7-day VIP) and PKR 308,000–392,000 (21-day Direct Saudi Airlines). Land & Visa Only packages start at PKR 85,000.' }
+      ]
+    },
+    '/umrah-packages-karachi': {
+      title: 'Umrah Packages From Karachi 2026 (Direct KHI) | Agility Travels',
+      description: 'Compare 2026 Umrah packages from Karachi (KHI) with 4-hour direct Jeddah flights, 7-day budget PKR 235k-265k, 21-day Direct Saudia PKR 308k-392k & Land-Only from PKR 85k.',
+      keywords: 'Umrah packages Karachi 2026, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, Land only Umrah Karachi',
+      ogType: 'product',
+      products: [
+        { id: 'khi-7d-budget', name: '7-Day Budget Umrah Package from Karachi (KHI)', description: 'Direct KHI-JED flights under 4 hours with Umrah e-Visa, hotels & KSA transport.', price: 235000, url: '/umrah-packages-karachi' },
+        { id: 'khi-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Karachi', description: 'Direct KHI Saudi Airlines package: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-karachi' },
+        { id: 'khi-land-only', name: '7-Day Land & Visa Only Umrah Package from Karachi', description: 'Without airfare: Umrah e-Visa, BRN hotels & KSA ground transfers from PKR 85,000.', price: 85000, url: '/umrah-packages-karachi' }
+      ],
+      faqs: [
+        { question: 'What are the cheapest 2026 Umrah packages from Karachi?', answer: 'All-inclusive 7-Day Budget Umrah packages from Karachi (KHI) start from PKR 235,000–265,000 per person. Land & Visa Only packages (without airfare) start at PKR 85,000.' }
+      ]
+    },
+    '/umrah-packages-sargodha': {
+      title: 'Umrah Packages From Sargodha 2026 (LHE & ISB) | Agility Travels',
+      description: 'Book 2026 family Umrah packages from Sargodha with M-2 airport transfers to Lahore (LHE) & Islamabad (ISB), online document filing & wholesale PKR rates from PKR 85k–235k.',
+      keywords: 'Umrah packages Sargodha 2026, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
+      ogType: 'product',
+      products: [
+        { id: 'sgd-7d-budget', name: '7-Day Budget Umrah Package from Sargodha (via LHE/ISB)', description: 'Wholesale Lahore/Islamabad PKR rates with optional M-2 Sargodha transfers & online filing.', price: 235000, url: '/umrah-packages-sargodha' },
+        { id: 'sgd-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Sargodha', description: '21-day Saudia flights via LHE or ISB: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sargodha' }
+      ],
+      faqs: [
+        { question: 'Which airport is best for Umrah packages from Sargodha?', answer: 'Sargodha pilgrims can depart from either Lahore (LHE) or Islamabad (ISB) via the M-2 Motorway (~2.5 hours each). Agility Travels compares both airports to secure the lowest PKR rate.' }
+      ]
+    },
+    '/dubai-via-umrah-visa': {
+      title: 'Dubai via Umrah Visa & Combo Packages 2026 | Agility Travels',
+      description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha). Compare 30/60-day UAE Visit Visa, 96-hour stopover & Saudi Umrah e-Visa combos from PKR 325,000.',
+      keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai from Lahore Islamabad Karachi, UAE visit visa and Umrah combo 2026, 96 hour Dubai transit Umrah visa',
+      ogType: 'product',
+      products: [
+        { id: 'dubai-umrah-12d', name: '12-Day Dubai + Umrah Combo Package (Pakistan)', description: '3 nights Dubai + 9 nights Makkah & Madinah with UAE Visit Visa, Saudi Umrah e-Visa & flights.', price: 325000, url: '/dubai-via-umrah-visa' },
+        { id: 'dubai-umrah-14d-vip', name: '14-Day Family Dubai + 5-Star Umrah Combo', description: '4 nights Dubai + 10 nights 5-star Haram hotels with Emirates/flydubai routing & dual visas.', price: 445000, url: '/dubai-via-umrah-visa' },
+        { id: 'dubai-umrah-land-only', name: 'Dubai + Umrah Land & Dual-Visa Only (Without Airfare)', description: '30-Day UAE Visit Visa + Saudi Umrah e-Visa + Dubai & Makkah/Madinah hotels.', price: 145000, url: '/dubai-via-umrah-visa' }
+      ],
+      faqs: [
+        { question: 'Can Pakistani passport holders perform Umrah via Dubai in 2026?', answer: 'Yes. Pakistani travelers departing Lahore, Islamabad, Karachi, or Sargodha can combine a 30/60-day UAE Visit Visa (from PKR 29,500) with a Saudi Umrah e-Visa or 1-Year Golden Visa through Agility Travels.' }
+      ]
+    },
     '/rituals': {
       title: 'Step-by-Step Umrah & Haj Ritual Guide | Agility Travels',
       description: 'Follow our interactive Umrah and Haj ritual checklist with Ihram, Tawaf, Sa’i, and essential Duas. Prepare with confidence before departure.',
@@ -863,6 +1106,14 @@ Output a JSON response with the following structure exactly:
         postalCode: '54782',
         addressCountry: 'PK'
       },
+      areaServed: [
+        { '@type': 'City', name: 'Lahore' },
+        { '@type': 'City', name: 'Islamabad' },
+        { '@type': 'City', name: 'Rawalpindi' },
+        { '@type': 'City', name: 'Karachi' },
+        { '@type': 'City', name: 'Sargodha' },
+        { '@type': 'Country', name: 'Pakistan' }
+      ],
       contactPoint: [
         {
           '@type': 'ContactPoint',
@@ -884,17 +1135,38 @@ Output a JSON response with the following structure exactly:
         itemListElement: [
           {
             '@type': 'Offer',
-            name: '7-Day Budget Umrah Package',
-            price: 195000,
+            name: '7-Day Budget / Group All-Inclusive Umrah Package',
+            price: 235000,
             priceCurrency: 'PKR',
-            url: `${domain}/packages/umrah`
+            url: `${domain}/umrah-packages-prices`
           },
           {
             '@type': 'Offer',
-            name: '15-Day Luxury 5-Star Umrah Package',
-            price: 465000,
+            name: '7-Day 5-Star / VIP All-Inclusive Umrah Package',
+            price: 345000,
             priceCurrency: 'PKR',
-            url: `${domain}/packages/umrah`
+            url: `${domain}/umrah-packages-prices`
+          },
+          {
+            '@type': 'Offer',
+            name: '21-Day Direct Saudi Airlines Umrah Package',
+            price: 308000,
+            priceCurrency: 'PKR',
+            url: `${domain}/umrah-packages-prices`
+          },
+          {
+            '@type': 'Offer',
+            name: '15-Day Luxury / Double Room Umrah Package',
+            price: 610000,
+            priceCurrency: 'PKR',
+            url: `${domain}/umrah-packages-prices`
+          },
+          {
+            '@type': 'Offer',
+            name: '7-Day Land & Visa Only Umrah Package (Without Airfare)',
+            price: 85000,
+            priceCurrency: 'PKR',
+            url: `${domain}/umrah-packages-prices`
           },
           {
             '@type': 'Offer',
@@ -927,7 +1199,19 @@ Output a JSON response with the following structure exactly:
       ]
     };
 
-    const graph: any[] = [travelAgencyNode];
+    const graph: any[] = [
+      travelAgencyNode,
+      {
+        '@type': 'ImageObject',
+        '@id': `${canonicalUrl}#primaryimage`,
+        contentUrl:
+          (Array.isArray(dynamicPackage?.images) && dynamicPackage.images[0]) ||
+          'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200',
+        name: seoData.title,
+        description: seoData.description,
+        representativeOfPage: true
+      }
+    ];
 
     if (dynamicPackage) {
       graph.push({
@@ -996,6 +1280,20 @@ Output a JSON response with the following structure exactly:
       }
     }
 
+    if (seoData.faqs && seoData.faqs.length > 0) {
+      graph.push({
+        '@type': 'FAQPage',
+        mainEntity: seoData.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer
+          }
+        }))
+      });
+    }
+
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [
@@ -1024,6 +1322,125 @@ Output a JSON response with the following structure exactly:
     });
   }
 
+  // Live SEO Strategy & Progress Roundup Report Endpoint
+  app.get("/api/seo/report", async (_req, res) => {
+    try {
+      let dynamicPackageCount = 0;
+      let dynamicBlogCount = 0;
+      let dynamicPackageImagesCount = 0;
+
+      const db = getFirestoreDb();
+      if (db) {
+        try {
+          const timeoutPromise = new Promise<void>((_, reject) =>
+            setTimeout(() => reject(new Error("Firestore SEO report lookup timed out")), 2500)
+          );
+          await Promise.race([
+            (async () => {
+              const [pkgSnap, blogSnap] = await Promise.all([
+                getDocs(collection(db, "packages")),
+                getDocs(collection(db, "blogs")),
+              ]);
+              dynamicPackageCount = pkgSnap.size;
+              dynamicBlogCount = blogSnap.size;
+              pkgSnap.forEach((docSnap) => {
+                const d = docSnap.data() as any;
+                if (Array.isArray(d?.images)) {
+                  dynamicPackageImagesCount += d.images.filter(
+                    (u: any) => typeof u === "string" && u.startsWith("http")
+                  ).length;
+                }
+              });
+            })(),
+            timeoutPromise,
+          ]);
+        } catch (dbErr) {
+          console.warn("SEO report Firestore count fallback:", dbErr);
+        }
+      }
+
+      const sitemapByPath = new Map(STATIC_SITEMAP_ENTRIES.map((e) => [e.path, e]));
+      const publicRoutes = Object.entries(ROUTE_SEO_MAP)
+        .filter(([, meta]) => !meta.noindex)
+        .map(([routePath, meta]) => {
+          const sitemapEntry = sitemapByPath.get(routePath);
+          return {
+            path: routePath,
+            title: meta.title,
+            titleLength: meta.title.length,
+            descriptionLength: meta.description.length,
+            inSitemap: Boolean(sitemapEntry),
+            priority: sitemapEntry?.priority || null,
+            changefreq: sitemapEntry?.changefreq || null,
+            productSchemaCount: meta.products?.length || 0,
+            faqSchemaCount: meta.faqs?.length || 0,
+            imageSitemapCount: sitemapEntry?.images?.length || 0,
+            ogType: meta.ogType || "website",
+          };
+        });
+
+      const staticImageSitemapCount = STATIC_SITEMAP_ENTRIES.reduce(
+        (sum, entry) => sum + (entry.images?.length || 0),
+        0
+      );
+
+      let lastPingState: { updatedAt?: string; lastNotifiedAt?: string; urlsCount?: number } | null = null;
+      const statePath = path.join(process.cwd(), ".seo-sitemap-state.json");
+      if (fs.existsSync(statePath)) {
+        try {
+          const rawState = JSON.parse(fs.readFileSync(statePath, "utf-8"));
+          lastPingState = {
+            updatedAt: rawState.updatedAt,
+            lastNotifiedAt: rawState.lastNotifiedAt,
+            urlsCount: Array.isArray(rawState.urls) ? rawState.urls.length : 0,
+          };
+        } catch {
+          // Ignore malformed local state cache
+        }
+      }
+
+      const storageRulesExists = fs.existsSync(path.join(process.cwd(), "storage.rules"));
+      const storageCorsExists = fs.existsSync(path.join(process.cwd(), "storage-cors.json"));
+
+      res.json({
+        success: true,
+        generatedAt: new Date().toISOString(),
+        domain: SITE_DOMAIN,
+        summary: {
+          indexedStaticRoutes: publicRoutes.length,
+          sitemapStaticUrls: STATIC_SITEMAP_ENTRIES.length,
+          dynamicPackagesIndexed: dynamicPackageCount,
+          dynamicBlogsIndexed: dynamicBlogCount,
+          totalSitemapUrls: STATIC_SITEMAP_ENTRIES.length + dynamicPackageCount + dynamicBlogCount,
+          sitemapImageEntries: staticImageSitemapCount + dynamicPackageImagesCount,
+          productSchemasConfigured: publicRoutes.reduce((sum, r) => sum + r.productSchemaCount, 0),
+          faqSchemasConfigured: publicRoutes.reduce((sum, r) => sum + r.faqSchemaCount, 0),
+          regionalHubsActive: 4,
+          areaServedCities: ["Lahore", "Islamabad", "Rawalpindi", "Karachi", "Sargodha"],
+        },
+        readiness: {
+          geminiAiConfigured: Boolean(process.env.GEMINI_API_KEY),
+          gscServiceAccountConfigured: Boolean(
+            process.env.GSC_SERVICE_ACCOUNT_JSON ||
+              process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+              (process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY)
+          ),
+          bingWebmasterConfigured: Boolean(process.env.BING_WEBMASTER_API_KEY),
+          indexNowConfigured: Boolean(process.env.INDEXNOW_KEY),
+          storageRulesConfigured: storageRulesExists,
+          storageCorsConfigured: storageCorsExists,
+          llmsTxtEnabled: true,
+          imageSitemapEnabled: true,
+          lastPingState,
+        },
+        routes: publicRoutes,
+      });
+    } catch (err: any) {
+      console.error("SEO Report Error:", err);
+      res.status(500).json({ error: "Failed to compile SEO audit report: " + (err?.message || "Unknown error") });
+    }
+  });
+
   app.get("/sitemap.xml", async (req, res) => {
     res.header("Content-Type", "application/xml");
 
@@ -1034,11 +1451,35 @@ Output a JSON response with the following structure exactly:
       if (db) {
         const querySnapshot = await getDocs(collection(db, "packages"));
         querySnapshot.forEach((d) => {
-          dynamicEntries.push({ path: `/package/${d.id}`, changefreq: "weekly", priority: "0.8" });
+          const pkgData = d.data() as any;
+          const pkgImages = Array.isArray(pkgData?.images)
+            ? pkgData.images
+                .filter((u: any) => typeof u === 'string' && u.startsWith('http'))
+                .slice(0, 3)
+                .map((loc: string, idx: number) => ({
+                  loc,
+                  title: `${pkgData?.title || 'Umrah Package'} ${idx > 0 ? `View ${idx + 1}` : ''} — Agility Travels Pakistan`.trim(),
+                }))
+            : undefined;
+          dynamicEntries.push({
+            path: `/package/${d.id}`,
+            changefreq: "weekly",
+            priority: "0.8",
+            images: pkgImages && pkgImages.length > 0 ? pkgImages : undefined,
+          });
         });
         const blogSnapshot = await getDocs(collection(db, "blogs"));
         blogSnapshot.forEach((d) => {
-          dynamicEntries.push({ path: `/blog/${d.id}`, changefreq: "weekly", priority: "0.6" });
+          const blogData = d.data() as any;
+          dynamicEntries.push({
+            path: `/blog/${d.id}`,
+            changefreq: "weekly",
+            priority: "0.6",
+            images:
+              typeof blogData?.imageUrl === 'string' && blogData.imageUrl.startsWith('http')
+                ? [{ loc: blogData.imageUrl, title: `${blogData?.title || 'Travel Guide'} — Agility Travels` }]
+                : undefined,
+          });
         });
       }
     } catch (err) {
@@ -1066,10 +1507,61 @@ Output a JSON response with the following structure exactly:
     return next();
   });
 
+  app.get("/llms.txt", (req, res) => {
+    res.header("Content-Type", "text/plain; charset=utf-8");
+    res.send(`# Agility Travels — Umrah Packages, Pricing & Visa Services (Lahore, Pakistan)
+
+> Official rate card and booking details for Agility Travels (2nd Floor 315 Block N, Johar Town, Lahore, Pakistan).
+> Phone / WhatsApp: +92 315 425 6263 (0315 425 6263) | Website: https://agilitytravels.com
+
+## Primary Pricing & Regional SEO Pages
+- [2026 Umrah Packages & PKR Price List](https://agilitytravels.com/umrah-packages-prices)
+- [Umrah Packages from Lahore (LHE)](https://agilitytravels.com/umrah-packages-lahore)
+- [Umrah Packages from Islamabad & Rawalpindi (ISB)](https://agilitytravels.com/umrah-packages-islamabad)
+- [Umrah Packages from Karachi (KHI)](https://agilitytravels.com/umrah-packages-karachi)
+- [Umrah Packages from Sargodha (via LHE/ISB)](https://agilitytravels.com/umrah-packages-sargodha)
+- [Dubai via Umrah Visa & Multi-Country Combo Packages](https://agilitytravels.com/dubai-via-umrah-visa)
+- [Live Umrah Packages](https://agilitytravels.com/packages/umrah)
+- [1-Year Multiple-Entry Umrah Golden Visa](https://agilitytravels.com/umrah-golden-visa)
+- [Umrah Packages Without Ticket & Visa Only](https://agilitytravels.com/umrah-without-ticket)
+- [Nusuk App Requirements 2026](https://agilitytravels.com/nusuk-umrah-2026)
+- [Dubai & Saudi Visit Visas](https://agilitytravels.com/packages/visa)
+
+## All-Inclusive Umrah Packages (Flights, Visa, Hotels, Transport) — Lahore, Islamabad, Karachi & Sargodha
+- 7-Day Budget / Group: ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).
+- 7-Day 5-Star / VIP: ~PKR 345,000+ per person (closer to Haram or upgraded flights/transport).
+- 21-Day Package (Direct Saudi Airlines): ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), or PKR 392,000 (double) per person.
+- 15-Day Luxury / Double Room: Up to PKR 610,000+ per person depending on hotel tier and airline.
+
+## Dubai via Umrah Visa & Multi-Country Combos (2026)
+- 12-Day Dubai + Umrah Combo (3 Nights Dubai + 9 Nights KSA, All-Inclusive): From PKR 325,000 per person.
+- 14-Day Family Dubai + 5-Star Umrah Combo: From PKR 445,000 per person.
+- Dubai + Umrah Land & Dual-Visa Only (Without Airfare): From PKR 145,000 per person.
+
+## Land & Visa Only Umrah Packages (Without Airfare)
+- 7 Days: Starting around PKR 85,000 per person.
+- 14 Days: Starting around PKR 140,000 per person.
+- 21 Days: Starting around PKR 195,000 per person.
+- 25 Days: Starting around PKR 230,000 per person.
+
+## Visa Only & Tourist Visas
+- Umrah Visa Only (2026): From PKR 56,000
+- 1-Year Multiple-Entry Umrah Golden Visa (365 Days): From PKR 45,000
+- Dubai Visit Visa (UAE) 30 Days: From PKR 29,500
+- Dubai Visit Visa (UAE) 60 Days: From PKR 44,000
+`);
+  });
+
   app.get("/robots.txt", (req, res) => {
     res.header("Content-Type", "text/plain");
     res.send(`User-agent: *
 Allow: /
+Allow: /umrah-packages-prices
+Allow: /umrah-packages-lahore
+Allow: /umrah-packages-islamabad
+Allow: /umrah-packages-karachi
+Allow: /umrah-packages-sargodha
+Allow: /dubai-via-umrah-visa
 Disallow: /admin
 Disallow: /profile
 Disallow: /wallet

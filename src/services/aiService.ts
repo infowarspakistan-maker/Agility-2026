@@ -160,33 +160,24 @@ export async function generateExecutiveInsights(
   visasCount: number,
   categoriesBreakdown: string
 ): Promise<string> {
-  try {
-    const response = await fetch("/api/ai/executive-insights", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        bookingsCount,
-        totalRev,
-        packagesCount,
-        visasCount,
-        categoriesBreakdown,
-      }),
-    });
+  const response = await fetch("/api/ai/executive-insights", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      bookingsCount,
+      totalRev,
+      packagesCount,
+      visasCount,
+      categoriesBreakdown,
+    }),
+  });
 
-    if (!response.ok) {
-      throw new Error(`Server returned status ${response.status}`);
-    }
-
-    const json = await response.json();
-    if (!json.success) {
-      throw new Error(json.error || "Failed to generate executive insights");
-    }
-
-    return json.text;
-  } catch (error) {
-    console.error("Insights generation error:", error);
-    return "Executive intelligence stream offline. Please verify settings and try again.";
+  const json = await response.json().catch(() => ({}));
+  if (!response.ok || !json.success) {
+    throw new Error(json.error || `Server returned status ${response.status}`);
   }
+
+  return json.text;
 }

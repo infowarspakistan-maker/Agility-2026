@@ -1,98 +1,68 @@
-# On-Site SEO Strategy for Agility Travels
+# Agility Travels — 2026 SEO Strategy & Progress Roundup
 
-This document outlines the comprehensive search engine optimization (SEO) strategy for **Agility Travels**, designed to maximize organic visibility across high-intent search queries for Umrah packages, Hajj pilgrimages, Saudi visas, study abroad guidance, and corporate travel.
-
----
-
-## 1. Target Audience & Personas
-
-- **Primary Persona**: **Pilgrims & Families (B2C)**
-  - *Goal*: Seeking reliable, 5-star or budget-friendly Umrah/Hajj packages from Pakistan (e.g., Lahore, Islamabad, Karachi) with direct flights, close proximity hotels in Makkah and Madinah, and verified eVisa processing.
-  - *Pain Points*: Fear of visa delays, unverified travel agents, hidden hotel costs, and confusing ritual procedures.
-- **Secondary Persona**: **Students & Career Seekers (B2C)**
-  - *Goal*: High school and university graduates seeking study abroad consulting, student visa guidance (UK, Europe, Middle East), and document verification.
-- **Tertiary Persona**: **Corporate Event Managers & Trade Delegates (B2B)**
-  - *Goal*: Looking for group packages to international expos (e.g., GITEX Dubai, Saudi Trade Fairs) with seamless scoping and custom invoicing.
+This document summarizes the completed technical, regional, pricing, AI-crawler, and visual SEO implementation for **Agility Travels** (`https://agilitytravels.com`).
 
 ---
 
-## 2. Keyword Research
+## 1. Core Pillar Keywords & Competitive Positioning
 
-### Head Keywords
-- `Umrah packages Pakistan`, `Saudi eVisa status tracking`, `Study abroad consultant Lahore`, `Hajj packages 2026`.
+### Primary Pillars
+1. **Umrah Packages across Key Pakistan Hubs**: `Umrah packages Lahore`, `Umrah packages Islamabad`, `Umrah packages Karachi`, `Umrah packages Sargodha`.
+2. **Dubai via Umrah Visa & Multi-Country Combos**: `Dubai via Umrah visa Pakistan`, `UAE Visit Visa and Umrah combo 2026`, `96 hour Dubai transit Umrah visa`.
 
-### Long-Tail Keywords
-- `5 star executive Umrah package Makkah clock tower`, `Direct flight Umrah package from Lahore to Jeddah`, `Saudi Umrah visa application requirements for Pakistani citizens`, `Interactive step by step Umrah ritual guide`.
-
-### Topic Clusters
-- **Cluster 1: Pilgrimage & Ritual Rites**: Articles, audio guides, and du'a checklists for Umrah and Hajj (`/rituals`, `/blog`).
-- **Cluster 2: Visa Services & Status Tracking**: Live application tracking, embassy requirements, and digital eVisa downloads (`/visa-status`, `/wallet`).
-- **Cluster 3: Package Finder & Customizer**: Dynamic package comparison, pricing breakdown, and group scoping (`/packages`, `/package/:id`).
-
----
-
-## 3. On-Page SEO Elements
-
-### Meta Titles & Descriptions
-
-- **Template for Pages**: `[Page Title] | Agility Travels – [Key Benefit]`
-- **Examples**:
-  - **Home**: `Agility Travels | Umrah Packages, Visa Tracking & Study Abroad`
-  - **Packages**: `2026 Umrah Packages from Lahore | Agility Travels – 5-Star & Budget Rites`
-  - **Visa Tracker**: `Track Saudi Umrah eVisa Status Live | Agility Travels`
-  - **Ritual Guide**: `Step-by-Step Interactive Umrah Guide & Du'as | Agility Travels`
-
-*Note: Keep titles under 60 characters and meta descriptions under 160 characters.*
-
-### Headings Structure
-- **Single `<h1>`**: Exactly one `<h1>` per page containing the primary targeted keyword (e.g., `<h1>14-Day Executive Umrah Package</h1>`).
-- **Subheadings (`<h2>`, `<h3>`)**: Use `<h2>` for major sections (Overview, Hotel Inclusions, Itinerary) and `<h3>` for nested subtopics (Makkah Clock Tower Accommodation, Transport Amenities).
-- **Keyword Integration**: Naturally embed primary and long-tail keywords in headings without keyword stuffing.
-
-### Content Quality
-- **User Intent Fulfillment**: Provide actionable, clear information that satisfies the searcher's objective (e.g., instant visa tracking or clear hotel distances).
-- **Formatting**: Utilize scannable bullet points, comparison tables, and interactive badges.
-- **Internal Linking**: Link relevant content naturally (e.g., linking from Umrah Package details to `/rituals` and `/visa-status`).
-- **Authoritative Outbound Links**: Reference official sources where helpful (e.g., Saudi Ministry of Hajj & Umrah advisories).
+### Implemented Pillar & Regional Routes
+- `/umrah-packages-prices` — 2026 Transparent PKR Price Matrix (All-Inclusive & Land-Only tiers) + Tier Iconography + `Product` & `FAQPage` JSON-LD.
+- `/umrah-packages-lahore` — Direct Lahore (`LHE`) departures, Johar Town HQ local entity trust, wholesale PKR tables.
+- `/umrah-packages-islamabad` — Islamabad & Rawalpindi (`ISB`) direct Saudia & PIA flights, family hotel tiers.
+- `/umrah-packages-karachi` — Karachi (`KHI`) 4-hour direct Jeddah departures & Land-Only breakdowns.
+- `/umrah-packages-sargodha` — Sargodha regional feeder page comparing M-2 transfers via Lahore (`LHE`) & Islamabad (`ISB`).
+- `/dubai-via-umrah-visa` — Dual-visa & UAE stopover Umrah itineraries (`PKR 145,000` Land-Only dual-visa up to `PKR 445,000` 14-Day VIP Combo).
+- Supporting High-Intent Silos: `/packages/umrah`, `/packages/visa`, `/visa-application`, `/umrah-golden-visa`, `/umrah-without-ticket`, `/nusuk-umrah-2026`, `/umrah-suspension-2026`, `/packages/study-abroad`, `/packages/expo`, `/packages/domestic-group`.
 
 ---
 
-## 4. Technical SEO
+## 2. Transparent 2026 PKR Rate Architecture (SEO & AI Search)
 
-- **Page Speed & Core Web Vitals**:
-  - Maximize LCP (<2.5s) using WebP compressed media and `referrerPolicy="no-referrer"`.
-  - Eliminate CLS (Cumulative Layout Shift) by wrapping media, hero carousels, and banners in explicit ratio bounding boxes (`aspect-[16/9]`, `aspect-square`).
-- **Mobile-Friendliness**:
-  - Mobile-first layout with minimum `44x44px` touch targets.
-  - Consolidated floating action buttons inside `ControlCenterTray.tsx` to prevent viewport clutter.
-- **Structured Data (JSON-LD)**:
-  - Embed Schema.org `TouristTrip`, `TravelAgency`, `FAQPage`, and `Article` schema via `SEOHandler.tsx` and `TourPackageSchema.tsx`.
-- **XML Sitemap**:
-  - Maintain hierarchical listing in `sitemap.md` and generate standard `/sitemap.xml`.
-- **Robots.txt**:
-  - Allow search engines to index public routes (`/`, `/packages`, `/rituals`, `/visa-status`, `/blog`) while blocking private admin paths (`/admin`).
+Exposed via `/umrah-packages-prices`, Schema.org `Product` + `Offer` graphs, and `/llms.txt`:
 
----
-
-## 5. Content Calendar
-
-- **Weekly**: Publish Saudi Ministry updates, Hajj quota news, and airline advisories in `/news`.
-- **Bi-Weekly**: Add comprehensive travel advice, Ziyarat guides, and student visa checklists in `/blog`.
-- **Quarterly**: Audit package pricing, hotel partnerships, and refresh meta descriptions for seasonal campaigns.
+- **All-Inclusive (Flights, Visa, Hotels, Transport)**:
+  - 7-Day Budget / Group: ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).
+  - 7-Day 5-Star / VIP: ~PKR 345,000+ per person (near-Haram properties or upgraded flights/transport).
+  - 21-Day Direct Saudi Airlines: ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), PKR 392,000 (double) per person.
+  - 15-Day Luxury / Double Room: Up to PKR 610,000+ depending on hotel tier and airline.
+- **Land & Visa Only (Without Airfare)**:
+  - 7 Days: Starting around PKR 85,000 per person.
+  - 14 Days: Starting around PKR 140,000 per person.
+  - 21 Days: Starting around PKR 195,000 per person.
+  - 25 Days: Starting around PKR 230,000 per person.
 
 ---
 
-## 6. Performance Metrics (KPIs)
+## 3. Technical SEO, SSR Schema & AI Answer Engines
 
-- **Organic Search Growth**: Monthly increase in organic clicks and impressions via Google Search Console.
-- **Keyword Rankings**: Position tracking for top 20 transactional terms (e.g., "Umrah package Lahore").
-- **Organic Conversion Rate**: Submissions for custom quotes, package bookings, and direct WhatsApp consultations initiated from organic sessions.
-- **Engagement Metrics**: Average session duration and bounce rate reduction on guide pages (`/rituals`, `/visa-status`).
+- **Server-Side Meta & Canonical Injection (`/server.ts`)**: Production Express handler injects per-route `<title>`, `<meta name="description">`, `<meta name="keywords">`, OpenGraph, Twitter Cards, canonical URLs, hard HTTP 404 responses for unknown paths, and `<script id="ssr-structured-data" type="application/ld+json">`.
+- **Schema.org `@graph`**: `TravelAgency` & `LocalBusiness` (`areaServed`: Lahore, Islamabad, Rawalpindi, Karachi, Sargodha, Pakistan), `OfferCatalog`, `Product`, `TouristTrip`, `FAQPage`, `ImageObject`, and `BreadcrumbList`.
+- **Google Image Sitemap (`/sitemap.xml`)**: Generates dynamic + static XML entries with `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"`.
+- **AI Crawler Rate Card (`/llms.txt`) & `robots.txt`**: Publishes structured rate data and priority silo URLs directly for AI search engines while blocking private dashboard routes (`/admin`, `/profile`, `/wallet`, `/trip`, `/login`, `/api/`).
+- **Live Admin SEO Audit & AI Generator (`/admin` -> Intelligence & Sync -> SEO Report & AI)**: Backed by `GET /api/seo/report` and `POST /api/ai/seo-generate` (`gemini-4-hydrogen`).
 
 ---
 
-## 7. Ongoing Improvement
+## 4. Visual SEO & Organized Firebase Storage (`/agility`)
 
-- **Search Console Auditing**: Weekly check for crawl errors, mobile usability issues, or missing indexing tags.
-- **A/B Testing**: Test variations of meta titles and primary call-to-action buttons (e.g., "Book Package" vs. "Custom Quote").
-- **Content Refresh**: Periodically update outdated package prices, hotel details, and Ministry guidelines to maintain top-ranking freshness.
+- **Bucket Root**: `gs://studio-5367437135-24ac6.firebasestorage.app/agility` (Admin access: `almalikaewan@gmail.com`).
+- **Directory Structure**:
+  - `agility/images/{pillar}/{city}/...` — Public CDN imagery categorized by keyword pillar and city.
+  - `agility/website-uploads/{section}/...` — Package galleries, homepage sliders, blog/news graphics, university covers.
+  - `agility/clients/{client-name-uid}/documents/...` — Private client visa & passport vaults with UID isolation enforced in `/storage.rules`.
+- **Automated Upload Sanitization & SEO Alt-Text (`/src/lib/storageSeo.ts`, `/src/lib/documentUploadHelper.ts`)**:
+  - `sanitizeDocumentFileName` & `generateDocumentSeoAltText` normalize camera filenames into lowercase SEO slugs and attach location + package-type alt-text metadata across client uploads and site media.
+- **Full-Site Alt-Text Audit**: Applied descriptive regional and pillar alt text across `PackageCard`, `TierIconBadge`, `Home`, `Blog`, `BlogPost`, `News`, and mobile views.
+
+---
+
+## 5. External Operations Checklist
+
+1. Verify property ownership for `https://agilitytravels.com/` in **Google Search Console** and ensure any configured `GSC_SERVICE_ACCOUNT_JSON` service account has Owner/Full User permissions before running `npm run seo:ping`.
+2. Deploy `/storage.rules` and `/storage-cors.json` to bucket `gs://studio-5367437135-24ac6.firebasestorage.app` via Firebase CLI / Google Cloud Console.
+3. Optionally configure `BING_WEBMASTER_API_KEY` and `INDEXNOW_KEY` environment secrets for automated Bing/Yandex index notifications.

@@ -3,6 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { db, auth } from '@/src/lib/firebase';
 import { doc, getDoc, addDoc, collection } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { buildPackageImageAlt } from '@/src/lib/storageSeo';
+import { uploadClientDocumentToStorage } from '@/src/lib/documentUploadHelper';
 import { storage } from '@/src/lib/firebase';
 import { TravelPackage, Booking, Passenger, ExpoPass } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
@@ -481,7 +483,11 @@ export default function PackageDetails() {
     });
   };
 
-  const uploadFileToBackend = async (file: File): Promise<string> => {
+  const uploadFileToBackend = async (
+    file: File,
+    folderPath?: string,
+    seoFileName?: string
+  ): Promise<string> => {
     // Compress image client-side before uploading (faster, saves storage and bandwidth)
     const { base64, mimeType } = await compressImage(file, 1500, 0.85);
     const response = await fetch("/api/upload", {
@@ -490,7 +496,8 @@ export default function PackageDetails() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        fileName: file.type.startsWith('image/') ? `${file.name.split('.')[0]}.jpg` : file.name,
+        fileName: seoFileName || (file.type.startsWith('image/') ? `${file.name.split('.')[0]}.jpg` : file.name),
+        folderPath,
         fileType: mimeType,
         base64,
       }),
@@ -521,50 +528,65 @@ export default function PackageDetails() {
       let passportUrl = '';
       let idCardUrl = '';
       let educationDegreeUrl = '';
+
       const filesToUpload: File[] = [];
       if (passportFile) filesToUpload.push(passportFile);
       if (idCardFile) filesToUpload.push(idCardFile);
       if (educationDegreeFile) filesToUpload.push(educationDegreeFile);
 
       const userId = auth.currentUser.uid;
+      const clientDisplayName =
+        contactInfo.name || passengers[0]?.name || auth.currentUser.displayName || 'Traveler';
+      const clientEmail = contactInfo.email || auth.currentUser.email;
+
+      const clientLocation = contactInfo.address || pkg.locations;
 
       if (passportFile) {
         setUploadProgress(10);
         setUploadStatusText("Uploading Passport Copy...");
-        try {
-          const storageRef = ref(storage, `clients/${userId}/documents/passport-${Date.now()}`);
-          const snapshot = await uploadBytes(storageRef, passportFile);
-          passportUrl = await getDownloadURL(snapshot.ref);
-        } catch (err) {
-          console.warn("Firebase Storage failed for passport, trying fallback:", err);
-          passportUrl = await uploadFileToBackend(passportFile).catch(() => '');
-        }
+        const result = await uploadClientDocumentToStorage({
+          file: passportFile,
+          clientName: clientDisplayName,
+          uid: userId,
+          email: clientEmail,
+          clientLocation,
+          packageType: pkg.type,
+          packageTitle: pkg.title,
+          docType: 'passport-copy',
+        }).catch(() => null);
+        passportUrl = result?.downloadURL || '';
       }
 
       if (idCardFile) {
         setUploadProgress(30);
         setUploadStatusText("Uploading ID Card Copy...");
-        try {
-          const storageRef = ref(storage, `clients/${userId}/documents/idcard-${Date.now()}`);
-          const snapshot = await uploadBytes(storageRef, idCardFile);
-          idCardUrl = await getDownloadURL(snapshot.ref);
-        } catch (err) {
-          console.warn("Firebase Storage failed for ID card, trying fallback:", err);
-          idCardUrl = await uploadFileToBackend(idCardFile).catch(() => '');
-        }
+        const result = await uploadClientDocumentToStorage({
+          file: idCardFile,
+          clientName: clientDisplayName,
+          uid: userId,
+          email: clientEmail,
+          clientLocation,
+          packageType: pkg.type,
+          packageTitle: pkg.title,
+          docType: 'cnic-id-card',
+        }).catch(() => null);
+        idCardUrl = result?.downloadURL || '';
       }
 
       if (educationDegreeFile) {
         setUploadProgress(45);
         setUploadStatusText("Uploading Education Degree...");
-        try {
-          const storageRef = ref(storage, `clients/${userId}/documents/education_degree-${Date.now()}`);
-          const snapshot = await uploadBytes(storageRef, educationDegreeFile);
-          educationDegreeUrl = await getDownloadURL(snapshot.ref);
-        } catch (err) {
-          console.warn("Firebase Storage failed for education degree, trying fallback:", err);
-          educationDegreeUrl = await uploadFileToBackend(educationDegreeFile).catch(() => '');
-        }
+        const result = await uploadClientDocumentToStorage({
+          file: educationDegreeFile,
+          clientName: clientDisplayName,
+          uid: userId,
+          email: clientEmail,
+          clientLocation,
+          packageType: pkg.type,
+          packageTitle: pkg.title,
+          docType: 'education-degree',
+        }).catch(() => null);
+        educationDegreeUrl = result?.downloadURL || '';
       }
 
       // 2. Upload to Google Drive as additional backup if required
@@ -791,7 +813,7 @@ export default function PackageDetails() {
                             1200,
                             80
                           )}
-                          alt={`${pkg.title || 'Package'} - View ${activeImageIdx + 1}`}
+                          alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, activeImageIdx)}
                           className="w-full h-full object-cover transition-all duration-500"
                           referrerPolicy="no-referrer"
                         />
@@ -844,7 +866,7 @@ export default function PackageDetails() {
                           >
                             <img
                               src={optimizeImageUrl(img, 150, 100)}
-                              alt={`${pkg.title || 'Package'} thumbnail ${idx + 1}`}
+                              alt={buildPackageImageAlt(pkg.title, pkg.type, pkg.locations, idx)}
                               className="w-full h-full object-cover rounded-xl"
                               referrerPolicy="no-referrer"
                             />

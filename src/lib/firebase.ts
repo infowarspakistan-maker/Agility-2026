@@ -3,6 +3,7 @@ import { getAuth } from 'firebase/auth';
 import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { AGILITY_STORAGE_BUCKET } from './storageSeo';
 
 const app = initializeApp(firebaseConfig);
 
@@ -12,7 +13,7 @@ export const db = (firebaseConfig as any).firestoreDatabaseId
   : initializeFirestore(app, { experimentalForceLongPolling: true });
 
 export const auth = getAuth(app);
-export const storage = getStorage(app, "gs://graceful-byway-472118-m5.firebasestorage.app");
+export const storage = getStorage(app, AGILITY_STORAGE_BUCKET);
 
 export enum OperationType {
   CREATE = 'create',

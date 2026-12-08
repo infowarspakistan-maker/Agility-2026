@@ -1294,7 +1294,7 @@ export default function Home() {
                     800,
                     75,
                   )}
-                  alt="Agility Travels - Trusted Travel Partner Group"
+                  alt="Agility Travels Pakistan — Verified Umrah Packages & Dubai via Umrah Visa Agency serving Lahore, Islamabad, Karachi & Sargodha"
                   className="w-full h-full object-cover"
                   loading="lazy"
                   referrerPolicy="no-referrer"

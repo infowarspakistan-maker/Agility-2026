@@ -6,6 +6,7 @@ import { db } from '@/src/lib/firebase';
 import { BlogPost } from '@/src/types';
 import { motion } from 'motion/react';
 import { optimizeImageUrl } from '@/src/lib/utils';
+import { buildArticleImageAlt } from '@/src/lib/storageSeo';
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 
 export default function BlogPostPage() {
@@ -98,7 +99,7 @@ export default function BlogPostPage() {
             <div className="w-full h-72 md:h-[380px] rounded-[24px] overflow-hidden relative">
               <img
                 src={optimizeImageUrl(post.imageUrl, 1000, 80)}
-                alt={post.title}
+                alt={buildArticleImageAlt(post.title, post.category)}
                 className="w-full h-full object-cover"
                 loading="lazy"
                 decoding="async"

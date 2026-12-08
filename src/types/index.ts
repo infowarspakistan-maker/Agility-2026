@@ -190,7 +190,17 @@ export interface BlogPost {
 export interface MediaItem {
   id: string;
   name: string;
+  seoFileName?: string;
   url: string;
+  storagePath?: string;
+  folder?: string;
+  category?: 'images' | 'website-uploads' | 'documents';
+  pillarTag?: string;
+  cityTag?: string;
+  altText?: string;
+  seoTitle?: string;
+  clientFolder?: string;
+  uploadedBy?: string;
   type: string;
   size: number;
   createdAt: string;

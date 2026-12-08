@@ -1,18 +1,101 @@
 import crypto from 'node:crypto';
 
+export interface SitemapImage {
+  loc: string;
+  title: string;
+  caption?: string;
+}
+
 export interface SitemapEntry {
   path: string;
   changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
   priority: string;
+  images?: SitemapImage[];
 }
 
 export const SITE_DOMAIN = 'https://agilitytravels.com';
 export const SITEMAP_URL = `${SITE_DOMAIN}/sitemap.xml`;
 
 export const STATIC_SITEMAP_ENTRIES: SitemapEntry[] = [
-  { path: '/', changefreq: 'daily', priority: '1.0' },
+  {
+    path: '/',
+    changefreq: 'daily',
+    priority: '1.0',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: 'Agility Travels — Umrah Packages & Dubai via Umrah Visa from Lahore, Islamabad, Karachi & Sargodha',
+      },
+    ],
+  },
   { path: '/packages/all', changefreq: 'daily', priority: '0.9' },
   { path: '/packages/umrah', changefreq: 'daily', priority: '0.9' },
+  {
+    path: '/umrah-packages-prices',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Packages & PKR Price List — All-Inclusive & Land-Only from Pakistan',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-lahore',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Packages from Lahore (LHE) — Direct Saudi Airlines & 5-Star Haram Hotels',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-islamabad',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Packages from Islamabad & Rawalpindi (ISB) — Direct Flights & PKR Rates',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-karachi',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Packages from Karachi (KHI) — Direct Jeddah Flights & Land-Only Umrah',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-sargodha',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Packages from Sargodha — LHE & ISB Airport Transfers & Family PKR Deals',
+      },
+    ],
+  },
+  {
+    path: '/dubai-via-umrah-visa',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop',
+        title: 'Dubai via Umrah Visa & 2026 Multi-Country Combo Packages from Lahore, Islamabad, Karachi & Sargodha',
+      },
+    ],
+  },
   { path: '/packages/haj', changefreq: 'weekly', priority: '0.8' },
   { path: '/packages/visa', changefreq: 'daily', priority: '0.9' },
   { path: '/visa-application', changefreq: 'daily', priority: '0.9' },
@@ -48,16 +131,28 @@ export function buildSitemapXml(
   domain = SITE_DOMAIN
 ): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${entries
-  .map(
-    (entry) => `  <url>
+  .map((entry) => {
+    const imageXml = (entry.images || [])
+      .filter((img) => img.loc)
+      .map(
+        (img) => `    <image:image>
+      <image:loc>${escapeXml(img.loc)}</image:loc>
+      <image:title>${escapeXml(img.title)}</image:title>${
+          img.caption ? `\n      <image:caption>${escapeXml(img.caption)}</image:caption>` : ''
+        }
+    </image:image>`
+      )
+      .join('\n');
+
+    return `  <url>
     <loc>${escapeXml(`${domain}${entry.path}`)}</loc>
     <lastmod>${lastmodDate}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`
-  )
+    <priority>${entry.priority}</priority>${imageXml ? `\n${imageXml}` : ''}
+  </url>`;
+  })
   .join('\n')}
 </urlset>`;
 }

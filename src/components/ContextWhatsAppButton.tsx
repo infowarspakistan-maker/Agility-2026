@@ -49,6 +49,24 @@ export default function ContextWhatsAppButton() {
       return `Hi, I am interested in the ${packageCtx.title}${priceStr}. Can we discuss?`;
     }
 
+    if (pathname === '/umrah-packages-prices') {
+      return 'Hi, I am checking your 2026 Umrah Packages & PKR Price List (All-Inclusive & Land-Only) from Lahore. Can you share availability?';
+    }
+    if (pathname === '/umrah-packages-lahore') {
+      return 'Hi, I need 2026 Umrah package rates and direct flight dates departing Lahore (LHE).';
+    }
+    if (pathname === '/umrah-packages-islamabad') {
+      return 'Hi, I need 2026 Umrah package rates and direct flight dates departing Islamabad (ISB).';
+    }
+    if (pathname === '/umrah-packages-karachi') {
+      return 'Hi, I need 2026 Umrah package rates and direct flight dates departing Karachi (KHI).';
+    }
+    if (pathname === '/umrah-packages-sargodha') {
+      return 'Hi, I need 2026 Umrah package rates from Sargodha (via Lahore LHE or Islamabad ISB).';
+    }
+    if (pathname === '/dubai-via-umrah-visa') {
+      return 'Hi, I need details and PKR pricing for a 2026 Dubai via Umrah Visa & Combo Package from Pakistan.';
+    }
     if (pathname === '/umrah-golden-visa') {
       return 'Hi, I need details on the 1-Year Multiple-Entry Umrah Golden Visa (365-day Umrah visa Pakistan, PKR 45,000) from Lahore.';
     }
@@ -91,6 +109,18 @@ export default function ContextWhatsAppButton() {
       ? 'Ask About Package'
       : pathname.startsWith('/packages/visa') && !search.toLowerCase().includes('saudi')
       ? 'Dubai Visa WhatsApp'
+      : pathname === '/umrah-packages-prices'
+      ? 'Umrah Price Quote'
+      : pathname === '/umrah-packages-lahore'
+      ? 'Lahore Umrah Quote'
+      : pathname === '/umrah-packages-islamabad'
+      ? 'Islamabad Quote'
+      : pathname === '/umrah-packages-karachi'
+      ? 'Karachi Quote'
+      : pathname === '/umrah-packages-sargodha'
+      ? 'Sargodha Quote'
+      : pathname === '/dubai-via-umrah-visa'
+      ? 'Dubai+Umrah Quote'
       : pathname === '/umrah-golden-visa'
       ? '1-Year Visa Help'
       : pathname === '/nusuk-umrah-2026'

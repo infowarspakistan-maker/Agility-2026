@@ -727,18 +727,18 @@ export default function UmrahPackagesPrices() {
           </section>
         )}
 
-        {/* Regional Departure Hubs & Dubai via Umrah Pillar Strip */}
+        {/* Regional Departure Hubs & Seasonal / Dubai via Umrah Pillar Strip */}
         <section
-          aria-label="City-Specific Umrah Packages & Dubai via Umrah Visa"
-          className="neu-surface-lg rounded-[2rem] p-6 sm:p-8 space-y-4"
+          aria-label="8-City Pakistan Umrah Packages, Seasonal Clusters & Dubai via Umrah Visa"
+          className="neu-surface-lg rounded-[2rem] p-6 sm:p-8 space-y-5"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
               <div className="text-xs font-bold text-[#EA580C] mb-1">
-                03. Departures Across Pakistan &amp; Multi-Country Combos
+                03. 8 Pakistan Hubs &amp; Seasonal Umrah Clusters
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-[#111827]">
-                Explore City-Specific Umrah Rates &amp; Dubai via Umrah Visa
+                Explore City-Specific Umrah Rates, Ramzan Ashra &amp; Dubai Combos
               </h2>
             </div>
             <Link
@@ -749,13 +749,20 @@ export default function UmrahPackagesPrices() {
               <ArrowRight size={13} />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               { label: 'Lahore (LHE)', sub: 'Direct Saudia & Johar Town HQ', to: '/umrah-packages-lahore' },
-              { label: 'Islamabad (ISB)', sub: 'Twin Cities Direct Flights', to: '/umrah-packages-islamabad' },
+              { label: 'Islamabad (ISB)', sub: 'Direct ISB Flights & F-Sectors', to: '/umrah-packages-islamabad' },
               { label: 'Karachi (KHI)', sub: '4-Hr Direct KHI–JED Flights', to: '/umrah-packages-karachi' },
-              { label: 'Sargodha', sub: 'M-2 LHE/ISB Transfers', to: '/umrah-packages-sargodha' },
-              { label: 'Dubai via Umrah', sub: 'UAE Visa + KSA Umrah Combo', to: '/dubai-via-umrah-visa' },
+              { label: 'Rawalpindi (ISB)', sub: 'Saddar, Chaklala & Bahria Town', to: '/umrah-packages-rawalpindi' },
+              { label: 'Sargodha', sub: 'M-2 LHE/ISB Wholesale Transfers', to: '/umrah-packages-sargodha' },
+              { label: 'Sialkot (SKT)', sub: 'SKT Direct & M-11 LHE Link', to: '/umrah-packages-sialkot' },
+              { label: 'Faisalabad (LYP)', sub: 'LYP Flights & M-3 Express', to: '/umrah-packages-faisalabad' },
+              { label: 'Multan (MUX)', sub: 'South Punjab Direct Flights', to: '/umrah-packages-multan' },
+              { label: 'Ramzan Umrah 2026', sub: '1st, 2nd & Last 10 Nights Ashra', to: '/ramzan-umrah-packages' },
+              { label: '21 Days Umrah', sub: 'Direct Saudia 308k–392k PKR', to: '/21-days-umrah-package' },
+              { label: 'Budget Umrah', sub: 'Economy 235k · Land-Only 85k', to: '/budget-umrah-packages' },
+              { label: 'Hajj 2026 & 2027', sub: 'Private Maktab A/B & Short VIP', to: '/hajj-packages-2026-2027' },
             ].map((item) => (
               <Link
                 key={item.to}

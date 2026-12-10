@@ -266,12 +266,11 @@ export default function PricingComparisonTable({
                   <th scope="row" className="py-4 px-4 font-extrabold text-[#111827] align-top">
                     <div className="flex items-start gap-3">
                       {row.iconTier && <TierIconBadge tier={row.iconTier} size="sm" />}
-                      <div className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-0.5">
                         <span>{row.tier}</span>
                         {row.badge && (
-                          <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full neu-surface-sm text-[10px] font-extrabold uppercase tracking-wider text-[#C2410C]">
-                            <ShieldCheck size={10} />
-                            <span>{row.badge}</span>
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#C2410C]">
+                            {row.badge}
                           </span>
                         )}
                       </div>
@@ -334,58 +333,34 @@ export default function PricingComparisonTable({
 
         {/* Concise Long-Tail Guide Quick-Links */}
         <div className="mt-6 pt-5 border-t border-slate-300/60 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="font-extrabold text-slate-600 uppercase tracking-wider text-[10px]">
-              Specialized 2026 Guides:
+              2026 Hubs &amp; Clusters:
             </span>
-            <Link
-              to="/umrah-packages-prices"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              2026 Umrah Price List
-            </Link>
-            <Link
-              to="/dubai-via-umrah-visa"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Dubai via Umrah Visa
-            </Link>
-            <Link
-              to="/umrah-packages-lahore"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Lahore
-            </Link>
-            <Link
-              to="/umrah-packages-islamabad"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Islamabad
-            </Link>
-            <Link
-              to="/umrah-packages-karachi"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Karachi
-            </Link>
-            <Link
-              to="/umrah-packages-sargodha"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Sargodha
-            </Link>
-            <Link
-              to="/umrah-golden-visa"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              1-Year Golden Visa
-            </Link>
-            <Link
-              to="/umrah-without-ticket"
-              className="neu-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C]"
-            >
-              Land-Only Umrah
-            </Link>
+            {[
+              { label: 'PKR Price List', to: '/umrah-packages-prices' },
+              { label: 'Dubai via Umrah', to: '/dubai-via-umrah-visa' },
+              { label: 'Lahore', to: '/umrah-packages-lahore' },
+              { label: 'Islamabad', to: '/umrah-packages-islamabad' },
+              { label: 'Karachi', to: '/umrah-packages-karachi' },
+              { label: 'Rawalpindi', to: '/umrah-packages-rawalpindi' },
+              { label: 'Sargodha', to: '/umrah-packages-sargodha' },
+              { label: 'Sialkot', to: '/umrah-packages-sialkot' },
+              { label: 'Faisalabad', to: '/umrah-packages-faisalabad' },
+              { label: 'Multan', to: '/umrah-packages-multan' },
+              { label: 'Ramzan Umrah', to: '/ramzan-umrah-packages' },
+              { label: '21-Day Direct', to: '/21-days-umrah-package' },
+              { label: 'Budget Umrah', to: '/budget-umrah-packages' },
+              { label: 'Hajj 2026–2027', to: '/hajj-packages-2026-2027' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="neu-btn px-3 py-1.5 rounded-full text-[11px] font-bold text-[#111827] hover:text-[#EA580C] whitespace-nowrap"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
           <Link
             to="/visa-application"

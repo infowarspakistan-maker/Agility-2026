@@ -60,20 +60,25 @@ export default function Footer() {
           </div>
 
           {/* Quick Links */}
-          <div className="space-y-5">
-            <h4 className="text-white font-bold text-sm tracking-wide">Discovery</h4>
-            <ul className="space-y-3 text-sm">
-              <li><Link to="/packages/umrah" className="hover:text-[#F97316] transition-colors">Umrah Packages</Link></li>
-              <li><Link to="/umrah-packages-prices" className="hover:text-[#F97316] transition-colors">2026 Umrah Package Prices</Link></li>
-              <li><Link to="/dubai-via-umrah-visa" className="hover:text-[#F97316] transition-colors">Dubai via Umrah Visa 2026</Link></li>
-              <li><Link to="/umrah-packages-lahore" className="hover:text-[#F97316] transition-colors">Umrah Packages Lahore (LHE)</Link></li>
-              <li><Link to="/umrah-packages-islamabad" className="hover:text-[#F97316] transition-colors">Umrah Packages Islamabad (ISB)</Link></li>
-              <li><Link to="/umrah-packages-karachi" className="hover:text-[#F97316] transition-colors">Umrah Packages Karachi (KHI)</Link></li>
-              <li><Link to="/umrah-packages-sargodha" className="hover:text-[#F97316] transition-colors">Umrah Packages Sargodha</Link></li>
-              <li><Link to="/umrah-golden-visa" className="hover:text-[#F97316] transition-colors">1-Year Umrah Golden Visa</Link></li>
-              <li><Link to="/umrah-without-ticket" className="hover:text-[#F97316] transition-colors">Umrah Without Ticket 2026</Link></li>
-              <li><Link to="/nusuk-umrah-2026" className="hover:text-[#F97316] transition-colors">Nusuk App Requirements 2026</Link></li>
-              <li><Link to="/packages/visa" className="hover:text-[#F97316] transition-colors">Dubai &amp; Saudi Visa Services</Link></li>
+          <div className="space-y-4">
+            <h4 className="text-white font-bold text-sm tracking-wide">Umrah Cities &amp; Clusters</h4>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+              <li><Link to="/umrah-packages-lahore" className="hover:text-[#F97316] transition-colors">Umrah Lahore</Link></li>
+              <li><Link to="/umrah-packages-islamabad" className="hover:text-[#F97316] transition-colors">Umrah Islamabad</Link></li>
+              <li><Link to="/umrah-packages-karachi" className="hover:text-[#F97316] transition-colors">Umrah Karachi</Link></li>
+              <li><Link to="/umrah-packages-rawalpindi" className="hover:text-[#F97316] transition-colors">Umrah Rawalpindi</Link></li>
+              <li><Link to="/umrah-packages-sargodha" className="hover:text-[#F97316] transition-colors">Umrah Sargodha</Link></li>
+              <li><Link to="/umrah-packages-sialkot" className="hover:text-[#F97316] transition-colors">Umrah Sialkot</Link></li>
+              <li><Link to="/umrah-packages-faisalabad" className="hover:text-[#F97316] transition-colors">Umrah Faisalabad</Link></li>
+              <li><Link to="/umrah-packages-multan" className="hover:text-[#F97316] transition-colors">Umrah Multan</Link></li>
+              <li><Link to="/ramzan-umrah-packages" className="hover:text-[#F97316] transition-colors">Ramzan Umrah</Link></li>
+              <li><Link to="/21-days-umrah-package" className="hover:text-[#F97316] transition-colors">21-Day Direct</Link></li>
+              <li><Link to="/budget-umrah-packages" className="hover:text-[#F97316] transition-colors">Budget Umrah</Link></li>
+              <li><Link to="/hajj-packages-2026-2027" className="hover:text-[#F97316] transition-colors">Hajj 2026–2027</Link></li>
+              <li><Link to="/umrah-packages-prices" className="hover:text-[#F97316] transition-colors">2026 PKR Price List</Link></li>
+              <li><Link to="/dubai-via-umrah-visa" className="hover:text-[#F97316] transition-colors">Dubai via Umrah</Link></li>
+              <li><Link to="/umrah-golden-visa" className="hover:text-[#F97316] transition-colors">1-Year Golden Visa</Link></li>
+              <li><Link to="/umrah-without-ticket" className="hover:text-[#F97316] transition-colors">Land-Only Umrah</Link></li>
             </ul>
           </div>
 

@@ -41,6 +41,7 @@ const UmrahSuspensionPolicy = lazy(() => import('@/src/pages/UmrahSuspensionPoli
 const NusukGuide2026 = lazy(() => import('@/src/pages/NusukGuide2026'));
 const UmrahPackagesPrices = lazy(() => import('@/src/pages/UmrahPackagesPrices'));
 const CityUmrahLanding = lazy(() => import('@/src/pages/CityUmrahLanding'));
+const SeasonalUmrahCluster = lazy(() => import('@/src/pages/SeasonalUmrahCluster'));
 const DubaiViaUmrahVisa = lazy(() => import('@/src/pages/DubaiViaUmrahVisa'));
 
 const RouteFallback = () => (
@@ -278,6 +279,14 @@ function AppShell({
             <Route path="/umrah-packages-islamabad" element={<CityUmrahLanding city="islamabad" />} />
             <Route path="/umrah-packages-karachi" element={<CityUmrahLanding city="karachi" />} />
             <Route path="/umrah-packages-sargodha" element={<CityUmrahLanding city="sargodha" />} />
+            <Route path="/umrah-packages-sialkot" element={<CityUmrahLanding city="sialkot" />} />
+            <Route path="/umrah-packages-faisalabad" element={<CityUmrahLanding city="faisalabad" />} />
+            <Route path="/umrah-packages-rawalpindi" element={<CityUmrahLanding city="rawalpindi" />} />
+            <Route path="/umrah-packages-multan" element={<CityUmrahLanding city="multan" />} />
+            <Route path="/ramzan-umrah-packages" element={<SeasonalUmrahCluster cluster="ramzan" />} />
+            <Route path="/21-days-umrah-package" element={<SeasonalUmrahCluster cluster="21-days" />} />
+            <Route path="/budget-umrah-packages" element={<SeasonalUmrahCluster cluster="budget" />} />
+            <Route path="/hajj-packages-2026-2027" element={<SeasonalUmrahCluster cluster="hajj-2026-2027" />} />
             <Route path="/dubai-via-umrah-visa" element={<DubaiViaUmrahVisa />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route

@@ -917,72 +917,178 @@ REQUIREMENTS:
       ]
     },
     '/umrah-packages-lahore': {
-      title: 'Umrah Packages From Lahore 2026 (PKR Rates) | Agility Travels',
-      description: 'Book 2026 All-Inclusive & Land-Only Umrah packages from Lahore (LHE). 7-day budget PKR 235k-265k, 5-star VIP PKR 345k+, 21-day Direct Saudi Airlines PKR 308k-392k. Johar Town HQ.',
-      keywords: 'Umrah packages Lahore 2026, Umrah packages from Lahore, 21 day Umrah package Lahore Saudi Airlines, Land only Umrah Lahore',
+      title: 'Umrah Package Lahore | 2026 Umrah Packages Lahore',
+      description: 'Book 2026 Umrah Package Lahore (LHE) & Umrah Packages Lahore with direct Saudi Airlines, Johar Town HQ visa filing & PKR rates from 235k. Call 0315 425 6263.',
+      keywords: 'Umrah Package Lahore, Umrah Packages Lahore, Umrah packages Lahore 2026, 21 day Umrah package Lahore Saudi Airlines, Land only Umrah Lahore',
       ogType: 'product',
       products: [
-        { id: 'lhe-7d-budget', name: '7-Day Budget Umrah Package from Lahore (LHE)', description: 'All-inclusive flights, Umrah visa, hotels & transport departing Lahore.', price: 235000, url: '/umrah-packages-lahore' },
-        { id: 'lhe-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Lahore', description: 'Direct LHE-JED/MED Saudia flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-lahore' },
-        { id: 'lhe-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Lahore', description: 'Near-Haram 5-star hotels, upgraded flights & VIP KSA transport from Lahore.', price: 345000, url: '/umrah-packages-lahore' }
+        { id: 'lhe-7d-budget', name: '7-Day Budget Umrah Package from Lahore (LHE)', description: 'All-inclusive flights, Umrah visa, hotels & transport departing Lahore.', price: 235000, url: '/umrah-packages-lahore', duration: '7 Days' },
+        { id: 'lhe-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Lahore', description: 'Direct LHE-JED/MED Saudia flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-lahore', duration: '21 Days' },
+        { id: 'lhe-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Lahore', description: 'Near-Haram 5-star hotels, upgraded flights & VIP KSA transport from Lahore.', price: 345000, url: '/umrah-packages-lahore', duration: '7 Days' }
       ],
       faqs: [
         { question: 'What is the 2026 Umrah package price from Lahore with flights?', answer: 'All-inclusive Umrah packages from Lahore (LHE) start from PKR 235,000 to PKR 265,000 (7-day budget), PKR 345,000+ (7-day 5-star VIP), PKR 308,000 to PKR 392,000 (21-day Direct Saudi Airlines), and up to PKR 610,000+ (15-day Luxury Double).' }
       ]
     },
     '/umrah-packages-islamabad': {
-      title: 'Umrah Packages From Islamabad 2026 (Direct ISB) | Agility Travels',
-      description: 'Transparent 2026 Umrah packages from Islamabad & Rawalpindi (ISB) with direct Saudi Airlines & PIA flights, 5-star Haram hotels, and Land-Only packages from PKR 85,000.',
-      keywords: 'Umrah packages Islamabad 2026, Umrah packages from Islamabad, Umrah agency Islamabad Rawalpindi, direct ISB Umrah flights',
+      title: 'Umrah Package Islamabad | 2026 Umrah Packages ISB',
+      description: 'Compare 2026 Umrah Package Islamabad & Rawalpindi (ISB) with direct Saudia/PIA flights, Ramzan Ashra & 21-day packages from PKR 235k. Call 0315 425 6263.',
+      keywords: 'Umrah Package Islamabad, Umrah Packages Islamabad, Umrah packages from Islamabad, Umrah agency Islamabad Rawalpindi, direct ISB Umrah flights',
       ogType: 'product',
       products: [
-        { id: 'isb-7d-budget', name: '7-Day Budget Umrah Package from Islamabad (ISB)', description: 'All-inclusive flights from Islamabad International Airport, Umrah e-Visa & hotels.', price: 235000, url: '/umrah-packages-islamabad' },
-        { id: 'isb-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Islamabad', description: 'Direct ISB-JED/MED Saudia departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-islamabad' },
-        { id: 'isb-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Islamabad', description: '5-star Haram courtyard hotels & direct ISB flights for Islamabad & Rawalpindi families.', price: 345000, url: '/umrah-packages-islamabad' }
+        { id: 'isb-7d-budget', name: '7-Day Budget Umrah Package from Islamabad (ISB)', description: 'All-inclusive flights from Islamabad International Airport, Umrah e-Visa & hotels.', price: 235000, url: '/umrah-packages-islamabad', duration: '7 Days' },
+        { id: 'isb-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Islamabad', description: 'Direct ISB-JED/MED Saudia departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-islamabad', duration: '21 Days' },
+        { id: 'isb-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Islamabad', description: '5-star Haram courtyard hotels & direct ISB flights for Islamabad & Rawalpindi families.', price: 345000, url: '/umrah-packages-islamabad', duration: '7 Days' }
       ],
       faqs: [
         { question: 'How much do 2026 Umrah packages from Islamabad (ISB) cost?', answer: '2026 All-Inclusive Umrah packages departing Islamabad (ISB) range from PKR 235,000–265,000 (7-day budget) to PKR 345,000+ (7-day VIP) and PKR 308,000–392,000 (21-day Direct Saudi Airlines). Land & Visa Only packages start at PKR 85,000.' }
       ]
     },
     '/umrah-packages-karachi': {
-      title: 'Umrah Packages From Karachi 2026 (Direct KHI) | Agility Travels',
-      description: 'Compare 2026 Umrah packages from Karachi (KHI) with 4-hour direct Jeddah flights, 7-day budget PKR 235k-265k, 21-day Direct Saudia PKR 308k-392k & Land-Only from PKR 85k.',
-      keywords: 'Umrah packages Karachi 2026, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, Land only Umrah Karachi',
+      title: 'Umrah Package Karachi | 2026 Umrah Packages KHI',
+      description: 'Explore 2026 Umrah Package Karachi (KHI) with 4-hour direct Jeddah flights, budget PKR 235k, 21-day Saudia & Land-Only deals from PKR 85k. Call 0315 425 6263.',
+      keywords: 'Umrah Package Karachi, Umrah Packages Karachi, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, Land only Umrah Karachi',
       ogType: 'product',
       products: [
-        { id: 'khi-7d-budget', name: '7-Day Budget Umrah Package from Karachi (KHI)', description: 'Direct KHI-JED flights under 4 hours with Umrah e-Visa, hotels & KSA transport.', price: 235000, url: '/umrah-packages-karachi' },
-        { id: 'khi-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Karachi', description: 'Direct KHI Saudi Airlines package: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-karachi' },
-        { id: 'khi-land-only', name: '7-Day Land & Visa Only Umrah Package from Karachi', description: 'Without airfare: Umrah e-Visa, BRN hotels & KSA ground transfers from PKR 85,000.', price: 85000, url: '/umrah-packages-karachi' }
+        { id: 'khi-7d-budget', name: '7-Day Budget Umrah Package from Karachi (KHI)', description: 'Direct KHI-JED flights under 4 hours with Umrah e-Visa, hotels & KSA transport.', price: 235000, url: '/umrah-packages-karachi', duration: '7 Days' },
+        { id: 'khi-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Karachi', description: 'Direct KHI Saudi Airlines package: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-karachi', duration: '21 Days' },
+        { id: 'khi-land-only', name: '7-Day Land & Visa Only Umrah Package from Karachi', description: 'Without airfare: Umrah e-Visa, BRN hotels & KSA ground transfers from PKR 85,000.', price: 85000, url: '/umrah-packages-karachi', duration: '7 Days' }
       ],
       faqs: [
         { question: 'What are the cheapest 2026 Umrah packages from Karachi?', answer: 'All-inclusive 7-Day Budget Umrah packages from Karachi (KHI) start from PKR 235,000–265,000 per person. Land & Visa Only packages (without airfare) start at PKR 85,000.' }
       ]
     },
     '/umrah-packages-sargodha': {
-      title: 'Umrah Packages From Sargodha 2026 (LHE & ISB) | Agility Travels',
-      description: 'Book 2026 family Umrah packages from Sargodha with M-2 airport transfers to Lahore (LHE) & Islamabad (ISB), online document filing & wholesale PKR rates from PKR 85k–235k.',
-      keywords: 'Umrah packages Sargodha 2026, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
+      title: 'Umrah Package Sargodha | 2026 Umrah Packages PKR',
+      description: 'Book 2026 family Umrah Package Sargodha with M-2 transfers to Lahore & Islamabad, Ramzan Ashra & 21-day deals from PKR 235k & Land-Only PKR 85k. 0315 425 6263.',
+      keywords: 'Umrah Package Sargodha, Umrah Packages Sargodha, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
       ogType: 'product',
       products: [
-        { id: 'sgd-7d-budget', name: '7-Day Budget Umrah Package from Sargodha (via LHE/ISB)', description: 'Wholesale Lahore/Islamabad PKR rates with optional M-2 Sargodha transfers & online filing.', price: 235000, url: '/umrah-packages-sargodha' },
-        { id: 'sgd-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Sargodha', description: '21-day Saudia flights via LHE or ISB: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sargodha' }
+        { id: 'sgd-7d-budget', name: '7-Day Budget Umrah Package from Sargodha (via LHE/ISB)', description: 'Wholesale Lahore/Islamabad PKR rates with optional M-2 Sargodha transfers & online filing.', price: 235000, url: '/umrah-packages-sargodha', duration: '7 Days' },
+        { id: 'sgd-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Sargodha', description: '21-day Saudia flights via LHE or ISB: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sargodha', duration: '21 Days' }
       ],
       faqs: [
         { question: 'Which airport is best for Umrah packages from Sargodha?', answer: 'Sargodha pilgrims can depart from either Lahore (LHE) or Islamabad (ISB) via the M-2 Motorway (~2.5 hours each). Agility Travels compares both airports to secure the lowest PKR rate.' }
       ]
     },
+    '/umrah-packages-sialkot': {
+      title: 'Umrah Package Sialkot | 2026 Umrah Packages SKT',
+      description: 'Book 2026 Umrah Package Sialkot (SKT) & Gujranwala flights, BRN hotels, 21-day direct packages & Land-Only deals from PKR 85k–235k. Call 0315 425 6263.',
+      keywords: 'Umrah Package Sialkot, Umrah Packages Sialkot, Sialkot airport Umrah flights, Gujranwala Umrah packages 2026, Sialkot travel agency Umrah',
+      ogType: 'product',
+      products: [
+        { id: 'skt-7d-budget', name: '7-Day Budget Umrah Package from Sialkot (SKT)', description: 'All-inclusive Sialkot Airport (SKT) & LHE/Dubai via Umrah connections with BRN hotels.', price: 235000, url: '/umrah-packages-sialkot', duration: '7 Days' },
+        { id: 'skt-21d-saudia', name: '21-Day Direct Umrah Package for Sialkot & Gujranwala', description: '21-day Saudia/AirSial options: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sialkot', duration: '21 Days' }
+      ],
+      faqs: [
+        { question: 'Are Umrah flights available directly from Sialkot International Airport (SKT)?', answer: 'Yes. Sialkot (SKT) serves direct and Gulf-hub flights (AirSial, PIA, flydubai, Emirates) plus 2-hour M-11 motorway access to direct Saudi Airlines flights from Lahore (LHE).' }
+      ]
+    },
+    '/umrah-packages-faisalabad': {
+      title: 'Umrah Package Faisalabad | 2026 Umrah Packages LYP',
+      description: 'Compare 2026 Umrah Package Faisalabad (LYP) & M-4 Lahore/ISB departures, budget 7-day, 21-day Saudia & Ramzan Ashra tiers from PKR 235k. Call 0315 425 6263.',
+      keywords: 'Umrah Package Faisalabad, Umrah Packages Faisalabad, Faisalabad LYP Umrah flights, budget Umrah Faisalabad 2026, family Umrah Faisalabad',
+      ogType: 'product',
+      products: [
+        { id: 'lyp-7d-budget', name: '7-Day Budget Umrah Package from Faisalabad (LYP)', description: 'Transparent 2026 PKR rates via LYP direct/1-stop or M-3/M-4 Lahore airport transfers.', price: 235000, url: '/umrah-packages-faisalabad', duration: '7 Days' },
+        { id: 'lyp-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah for Faisalabad', description: 'Published 21-day rates: Sharing 308k, Quad 318k, Triple 342k, Double 392k per person.', price: 308000, url: '/umrah-packages-faisalabad', duration: '21 Days' }
+      ],
+      faqs: [
+        { question: 'What is the 2026 Umrah package price from Faisalabad?', answer: 'Faisalabad pilgrims pay exact transparent PKR pricing: PKR 235,000–265,000 (7-Day Budget), PKR 308,000–392,000 (21-Day Direct Saudi Airlines), PKR 345,000+ (7-Day VIP), and PKR 85,000+ (Land-Only).' }
+      ]
+    },
+    '/umrah-packages-rawalpindi': {
+      title: 'Umrah Package Rawalpindi | 2026 Umrah Packages ISB',
+      description: 'Reserve 2026 Umrah Package Rawalpindi (Saddar, Chaklala, Bahria) via ISB direct flights, 5-star Haram hotels & wholesale PKR rates from 235k. 0315 425 6263.',
+      keywords: 'Umrah Package Rawalpindi, Umrah Packages Rawalpindi, Rawalpindi Umrah travel agency, Saddar Chaklala Umrah packages, ISB Umrah deals 2026',
+      ogType: 'product',
+      products: [
+        { id: 'rwp-7d-budget', name: '7-Day Budget Umrah Package from Rawalpindi (via ISB)', description: 'Direct Islamabad Airport departures with online visa filing for Rawalpindi families.', price: 235000, url: '/umrah-packages-rawalpindi', duration: '7 Days' },
+        { id: 'rwp-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Rawalpindi', description: 'Direct ISB-JED flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-rawalpindi', duration: '21 Days' }
+      ],
+      faqs: [
+        { question: 'Do Rawalpindi residents need to visit Blue Area Islamabad to book?', answer: 'No. Rawalpindi families across Saddar, Chaklala, Bahria Town, and Satellite Town can upload passports online in 3 minutes and depart directly via ISB with digital BRN hotel vouchers.' }
+      ]
+    },
+    '/umrah-packages-multan': {
+      title: 'Umrah Package Multan | 2026 Umrah Packages MUX',
+      description: 'Book 2026 Umrah Package Multan (MUX) direct flights for South Punjab families, budget PKR 235k, 21-day packages & Land-Only from PKR 85k. Call 0315 425 6263.',
+      keywords: 'Umrah Package Multan, Umrah Packages Multan, Multan MUX direct Umrah flights, South Punjab Umrah packages 2026, Bahawalpur Umrah packages',
+      ogType: 'product',
+      products: [
+        { id: 'mux-7d-budget', name: '7-Day Budget Umrah Package from Multan (MUX)', description: 'Direct & 1-stop MUX flights to Jeddah/Madinah for Multan, Bahawalpur & DG Khan.', price: 235000, url: '/umrah-packages-multan', duration: '7 Days' },
+        { id: 'mux-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Multan', description: 'Extended 21-day Umrah stay: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-multan', duration: '21 Days' }
+      ],
+      faqs: [
+        { question: 'Can South Punjab families fly directly from Multan International Airport (MUX)?', answer: 'Yes. Saudi Airlines, PIA, flydubai, and Airblue operate direct and Gulf-hub flights from Multan (MUX), paired with transparent PKR hotel and visa rates.' }
+      ]
+    },
+    '/ramzan-umrah-packages': {
+      title: 'Ramzan Umrah Packages 2026 | Ashra PKR Rates',
+      description: 'Compare 1st, 2nd & Last 10 Nights (3rd Ashra) Ramzan Umrah packages 2026 from Lahore, Islamabad, Karachi & across Pakistan with BRN hotels. 0315 425 6263.',
+      keywords: 'Ramzan Umrah Package, Ramzan Umrah Packages 2026 Pakistan, Last 10 Nights Ashra Umrah Lahore Islamabad, Shaban Ramzan Umrah PKR price',
+      ogType: 'product',
+      products: [
+        { id: 'ramzan-1st-ashra', name: '1st Ashra Ramzan Umrah Package (Days 1–10)', description: 'Flights, Saudi Umrah e-Visa, Sahoor/Iftar-ready Makkah & Madinah hotels & AC transport.', price: 295000, url: '/ramzan-umrah-packages', duration: '10–14 Days' },
+        { id: 'ramzan-last-ashra', name: 'Last 10 Nights (3rd Ashra) Ramzan Umrah Package', description: 'Laylatul Qadr & Eid in Haramain stay with confirmed BRN hotel blocks across Pakistan.', price: 485000, url: '/ramzan-umrah-packages', duration: '10–14 Days' }
+      ],
+      faqs: [
+        { question: 'When should Pakistani pilgrims book 3rd Ashra (Last 10 Nights) Ramzan Umrah packages?', answer: 'Rooms near Masjid al-Haram for the Last 10 Nights sell out 60–90 days ahead. Locking BRN hotel vouchers early protects against peak Ramzan airfare and Clock Tower rate spikes.' }
+      ]
+    },
+    '/21-days-umrah-package': {
+      title: '21 Days Umrah Package 2026 | Direct Saudia PKR',
+      description: 'Book 21 Days Umrah Package 2026 on Direct Saudi Airlines from Pakistan: Sharing PKR 308k, Quad 318k, Triple 342k & Double 392k per person. Call 0315 425 6263.',
+      keywords: '21 Days Umrah Package, 21 Days Umrah Packages Pakistan, 21 day Direct Saudi Airlines Umrah price 2026, Sharing Quad Triple Double Umrah PKR',
+      ogType: 'product',
+      products: [
+        { id: '21d-sharing', name: '21 Days Direct Saudi Airlines Umrah (Sharing Room)', description: 'Direct LHE/ISB/KHI Saudia flights, 21-night Makkah & Madinah hotels, visa & transport.', price: 308000, url: '/21-days-umrah-package', duration: '21 Days' },
+        { id: '21d-quad', name: '21 Days Direct Saudi Airlines Umrah (Quad 4-Bed)', description: 'Ideal for families of four with Direct Saudi Airlines & Ziyarat.', price: 318000, url: '/21-days-umrah-package', duration: '21 Days' },
+        { id: '21d-triple', name: '21 Days Direct Saudi Airlines Umrah (Triple 3-Bed)', description: '3-bed family room occupancy with direct Saudia flights and e-Visa.', price: 342000, url: '/21-days-umrah-package', duration: '21 Days' },
+        { id: '21d-double', name: '21 Days Direct Saudi Airlines Umrah (Double 2-Bed)', description: 'Private 2-bed room occupancy for couples or senior parents.', price: 392000, url: '/21-days-umrah-package', duration: '21 Days' }
+      ],
+      faqs: [
+        { question: 'What is included in the 21 Days Direct Saudi Airlines Umrah Package?', answer: 'It includes direct return Saudi Airlines flights from Lahore, Islamabad, Karachi, or feeder cities, Saudi Umrah e-Visa with insurance, 21 nights of Makkah and Madinah hotels, AC coach transfers, and guided Ziyarat.' }
+      ]
+    },
+    '/budget-umrah-packages': {
+      title: 'Budget Umrah Packages 2026 | Economy PKR Deals',
+      description: 'Explore cheap & Budget Umrah Packages 2026 across Pakistan from PKR 235,000–265,000 All-Inclusive or Land & Visa Only from PKR 85,000. Call 0315 425 6263.',
+      keywords: 'Budget Umrah Package, Cheap Umrah Packages Pakistan 2026, Economy Umrah Package Lahore Karachi Islamabad, 7 day Budget Umrah PKR',
+      ogType: 'product',
+      products: [
+        { id: 'budget-7d-all-in', name: '7-Day Budget / Economy All-Inclusive Umrah Package', description: 'Quad sharing or 3-star hotels with return flights, Umrah e-Visa, insurance & AC transport.', price: 235000, url: '/budget-umrah-packages', duration: '7 Days' },
+        { id: 'budget-7d-land-only', name: '7-Day Economy Land & Visa Only Umrah (No Airfare)', description: 'Lowest entry cost when booking your own flynas or Airblue fare.', price: 85000, url: '/budget-umrah-packages', duration: '7 Days' }
+      ],
+      faqs: [
+        { question: 'How can families get the lowest genuine Budget Umrah Package rate in 2026?', answer: 'Choose Quad sharing occupancy, travel outside peak Ramzan/school holiday weeks, or pair a PKR 85,000 Land & Visa Only package with off-peak low-cost carrier fares from LHE, ISB, KHI, SKT, LYP, or MUX.' }
+      ]
+    },
+    '/hajj-packages-2026-2027': {
+      title: 'Hajj Packages 2026 & 2027 Pakistan | Agility Travels',
+      description: 'Compare Private & VIP Hajj Packages 2026–2027 from Lahore, Islamabad & Karachi with MORA-aligned guidance, Mina/Arafat camps & early pre-booking. 0315 425 6263.',
+      keywords: 'Hajj Packages 2026, Hajj Packages 2027 Pakistan, Private Hajj Package Karachi Lahore Islamabad, VIP Hajj 2026 Maktab A B',
+      ogType: 'product',
+      products: [
+        { id: 'hajj-short-vip', name: 'Short Executive Private Hajj Package (14–18 Days)', description: '5-star Makkah & Madinah hotels, Maktab A/B Mina camps & guided scholar assistance.', price: 1450000, url: '/hajj-packages-2026-2027', duration: '14–18 Days' },
+        { id: 'hajj-standard-private', name: 'Standard Private Hajj Package (20–25 Days)', description: 'Balanced Private Hajj 2026–2027 pre-registration from Lahore, Islamabad & Karachi.', price: 1150000, url: '/hajj-packages-2026-2027', duration: '20–25 Days' }
+      ],
+      faqs: [
+        { question: 'How does Private Hajj 2026 & 2027 pre-registration work in Pakistan?', answer: 'We help families in Lahore, Islamabad, Karachi, and Punjab shortlist Private/Short Hajj vs Maktab A/B tiers, verify passport validity & biometrics early, and lock priority seat allocations once MORA & Saudi Nusuk Hajj quotas open.' }
+      ]
+    },
     '/dubai-via-umrah-visa': {
       title: 'Dubai via Umrah Visa & Combo Packages 2026 | Agility Travels',
-      description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha). Compare 30/60-day UAE Visit Visa, 96-hour stopover & Saudi Umrah e-Visa combos from PKR 325,000.',
+      description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha, Sialkot, Faisalabad, Rawalpindi, Multan). Dual-visa combos from PKR 325,000.',
       keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai from Lahore Islamabad Karachi, UAE visit visa and Umrah combo 2026, 96 hour Dubai transit Umrah visa',
       ogType: 'product',
       products: [
-        { id: 'dubai-umrah-12d', name: '12-Day Dubai + Umrah Combo Package (Pakistan)', description: '3 nights Dubai + 9 nights Makkah & Madinah with UAE Visit Visa, Saudi Umrah e-Visa & flights.', price: 325000, url: '/dubai-via-umrah-visa' },
-        { id: 'dubai-umrah-14d-vip', name: '14-Day Family Dubai + 5-Star Umrah Combo', description: '4 nights Dubai + 10 nights 5-star Haram hotels with Emirates/flydubai routing & dual visas.', price: 445000, url: '/dubai-via-umrah-visa' },
-        { id: 'dubai-umrah-land-only', name: 'Dubai + Umrah Land & Dual-Visa Only (Without Airfare)', description: '30-Day UAE Visit Visa + Saudi Umrah e-Visa + Dubai & Makkah/Madinah hotels.', price: 145000, url: '/dubai-via-umrah-visa' }
+        { id: 'dubai-umrah-12d', name: '12-Day Dubai + Umrah Combo Package (Pakistan)', description: '3 nights Dubai + 9 nights Makkah & Madinah with UAE Visit Visa, Saudi Umrah e-Visa & flights.', price: 325000, url: '/dubai-via-umrah-visa', duration: '12 Days' },
+        { id: 'dubai-umrah-14d-vip', name: '14-Day Family Dubai + 5-Star Umrah Combo', description: '4 nights Dubai + 10 nights 5-star Haram hotels with Emirates/flydubai routing & dual visas.', price: 445000, url: '/dubai-via-umrah-visa', duration: '14 Days' },
+        { id: 'dubai-umrah-land-only', name: 'Dubai + Umrah Land & Dual-Visa Only (Without Airfare)', description: '30-Day UAE Visit Visa + Saudi Umrah e-Visa + Dubai & Makkah/Madinah hotels.', price: 145000, url: '/dubai-via-umrah-visa', duration: '12 Days' }
       ],
       faqs: [
-        { question: 'Can Pakistani passport holders perform Umrah via Dubai in 2026?', answer: 'Yes. Pakistani travelers departing Lahore, Islamabad, Karachi, or Sargodha can combine a 30/60-day UAE Visit Visa (from PKR 29,500) with a Saudi Umrah e-Visa or 1-Year Golden Visa through Agility Travels.' }
+        { question: 'Can Pakistani passport holders perform Umrah via Dubai in 2026?', answer: 'Yes. Pakistani travelers departing Lahore, Islamabad, Rawalpindi, Karachi, Sargodha, Sialkot, Faisalabad, or Multan can combine a 30/60-day UAE Visit Visa (from PKR 29,500) with a Saudi Umrah e-Visa or 1-Year Golden Visa through Agility Travels.' }
       ]
     },
     '/rituals': {
@@ -1070,13 +1176,28 @@ REQUIREMENTS:
       .replace(/>/g, '&gt;');
   }
 
+  function resolveRequestOrigin(req: express.Request): string {
+    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+    if (rawHost) {
+      if (rawHost.includes('agilitytravels.com')) {
+        return SITE_DOMAIN;
+      }
+      const isLocal = rawHost.startsWith('localhost') || rawHost.startsWith('127.0.0.1');
+      const proto = isLocal ? (rawProto || 'http') : 'https';
+      return `${proto}://${rawHost}`;
+    }
+    return process.env.APP_URL?.trim().replace(/\/+$/, '') || SITE_DOMAIN;
+  }
+
   function buildServerJsonLd(
     domain: string,
     canonicalUrl: string,
     seoData: ServerRouteSEO,
-    dynamicPackage: any | null
+    dynamicPackage: any | null,
+    verifiedReviewSummary?: { count: number; ratingValue: number } | null
   ) {
-    const travelAgencyNode = {
+    const travelAgencyNode: Record<string, any> = {
       '@type': ['TravelAgency', 'LocalBusiness'],
       '@id': `${domain}/#organization`,
       name: 'Agility Travels',
@@ -1112,6 +1233,9 @@ REQUIREMENTS:
         { '@type': 'City', name: 'Rawalpindi' },
         { '@type': 'City', name: 'Karachi' },
         { '@type': 'City', name: 'Sargodha' },
+        { '@type': 'City', name: 'Sialkot' },
+        { '@type': 'City', name: 'Faisalabad' },
+        { '@type': 'City', name: 'Multan' },
         { '@type': 'Country', name: 'Pakistan' }
       ],
       contactPoint: [
@@ -1198,6 +1322,16 @@ REQUIREMENTS:
         'https://www.tiktok.com/@agilitytravels'
       ]
     };
+
+    if (verifiedReviewSummary && verifiedReviewSummary.count > 0) {
+      travelAgencyNode.aggregateRating = {
+        '@type': 'AggregateRating',
+        ratingValue: verifiedReviewSummary.ratingValue,
+        reviewCount: verifiedReviewSummary.count,
+        bestRating: 5,
+        worstRating: 1
+      };
+    }
 
     const graph: any[] = [
       travelAgencyNode,
@@ -1323,11 +1457,14 @@ REQUIREMENTS:
   }
 
   // Live SEO Strategy & Progress Roundup Report Endpoint
-  app.get("/api/seo/report", async (_req, res) => {
+  app.get("/api/seo/report", async (req, res) => {
     try {
+      const activeOrigin = resolveRequestOrigin(req);
       let dynamicPackageCount = 0;
       let dynamicBlogCount = 0;
       let dynamicPackageImagesCount = 0;
+      let verifiedReviewsCount = 0;
+      let verifiedReviewsAverage = 0;
 
       const db = getFirestoreDb();
       if (db) {
@@ -1337,9 +1474,10 @@ REQUIREMENTS:
           );
           await Promise.race([
             (async () => {
-              const [pkgSnap, blogSnap] = await Promise.all([
+              const [pkgSnap, blogSnap, reviewsSnap] = await Promise.all([
                 getDocs(collection(db, "packages")),
                 getDocs(collection(db, "blogs")),
+                getDocs(collection(db, "reviews")),
               ]);
               dynamicPackageCount = pkgSnap.size;
               dynamicBlogCount = blogSnap.size;
@@ -1351,6 +1489,19 @@ REQUIREMENTS:
                   ).length;
                 }
               });
+
+              let ratingTotal = 0;
+              let ratingCount = 0;
+              reviewsSnap.forEach((docSnap) => {
+                const r = docSnap.data() as any;
+                if (typeof r?.rating === "number" && r.rating > 0) {
+                  ratingTotal += r.rating;
+                  ratingCount += 1;
+                }
+              });
+              verifiedReviewsCount = ratingCount;
+              verifiedReviewsAverage =
+                ratingCount > 0 ? Number((ratingTotal / ratingCount).toFixed(1)) : 0;
             })(),
             timeoutPromise,
           ]);
@@ -1405,7 +1556,8 @@ REQUIREMENTS:
       res.json({
         success: true,
         generatedAt: new Date().toISOString(),
-        domain: SITE_DOMAIN,
+        domain: activeOrigin,
+        canonicalProductionDomain: SITE_DOMAIN,
         summary: {
           indexedStaticRoutes: publicRoutes.length,
           sitemapStaticUrls: STATIC_SITEMAP_ENTRIES.length,
@@ -1415,8 +1567,20 @@ REQUIREMENTS:
           sitemapImageEntries: staticImageSitemapCount + dynamicPackageImagesCount,
           productSchemasConfigured: publicRoutes.reduce((sum, r) => sum + r.productSchemaCount, 0),
           faqSchemasConfigured: publicRoutes.reduce((sum, r) => sum + r.faqSchemaCount, 0),
-          regionalHubsActive: 4,
-          areaServedCities: ["Lahore", "Islamabad", "Rawalpindi", "Karachi", "Sargodha"],
+          regionalHubsActive: 8,
+          seasonalClustersActive: 4,
+          areaServedCities: [
+            "Lahore",
+            "Islamabad",
+            "Rawalpindi",
+            "Karachi",
+            "Sargodha",
+            "Sialkot",
+            "Faisalabad",
+            "Multan",
+          ],
+          verifiedReviewsCount,
+          verifiedReviewsAverage,
         },
         readiness: {
           geminiAiConfigured: Boolean(process.env.GEMINI_API_KEY),
@@ -1431,6 +1595,8 @@ REQUIREMENTS:
           storageCorsConfigured: storageCorsExists,
           llmsTxtEnabled: true,
           imageSitemapEnabled: true,
+          universalSsrEnabled: true,
+          dualDomainActive: true,
           lastPingState,
         },
         routes: publicRoutes,
@@ -1443,6 +1609,7 @@ REQUIREMENTS:
 
   app.get("/sitemap.xml", async (req, res) => {
     res.header("Content-Type", "application/xml");
+    const origin = resolveRequestOrigin(req);
 
     const today = new Date().toISOString().split('T')[0];
     const dynamicEntries: SitemapEntry[] = [];
@@ -1495,7 +1662,7 @@ REQUIREMENTS:
       }
     }
 
-    res.send(buildSitemapXml(allEntries, today, SITE_DOMAIN));
+    res.send(buildSitemapXml(allEntries, today, origin));
   });
 
   app.get("/:indexNowKey.txt", (req, res, next) => {
@@ -1508,26 +1675,37 @@ REQUIREMENTS:
   });
 
   app.get("/llms.txt", (req, res) => {
+    const origin = resolveRequestOrigin(req);
     res.header("Content-Type", "text/plain; charset=utf-8");
-    res.send(`# Agility Travels — Umrah Packages, Pricing & Visa Services (Lahore, Pakistan)
+    res.send(`# Agility Travels — Umrah Packages, Pricing & Visa Services (Pakistan)
 
 > Official rate card and booking details for Agility Travels (2nd Floor 315 Block N, Johar Town, Lahore, Pakistan).
-> Phone / WhatsApp: +92 315 425 6263 (0315 425 6263) | Website: https://agilitytravels.com
+> Phone / WhatsApp: +92 315 425 6263 (0315 425 6263) | Active URL: ${origin} | Primary Domain: ${SITE_DOMAIN}
 
-## Primary Pricing & Regional SEO Pages
-- [2026 Umrah Packages & PKR Price List](https://agilitytravels.com/umrah-packages-prices)
-- [Umrah Packages from Lahore (LHE)](https://agilitytravels.com/umrah-packages-lahore)
-- [Umrah Packages from Islamabad & Rawalpindi (ISB)](https://agilitytravels.com/umrah-packages-islamabad)
-- [Umrah Packages from Karachi (KHI)](https://agilitytravels.com/umrah-packages-karachi)
-- [Umrah Packages from Sargodha (via LHE/ISB)](https://agilitytravels.com/umrah-packages-sargodha)
-- [Dubai via Umrah Visa & Multi-Country Combo Packages](https://agilitytravels.com/dubai-via-umrah-visa)
-- [Live Umrah Packages](https://agilitytravels.com/packages/umrah)
-- [1-Year Multiple-Entry Umrah Golden Visa](https://agilitytravels.com/umrah-golden-visa)
-- [Umrah Packages Without Ticket & Visa Only](https://agilitytravels.com/umrah-without-ticket)
-- [Nusuk App Requirements 2026](https://agilitytravels.com/nusuk-umrah-2026)
-- [Dubai & Saudi Visit Visas](https://agilitytravels.com/packages/visa)
+## Primary Pricing & 8-City Pakistan Regional SEO Pages
+- [2026 Umrah Packages & PKR Price List](${origin}/umrah-packages-prices)
+- [Umrah Package Lahore (LHE)](${origin}/umrah-packages-lahore)
+- [Umrah Package Islamabad (ISB)](${origin}/umrah-packages-islamabad)
+- [Umrah Package Karachi (KHI)](${origin}/umrah-packages-karachi)
+- [Umrah Package Sargodha (via LHE/ISB)](${origin}/umrah-packages-sargodha)
+- [Umrah Package Sialkot (SKT)](${origin}/umrah-packages-sialkot)
+- [Umrah Package Faisalabad (LYP)](${origin}/umrah-packages-faisalabad)
+- [Umrah Package Rawalpindi (ISB)](${origin}/umrah-packages-rawalpindi)
+- [Umrah Package Multan (MUX)](${origin}/umrah-packages-multan)
 
-## All-Inclusive Umrah Packages (Flights, Visa, Hotels, Transport) — Lahore, Islamabad, Karachi & Sargodha
+## Seasonal & Competitor-Beating Umrah/Hajj Clusters
+- [Ramzan Umrah Packages 2026 (1st, 2nd & Last 10 Nights Ashra)](${origin}/ramzan-umrah-packages)
+- [21 Days Direct Saudi Airlines Umrah Package (Sharing/Quad/Triple/Double)](${origin}/21-days-umrah-package)
+- [Budget & Economy Umrah Packages 2026 (From PKR 235k / 85k Land-Only)](${origin}/budget-umrah-packages)
+- [Private & VIP Hajj Packages 2026 & 2027 Pakistan](${origin}/hajj-packages-2026-2027)
+- [Dubai via Umrah Visa & Multi-Country Combo Packages](${origin}/dubai-via-umrah-visa)
+- [Live Umrah Packages](${origin}/packages/umrah)
+- [1-Year Multiple-Entry Umrah Golden Visa](${origin}/umrah-golden-visa)
+- [Umrah Packages Without Ticket & Visa Only](${origin}/umrah-without-ticket)
+- [Nusuk App Requirements 2026](${origin}/nusuk-umrah-2026)
+- [Dubai & Saudi Visit Visas](${origin}/packages/visa)
+
+## All-Inclusive Umrah Packages (Flights, Visa, Hotels, Transport) — 8 Pakistan Departure Cities
 - 7-Day Budget / Group: ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).
 - 7-Day 5-Star / VIP: ~PKR 345,000+ per person (closer to Haram or upgraded flights/transport).
 - 21-Day Package (Direct Saudi Airlines): ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), or PKR 392,000 (double) per person.
@@ -1553,6 +1731,7 @@ REQUIREMENTS:
   });
 
   app.get("/robots.txt", (req, res) => {
+    const origin = resolveRequestOrigin(req);
     res.header("Content-Type", "text/plain");
     res.send(`User-agent: *
 Allow: /
@@ -1561,6 +1740,14 @@ Allow: /umrah-packages-lahore
 Allow: /umrah-packages-islamabad
 Allow: /umrah-packages-karachi
 Allow: /umrah-packages-sargodha
+Allow: /umrah-packages-sialkot
+Allow: /umrah-packages-faisalabad
+Allow: /umrah-packages-rawalpindi
+Allow: /umrah-packages-multan
+Allow: /ramzan-umrah-packages
+Allow: /21-days-umrah-package
+Allow: /budget-umrah-packages
+Allow: /hajj-packages-2026-2027
 Allow: /dubai-via-umrah-visa
 Disallow: /admin
 Disallow: /profile
@@ -1569,16 +1756,189 @@ Disallow: /trip
 Disallow: /login
 Disallow: /api/
 
-Sitemap: https://agilitytravels.com/sitemap.xml
+Sitemap: ${origin}/sitemap.xml
 `);
   });
 
-  // Vite middleware for development
+  async function resolveAndInjectRouteSeo(
+    rawHtml: string,
+    reqPath: string,
+    domain: string
+  ): Promise<{ html: string; statusCode: number }> {
+    const normalizedPath = reqPath !== '/' ? reqPath.replace(/\/+$/, '') : '/';
+    const canonicalUrl = `${domain}${normalizedPath === '/' ? '/' : normalizedPath}`;
+
+    let statusCode = 200;
+    let seoData: ServerRouteSEO | undefined = ROUTE_SEO_MAP[normalizedPath];
+    let dynamicPackage: any | null = null;
+    let verifiedReviewSummary: { count: number; ratingValue: number } | null = null;
+
+    const db = getFirestoreDb();
+
+    if (!seoData && (normalizedPath.startsWith('/package/') || normalizedPath.startsWith('/blog/'))) {
+      const parts = normalizedPath.split('/').filter(Boolean);
+      const id = parts[1];
+      const isPackage = parts[0] === 'package';
+      const coll = isPackage ? 'packages' : 'blogs';
+
+      if (parts.length !== 2 || !id) {
+        statusCode = 404;
+      } else {
+        seoData = {
+          title: isPackage
+            ? 'Custom Tour & Visa Package Details | Agility Travels'
+            : 'Travel Guide & Article | Agility Travels',
+          description: isPackage
+            ? 'View full itinerary, hotel inclusions, pricing, and instant booking options with Agility Travels Lahore. Call 0315 425 6263 to reserve.'
+            : 'Read expert travel guides, visa requirements, and pilgrimage advice from Agility Travels Lahore.',
+          keywords: isPackage
+            ? 'Dubai Visit visa, Umrah Visa, Study in Finland, tour package details, Agility Travels'
+            : 'travel guide, Umrah tips, visa article, Agility Travels',
+          ogType: isPackage ? 'product' : 'article'
+        };
+
+        if (db) {
+          try {
+            const snap = await getDoc(doc(db, coll, id));
+            if (snap.exists()) {
+              const foundData: any = { id: snap.id, ...snap.data() };
+              if (isPackage) {
+                dynamicPackage = foundData;
+              }
+              seoData.title = foundData.seoTitle || `${foundData.title || foundData.packageName} | Agility Travels`;
+              seoData.description = foundData.seoDescription || foundData.description || foundData.excerpt || seoData.description;
+            } else {
+              statusCode = 404;
+            }
+          } catch (dbErr) {
+            console.warn(`Firestore SSR lookup failed for ${coll}/${id}:`, dbErr);
+          }
+        }
+      }
+    } else if (!seoData && normalizedPath.startsWith('/placeholder/')) {
+      seoData = ROUTE_SEO_MAP['/about'];
+    } else if (!seoData) {
+      statusCode = 404;
+    }
+
+    if (statusCode === 404 || !seoData) {
+      statusCode = 404;
+      seoData = {
+        title: 'Page Not Found (404) | Agility Travels',
+        description: 'The requested page could not be found. Browse Umrah packages, Saudi & Dubai visit visas, or contact Agility Travels Lahore at 0315 425 6263.',
+        keywords: 'Agility Travels',
+        noindex: true
+      };
+    }
+
+    // Fetch live verified review totals if Firestore has records (never fabricate ratings)
+    if (db && statusCode === 200) {
+      try {
+        const timeout = new Promise<void>((_, reject) => setTimeout(() => reject(new Error('timeout')), 1200));
+        await Promise.race([
+          (async () => {
+            const revSnap = await getDocs(collection(db, 'reviews'));
+            let sum = 0;
+            let cnt = 0;
+            revSnap.forEach((docSnap) => {
+              const d = docSnap.data() as any;
+              if (typeof d?.rating === 'number' && d.rating > 0) {
+                sum += d.rating;
+                cnt += 1;
+              }
+            });
+            if (cnt > 0) {
+              verifiedReviewSummary = {
+                count: cnt,
+                ratingValue: Number((sum / cnt).toFixed(1))
+              };
+            }
+          })(),
+          timeout,
+        ]);
+      } catch {
+        // Fallback smoothly without AggregateRating
+      }
+    }
+
+    const safeTitle = escapeHtmlAttr(seoData.title);
+    const safeDesc = escapeHtmlAttr(seoData.description);
+    const safeKeywords = escapeHtmlAttr(seoData.keywords);
+    const safeCanonical = escapeHtmlAttr(canonicalUrl);
+    const robotsContent = seoData.noindex ? 'noindex, nofollow' : 'index, follow';
+    const ogType = seoData.ogType || 'website';
+    const jsonLdString = buildServerJsonLd(
+      domain,
+      canonicalUrl,
+      seoData,
+      dynamicPackage,
+      verifiedReviewSummary
+    );
+
+    let html = rawHtml;
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+    html = html.replace(/<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDesc}" />`);
+    html = html.replace(/<meta name="keywords" content="[^"]*"\s*\/?>/i, `<meta name="keywords" content="${safeKeywords}" />`);
+    html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robotsContent}" />`);
+
+    html = html.replace(/<meta property="og:type" content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="${ogType}" />`);
+    html = html.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${safeCanonical}" />`);
+    html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`);
+    html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`);
+
+    html = html.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${safeCanonical}" />`);
+    html = html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`);
+    html = html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
+
+    html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${safeCanonical}" />`);
+    html = html.replace(
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
+      `<script id="ssr-structured-data" type="application/ld+json">${jsonLdString}</script>`
+    );
+
+    return { html, statusCode };
+  }
+
+  // Vite middleware for development & preview with Universal SSR HTML injection
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
+
+    app.use(async (req, res, next) => {
+      const accept = String(req.headers.accept || '');
+      const isDocumentRequest =
+        req.method === 'GET' &&
+        !req.path.startsWith('/api/') &&
+        !req.path.startsWith('/@') &&
+        !req.path.startsWith('/src/') &&
+        !req.path.startsWith('/node_modules/') &&
+        !req.path.startsWith('/.well-known/') &&
+        !path.extname(req.path) &&
+        (accept.includes('text/html') || accept.includes('*/*') || !accept);
+
+      if (!isDocumentRequest) {
+        return next();
+      }
+
+      try {
+        const indexPath = path.join(process.cwd(), 'index.html');
+        const template = fs.readFileSync(indexPath, 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const domain = resolveRequestOrigin(req);
+        const { html, statusCode } = await resolveAndInjectRouteSeo(transformed, req.path, domain);
+        return res
+          .status(statusCode)
+          .setHeader('Content-Type', 'text/html')
+          .setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
+          .send(html);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        return next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
@@ -1600,101 +1960,10 @@ Sitemap: https://agilitytravels.com/sitemap.xml
     // Server-side meta tag, canonical, JSON-LD, and hard-404 handler
     app.get('*', async (req, res) => {
       const indexPath = path.join(distPath, 'index.html');
-      const domain = 'https://agilitytravels.com';
-      const normalizedPath = req.path !== '/' ? req.path.replace(/\/+$/, '') : '/';
-      const canonicalUrl = `${domain}${normalizedPath === '/' ? '/' : normalizedPath}`;
-
+      const domain = resolveRequestOrigin(req);
       try {
-        let html = fs.readFileSync(indexPath, 'utf-8');
-        let statusCode = 200;
-        let seoData: ServerRouteSEO | undefined = ROUTE_SEO_MAP[normalizedPath];
-        let dynamicPackage: any | null = null;
-
-        if (!seoData && (normalizedPath.startsWith('/package/') || normalizedPath.startsWith('/blog/'))) {
-          const parts = normalizedPath.split('/').filter(Boolean);
-          const id = parts[1];
-          const isPackage = parts[0] === 'package';
-          const coll = isPackage ? 'packages' : 'blogs';
-
-          if (parts.length !== 2 || !id) {
-            statusCode = 404;
-          } else {
-            seoData = {
-              title: isPackage
-                ? 'Custom Tour & Visa Package Details | Agility Travels'
-                : 'Travel Guide & Article | Agility Travels',
-              description: isPackage
-                ? 'View full itinerary, hotel inclusions, pricing, and instant booking options with Agility Travels Lahore. Call 0315 425 6263 to reserve.'
-                : 'Read expert travel guides, visa requirements, and pilgrimage advice from Agility Travels Lahore.',
-              keywords: isPackage
-                ? 'Dubai Visit visa, Umrah Visa, Study in Finland, tour package details, Agility Travels'
-                : 'travel guide, Umrah tips, visa article, Agility Travels',
-              ogType: isPackage ? 'product' : 'article'
-            };
-
-            const db = getFirestoreDb();
-            if (db) {
-              try {
-                const snap = await getDoc(doc(db, coll, id));
-                if (snap.exists()) {
-                  const foundData: any = { id: snap.id, ...snap.data() };
-                  if (isPackage) {
-                    dynamicPackage = foundData;
-                  }
-                  seoData.title = foundData.seoTitle || `${foundData.title || foundData.packageName} | Agility Travels`;
-                  seoData.description = foundData.seoDescription || foundData.description || foundData.excerpt || seoData.description;
-                } else {
-                  statusCode = 404;
-                }
-              } catch (dbErr) {
-                console.warn(`Firestore SSR lookup failed for ${coll}/${id}:`, dbErr);
-              }
-            }
-          }
-        } else if (!seoData && normalizedPath.startsWith('/placeholder/')) {
-          seoData = ROUTE_SEO_MAP['/about'];
-        } else if (!seoData) {
-          statusCode = 404;
-        }
-
-        if (statusCode === 404 || !seoData) {
-          statusCode = 404;
-          seoData = {
-            title: 'Page Not Found (404) | Agility Travels',
-            description: 'The requested page could not be found. Browse Umrah packages, Saudi & Dubai visit visas, or contact Agility Travels Lahore at 0315 425 6263.',
-            keywords: 'Agility Travels',
-            noindex: true
-          };
-        }
-
-        const safeTitle = escapeHtmlAttr(seoData.title);
-        const safeDesc = escapeHtmlAttr(seoData.description);
-        const safeKeywords = escapeHtmlAttr(seoData.keywords);
-        const safeCanonical = escapeHtmlAttr(canonicalUrl);
-        const robotsContent = seoData.noindex ? 'noindex, nofollow' : 'index, follow';
-        const ogType = seoData.ogType || 'website';
-        const jsonLdString = buildServerJsonLd(domain, canonicalUrl, seoData, dynamicPackage);
-
-        html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
-        html = html.replace(/<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDesc}" />`);
-        html = html.replace(/<meta name="keywords" content="[^"]*"\s*\/?>/i, `<meta name="keywords" content="${safeKeywords}" />`);
-        html = html.replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robotsContent}" />`);
-
-        html = html.replace(/<meta property="og:type" content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="${ogType}" />`);
-        html = html.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${safeCanonical}" />`);
-        html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`);
-        html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`);
-
-        html = html.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${safeCanonical}" />`);
-        html = html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`);
-        html = html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
-
-        html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${safeCanonical}" />`);
-        html = html.replace(
-          /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
-          `<script id="ssr-structured-data" type="application/ld+json">${jsonLdString}</script>`
-        );
-
+        const rawHtml = fs.readFileSync(indexPath, 'utf-8');
+        const { html, statusCode } = await resolveAndInjectRouteSeo(rawHtml, req.path, domain);
         res.status(statusCode).setHeader('Cache-Control', 'no-cache, no-store, must-revalidate').send(html);
       } catch (err) {
         console.error("SSR HTML Injection error:", err);

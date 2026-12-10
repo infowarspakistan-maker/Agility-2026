@@ -5,10 +5,18 @@ import { useToast } from './layout/ToastContext';
 import SEOStrategyReport from './SEOStrategyReport';
 
 const KEYWORD_PRESETS = [
-  { label: 'Umrah Packages Lahore 2026', topic: '2026 All-Inclusive Umrah Packages from Lahore (LHE) with Direct Saudi Airlines', type: 'Service' },
-  { label: 'Umrah Packages Islamabad', topic: 'Umrah Packages from Islamabad & Rawalpindi (ISB) 2026 PKR Prices', type: 'Service' },
-  { label: 'Umrah Packages Karachi', topic: '2026 Cheap & 5-Star Umrah Packages from Karachi (KHI) Direct Flights', type: 'Service' },
-  { label: 'Umrah Packages Sargodha', topic: 'Family Umrah Packages from Sargodha via Lahore & Islamabad Airports', type: 'Service' },
+  { label: 'Umrah Package Lahore', topic: '2026 Umrah Package Lahore (LHE) with Direct Saudi Airlines', type: 'Service' },
+  { label: 'Umrah Package Islamabad', topic: 'Umrah Package Islamabad & Rawalpindi (ISB) 2026 PKR Prices', type: 'Service' },
+  { label: 'Umrah Package Karachi', topic: '2026 Cheap & 5-Star Umrah Package Karachi (KHI) Direct Flights', type: 'Service' },
+  { label: 'Umrah Package Sargodha', topic: 'Family Umrah Package Sargodha via Lahore & Islamabad Airports', type: 'Service' },
+  { label: 'Umrah Package Sialkot', topic: '2026 Umrah Package Sialkot (SKT) & M-11 LHE Departures', type: 'Service' },
+  { label: 'Umrah Package Faisalabad', topic: 'Umrah Package Faisalabad (LYP) Budget & Family PKR Deals', type: 'Service' },
+  { label: 'Umrah Package Rawalpindi', topic: 'Umrah Package Rawalpindi Saddar Chaklala Direct ISB Flights', type: 'Service' },
+  { label: 'Umrah Package Multan', topic: 'Umrah Package Multan (MUX) Direct Flights South Punjab 2026', type: 'Service' },
+  { label: 'Ramzan Umrah Packages', topic: 'Ramzan Umrah Packages 2026 Pakistan (1st, 2nd & Last 10 Nights Ashra)', type: 'Category' },
+  { label: '21 Days Umrah Package', topic: '21 Days Direct Saudi Airlines Umrah Package PKR Sharing Quad Triple Double', type: 'Product' },
+  { label: 'Budget Umrah Package', topic: 'Budget & Cheap Economy Umrah Packages 2026 Pakistan PKR 235k', type: 'Category' },
+  { label: 'Hajj Packages 2026-2027', topic: 'Private & VIP Hajj Packages 2026 and 2027 Pakistan Maktab A B', type: 'Service' },
   { label: 'Dubai via Umrah Visa', topic: 'Dubai via Umrah Visa & UAE Stopover Umrah Combo Packages Pakistan 2026', type: 'Category' },
 ];
 
@@ -92,7 +100,12 @@ export default function SEOContentGenerator() {
 
         <button
           type="button"
-          onClick={() => copyToClipboard('https://agilitytravels.com/sitemap.xml', 'sitemap')}
+          onClick={() =>
+            copyToClipboard(
+              `${typeof window !== 'undefined' ? window.location.origin : 'https://agilitytravels.com'}/sitemap.xml`,
+              'sitemap'
+            )
+          }
           className="neu-btn px-4 py-2.5 rounded-xl text-xs font-bold text-[#111827] inline-flex items-center gap-2 w-fit whitespace-nowrap shrink-0 cursor-pointer"
         >
           {copied === 'sitemap' ? <Check size={14} className="text-[#059669]" /> : <Copy size={14} className="text-[#EA580C]" />}

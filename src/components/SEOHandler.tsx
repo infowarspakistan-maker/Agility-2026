@@ -156,32 +156,80 @@ const ROUTE_SEO_MAP: Record<string, RouteSEO> = {
     ogType: 'product'
   },
   '/umrah-packages-lahore': {
-    title: 'Umrah Packages From Lahore 2026 (PKR Rates) | Agility Travels',
-    description: 'Book 2026 All-Inclusive & Land-Only Umrah packages from Lahore (LHE). 7-day budget PKR 235k-265k, 5-star VIP PKR 345k+, 21-day Direct Saudia PKR 308k-392k. Johar Town HQ.',
-    keywords: 'Umrah packages Lahore 2026, Umrah packages from Lahore, cheap Umrah packages Lahore, 21 day Umrah package Lahore Saudi Airlines, Johar Town Umrah agency',
+    title: 'Umrah Package Lahore | 2026 Umrah Packages Lahore',
+    description: 'Book 2026 Umrah Package Lahore (LHE) & Umrah Packages Lahore with direct Saudi Airlines, Johar Town HQ visa filing & PKR rates from 235k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Lahore, Umrah Packages Lahore, Umrah packages from Lahore 2026, 21 day Umrah package Lahore Saudi Airlines, Johar Town Umrah agency',
     ogType: 'product'
   },
   '/umrah-packages-islamabad': {
-    title: 'Umrah Packages From Islamabad 2026 (Direct ISB) | Agility Travels',
-    description: 'Transparent 2026 Umrah packages from Islamabad & Rawalpindi (ISB) with direct Saudi Airlines & PIA flights, 5-star Haram hotels, and Land-Only packages from PKR 85,000.',
-    keywords: 'Umrah packages Islamabad 2026, Umrah packages from Islamabad, Umrah travel agency Islamabad Rawalpindi, direct ISB Umrah flights, 5 star Umrah Islamabad',
+    title: 'Umrah Package Islamabad | 2026 Umrah Packages ISB',
+    description: 'Compare 2026 Umrah Package Islamabad & Rawalpindi (ISB) with direct Saudia/PIA flights, Ramzan Ashra & 21-day packages from PKR 235k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Islamabad, Umrah Packages Islamabad, Umrah packages from Islamabad 2026, direct ISB Umrah flights, Umrah agency Islamabad',
     ogType: 'product'
   },
   '/umrah-packages-karachi': {
-    title: 'Umrah Packages From Karachi 2026 (Direct KHI) | Agility Travels',
-    description: 'Compare 2026 Umrah packages from Karachi (KHI) with 4-hour direct Jeddah flights, 7-day budget PKR 235k-265k, 21-day Direct Saudia PKR 308k-392k & Land-Only from PKR 85k.',
-    keywords: 'Umrah packages Karachi 2026, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, 21 day Umrah Karachi, Land only Umrah Karachi',
+    title: 'Umrah Package Karachi | 2026 Umrah Packages KHI',
+    description: 'Explore 2026 Umrah Package Karachi (KHI) with 4-hour direct Jeddah flights, budget PKR 235k, 21-day Saudia & Land-Only deals from PKR 85k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Karachi, Umrah Packages Karachi, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, Land only Umrah Karachi',
     ogType: 'product'
   },
   '/umrah-packages-sargodha': {
-    title: 'Umrah Packages From Sargodha 2026 (LHE & ISB) | Agility Travels',
-    description: 'Book 2026 family Umrah packages from Sargodha with M-2 airport transfers to Lahore (LHE) & Islamabad (ISB), online document filing & wholesale PKR rates from PKR 85k–235k.',
-    keywords: 'Umrah packages Sargodha 2026, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
+    title: 'Umrah Package Sargodha | 2026 Umrah Packages PKR',
+    description: 'Book 2026 family Umrah Package Sargodha with M-2 transfers to Lahore & Islamabad, Ramzan Ashra & 21-day deals from PKR 235k & Land-Only PKR 85k. 0315 425 6263.',
+    keywords: 'Umrah Package Sargodha, Umrah Packages Sargodha, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
+    ogType: 'product'
+  },
+  '/umrah-packages-sialkot': {
+    title: 'Umrah Package Sialkot | 2026 Umrah Packages SKT',
+    description: 'Book 2026 Umrah Package Sialkot (SKT) & Gujranwala flights, BRN hotels, 21-day direct packages & Land-Only deals from PKR 85k–235k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Sialkot, Umrah Packages Sialkot, Sialkot airport Umrah flights, Gujranwala Umrah packages 2026, Sialkot travel agency Umrah',
+    ogType: 'product'
+  },
+  '/umrah-packages-faisalabad': {
+    title: 'Umrah Package Faisalabad | 2026 Umrah Packages LYP',
+    description: 'Compare 2026 Umrah Package Faisalabad (LYP) & M-4 Lahore/ISB departures, budget 7-day, 21-day Saudia & Ramzan Ashra tiers from PKR 235k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Faisalabad, Umrah Packages Faisalabad, Faisalabad LYP Umrah flights, budget Umrah Faisalabad 2026, family Umrah Faisalabad',
+    ogType: 'product'
+  },
+  '/umrah-packages-rawalpindi': {
+    title: 'Umrah Package Rawalpindi | 2026 Umrah Packages ISB',
+    description: 'Reserve 2026 Umrah Package Rawalpindi (Saddar, Chaklala, Bahria) via ISB direct flights, 5-star Haram hotels & wholesale PKR rates from 235k. 0315 425 6263.',
+    keywords: 'Umrah Package Rawalpindi, Umrah Packages Rawalpindi, Rawalpindi Umrah travel agency, Saddar Chaklala Umrah packages, ISB Umrah deals 2026',
+    ogType: 'product'
+  },
+  '/umrah-packages-multan': {
+    title: 'Umrah Package Multan | 2026 Umrah Packages MUX',
+    description: 'Book 2026 Umrah Package Multan (MUX) direct flights for South Punjab families, budget PKR 235k, 21-day packages & Land-Only from PKR 85k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Multan, Umrah Packages Multan, Multan MUX direct Umrah flights, South Punjab Umrah packages 2026, Bahawalpur Umrah packages',
+    ogType: 'product'
+  },
+  '/ramzan-umrah-packages': {
+    title: 'Ramzan Umrah Packages 2026 | Ashra PKR Rates',
+    description: 'Compare 1st, 2nd & Last 10 Nights (3rd Ashra) Ramzan Umrah packages 2026 from Lahore, Islamabad, Karachi & across Pakistan with BRN hotels. 0315 425 6263.',
+    keywords: 'Ramzan Umrah Package, Ramzan Umrah Packages 2026 Pakistan, Last 10 Nights Ashra Umrah Lahore Islamabad, Shaban Ramzan Umrah PKR price',
+    ogType: 'product'
+  },
+  '/21-days-umrah-package': {
+    title: '21 Days Umrah Package 2026 | Direct Saudia PKR',
+    description: 'Book 21 Days Umrah Package 2026 on Direct Saudi Airlines from Pakistan: Sharing PKR 308k, Quad 318k, Triple 342k & Double 392k per person. Call 0315 425 6263.',
+    keywords: '21 Days Umrah Package, 21 Days Umrah Packages Pakistan, 21 day Direct Saudi Airlines Umrah price 2026, Sharing Quad Triple Double Umrah PKR',
+    ogType: 'product'
+  },
+  '/budget-umrah-packages': {
+    title: 'Budget Umrah Packages 2026 | Economy PKR Deals',
+    description: 'Explore cheap & Budget Umrah Packages 2026 across Pakistan from PKR 235,000–265,000 All-Inclusive or Land & Visa Only from PKR 85,000. Call 0315 425 6263.',
+    keywords: 'Budget Umrah Package, Cheap Umrah Packages Pakistan 2026, Economy Umrah Package Lahore Karachi Islamabad, 7 day Budget Umrah PKR',
+    ogType: 'product'
+  },
+  '/hajj-packages-2026-2027': {
+    title: 'Hajj Packages 2026 & 2027 Pakistan | Agility Travels',
+    description: 'Compare Private & VIP Hajj Packages 2026–2027 from Lahore, Islamabad & Karachi with MORA-aligned guidance, Mina/Arafat camps & early pre-booking. 0315 425 6263.',
+    keywords: 'Hajj Packages 2026, Hajj Packages 2027 Pakistan, Private Hajj Package Karachi Lahore Islamabad, VIP Hajj 2026 Maktab A B',
     ogType: 'product'
   },
   '/dubai-via-umrah-visa': {
     title: 'Dubai via Umrah Visa & Combo Packages 2026 | Agility Travels',
-    description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha). Compare 30/60-day UAE Visit Visa, 96-hour stopover & Saudi Umrah e-Visa combos from PKR 325,000.',
+    description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha, Sialkot, Faisalabad, Rawalpindi, Multan). Dual-visa combos from PKR 325,000.',
     keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai from Lahore Islamabad Karachi, UAE visit visa and Umrah combo 2026, 96 hour Dubai transit Umrah visa',
     ogType: 'product'
   },
@@ -230,7 +278,10 @@ export default function SEOHandler() {
       };
     }
 
-    const currentDomain = 'https://agilitytravels.com';
+    const currentDomain =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://agilitytravels.com';
     const normalizedPath = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/';
     const canonicalUrl = `${currentDomain}${normalizedPath}`;
 
@@ -319,6 +370,9 @@ export default function SEOHandler() {
             { '@type': 'City', 'name': 'Rawalpindi' },
             { '@type': 'City', 'name': 'Karachi' },
             { '@type': 'City', 'name': 'Sargodha' },
+            { '@type': 'City', 'name': 'Sialkot' },
+            { '@type': 'City', 'name': 'Faisalabad' },
+            { '@type': 'City', 'name': 'Multan' },
             { '@type': 'Country', 'name': 'Pakistan' }
           ],
           'contactPoint': {

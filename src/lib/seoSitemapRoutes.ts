@@ -81,7 +81,95 @@ export const STATIC_SITEMAP_ENTRIES: SitemapEntry[] = [
     images: [
       {
         loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Packages from Sargodha — LHE & ISB Airport Transfers & Family PKR Deals',
+        title: '2026 Umrah Package Sargodha & Family Umrah Deals — LHE & ISB Airport Transfers',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-sialkot',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Package Sialkot (SKT) & Gujranwala Direct & 1-Stop Umrah Packages',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-faisalabad',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Package Faisalabad (LYP) — M-4 LHE/ISB Transfers & PKR Family Deals',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-rawalpindi',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Package Rawalpindi (ISB) — Saddar, Chaklala & Bahria Direct Flights',
+      },
+    ],
+  },
+  {
+    path: '/umrah-packages-multan',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: '2026 Umrah Package Multan (MUX) — South Punjab Direct Jeddah & Madinah Flights',
+      },
+    ],
+  },
+  {
+    path: '/ramzan-umrah-packages',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: 'Ramzan Umrah Packages 2026 — 1st, 2nd & Last 10 Nights Ashra Packages Pakistan',
+      },
+    ],
+  },
+  {
+    path: '/21-days-umrah-package',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
+        title: '21 Days Direct Saudi Airlines Umrah Package 2026 — Sharing, Quad, Triple & Double PKR Rates',
+      },
+    ],
+  },
+  {
+    path: '/budget-umrah-packages',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
+        title: 'Budget & Cheap Economy Umrah Packages 2026 Pakistan — PKR 235k All-Inclusive & 85k Land-Only',
+      },
+    ],
+  },
+  {
+    path: '/hajj-packages-2026-2027',
+    changefreq: 'daily',
+    priority: '0.95',
+    images: [
+      {
+        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+        title: 'Private & VIP Hajj Packages 2026 & 2027 Pakistan — MORA & Maktab A/B Consultation',
       },
     ],
   },
@@ -92,11 +180,11 @@ export const STATIC_SITEMAP_ENTRIES: SitemapEntry[] = [
     images: [
       {
         loc: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop',
-        title: 'Dubai via Umrah Visa & 2026 Multi-Country Combo Packages from Lahore, Islamabad, Karachi & Sargodha',
+        title: 'Dubai via Umrah Visa & 2026 Multi-Country Combo Packages from 8 Pakistan Cities',
       },
     ],
   },
-  { path: '/packages/haj', changefreq: 'weekly', priority: '0.8' },
+  { path: '/packages/haj', changefreq: 'weekly', priority: '0.85' },
   { path: '/packages/visa', changefreq: 'daily', priority: '0.9' },
   { path: '/visa-application', changefreq: 'daily', priority: '0.9' },
   { path: '/umrah-golden-visa', changefreq: 'weekly', priority: '0.9' },

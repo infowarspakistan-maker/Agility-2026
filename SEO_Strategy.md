@@ -1,68 +1,46 @@
-# Agility Travels — 2026 SEO Strategy & Progress Roundup
+# Agility Travels — 2026 SEO Strategy, Competitor Reverse-Engineering & Progress Roundup
 
-This document summarizes the completed technical, regional, pricing, AI-crawler, and visual SEO implementation for **Agility Travels** (`https://agilitytravels.com`).
+This document summarizes the completed 8-city regional architecture, 4 seasonal clusters, competitor reverse-engineering blueprint, dual-domain Universal SSR system, and organized Firebase Storage visual SEO for **Agility Travels** (`https://agilitytravels.com` & preview `.run.app` origins).
 
 ---
 
-## 1. Core Pillar Keywords & Competitive Positioning
+## 1. Core Pillar Keywords & 8-City Pakistan Architecture
 
 ### Primary Pillars
-1. **Umrah Packages across Key Pakistan Hubs**: `Umrah packages Lahore`, `Umrah packages Islamabad`, `Umrah packages Karachi`, `Umrah packages Sargodha`.
-2. **Dubai via Umrah Visa & Multi-Country Combos**: `Dubai via Umrah visa Pakistan`, `UAE Visit Visa and Umrah combo 2026`, `96 hour Dubai transit Umrah visa`.
-
-### Implemented Pillar & Regional Routes
-- `/umrah-packages-prices` — 2026 Transparent PKR Price Matrix (All-Inclusive & Land-Only tiers) + Tier Iconography + `Product` & `FAQPage` JSON-LD.
-- `/umrah-packages-lahore` — Direct Lahore (`LHE`) departures, Johar Town HQ local entity trust, wholesale PKR tables.
-- `/umrah-packages-islamabad` — Islamabad & Rawalpindi (`ISB`) direct Saudia & PIA flights, family hotel tiers.
-- `/umrah-packages-karachi` — Karachi (`KHI`) 4-hour direct Jeddah departures & Land-Only breakdowns.
-- `/umrah-packages-sargodha` — Sargodha regional feeder page comparing M-2 transfers via Lahore (`LHE`) & Islamabad (`ISB`).
-- `/dubai-via-umrah-visa` — Dual-visa & UAE stopover Umrah itineraries (`PKR 145,000` Land-Only dual-visa up to `PKR 445,000` 14-Day VIP Combo).
-- Supporting High-Intent Silos: `/packages/umrah`, `/packages/visa`, `/visa-application`, `/umrah-golden-visa`, `/umrah-without-ticket`, `/nusuk-umrah-2026`, `/umrah-suspension-2026`, `/packages/study-abroad`, `/packages/expo`, `/packages/domestic-group`.
-
----
-
-## 2. Transparent 2026 PKR Rate Architecture (SEO & AI Search)
-
-Exposed via `/umrah-packages-prices`, Schema.org `Product` + `Offer` graphs, and `/llms.txt`:
-
-- **All-Inclusive (Flights, Visa, Hotels, Transport)**:
-  - 7-Day Budget / Group: ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).
-  - 7-Day 5-Star / VIP: ~PKR 345,000+ per person (near-Haram properties or upgraded flights/transport).
-  - 21-Day Direct Saudi Airlines: ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), PKR 392,000 (double) per person.
-  - 15-Day Luxury / Double Room: Up to PKR 610,000+ depending on hotel tier and airline.
-- **Land & Visa Only (Without Airfare)**:
-  - 7 Days: Starting around PKR 85,000 per person.
-  - 14 Days: Starting around PKR 140,000 per person.
-  - 21 Days: Starting around PKR 195,000 per person.
-  - 25 Days: Starting around PKR 230,000 per person.
+1. **Umrah Package & Packages across 8 Pakistan Cities**:
+   - `/umrah-packages-lahore` (`Umrah Package Lahore` / `Umrah Packages Lahore`, LHE Direct)
+   - `/umrah-packages-islamabad` (`Umrah Package Islamabad` / `Umrah Packages Islamabad`, ISB Direct)
+   - `/umrah-packages-karachi` (`Umrah Package Karachi` / `Umrah Packages Karachi`, KHI 4-Hr Direct)
+   - `/umrah-packages-sargodha` (`Umrah Package Sargodha` / `Umrah Packages Sargodha`, M-2 LHE/ISB Feeder)
+   - `/umrah-packages-sialkot` (`Umrah Package Sialkot` / `Umrah Packages Sialkot`, SKT & M-11 LHE Link)
+   - `/umrah-packages-faisalabad` (`Umrah Package Faisalabad` / `Umrah Packages Faisalabad`, LYP & M-3 Express)
+   - `/umrah-packages-rawalpindi` (`Umrah Package Rawalpindi` / `Umrah Packages Rawalpindi`, Saddar/Chaklala/Bahria ISB)
+   - `/umrah-packages-multan` (`Umrah Package Multan` / `Umrah Packages Multan`, MUX Direct South Punjab)
+2. **4 Competitor-Beating Seasonal & Package Clusters**:
+   - `/ramzan-umrah-packages` — 1st, 2nd & Last 10 Nights (3rd Ashra) Ramzan Umrah Packages 2026
+   - `/21-days-umrah-package` — 21 Days Direct Saudi Airlines (Sharing 308k, Quad 318k, Triple 342k, Double 392k)
+   - `/budget-umrah-packages` — Economy PKR 235k–265k All-Inclusive & PKR 85k+ Land-Only
+   - `/hajj-packages-2026-2027` — Private Maktab A/B & Short Executive VIP Hajj Registration
+3. **Dubai via Umrah Visa & Dual-Visa Combos**:
+   - `/dubai-via-umrah-visa` — 30/60-day UAE Visit Visa + Saudi Umrah e-Visa combos (`PKR 145k` Land-Only up to `PKR 445k` VIP).
 
 ---
 
-## 3. Technical SEO, SSR Schema & AI Answer Engines
+## 2. 7-Competitor Reverse-Engineering Matrix
 
-- **Server-Side Meta & Canonical Injection (`/server.ts`)**: Production Express handler injects per-route `<title>`, `<meta name="description">`, `<meta name="keywords">`, OpenGraph, Twitter Cards, canonical URLs, hard HTTP 404 responses for unknown paths, and `<script id="ssr-structured-data" type="application/ld+json">`.
-- **Schema.org `@graph`**: `TravelAgency` & `LocalBusiness` (`areaServed`: Lahore, Islamabad, Rawalpindi, Karachi, Sargodha, Pakistan), `OfferCatalog`, `Product`, `TouristTrip`, `FAQPage`, `ImageObject`, and `BreadcrumbList`.
-- **Google Image Sitemap (`/sitemap.xml`)**: Generates dynamic + static XML entries with `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"`.
-- **AI Crawler Rate Card (`/llms.txt`) & `robots.txt`**: Publishes structured rate data and priority silo URLs directly for AI search engines while blocking private dashboard routes (`/admin`, `/profile`, `/wallet`, `/trip`, `/login`, `/api/`).
-- **Live Admin SEO Audit & AI Generator (`/admin` -> Intelligence & Sync -> SEO Report & AI)**: Backed by `GET /api/seo/report` and `POST /api/ai/seo-generate` (`gemini-4-hydrogen`).
-
----
-
-## 4. Visual SEO & Organized Firebase Storage (`/agility`)
-
-- **Bucket Root**: `gs://studio-5367437135-24ac6.firebasestorage.app/agility` (Admin access: `almalikaewan@gmail.com`).
-- **Directory Structure**:
-  - `agility/images/{pillar}/{city}/...` — Public CDN imagery categorized by keyword pillar and city.
-  - `agility/website-uploads/{section}/...` — Package galleries, homepage sliders, blog/news graphics, university covers.
-  - `agility/clients/{client-name-uid}/documents/...` — Private client visa & passport vaults with UID isolation enforced in `/storage.rules`.
-- **Automated Upload Sanitization & SEO Alt-Text (`/src/lib/storageSeo.ts`, `/src/lib/documentUploadHelper.ts`)**:
-  - `sanitizeDocumentFileName` & `generateDocumentSeoAltText` normalize camera filenames into lowercase SEO slugs and attach location + package-type alt-text metadata across client uploads and site media.
-- **Full-Site Alt-Text Audit**: Applied descriptive regional and pillar alt text across `PackageCard`, `TierIconBadge`, `Home`, `Blog`, `BlogPost`, `News`, and mobile views.
+1. **Rehman Travels (Islamabad, 4.7★, 2.4K reviews)** -> Countered on `/ramzan-umrah-packages` & `/umrah-packages-islamabad` with live 3-Ashra PKR pricing & digital BRN lock.
+2. **Best Umrah Packages / Mr. Shoaib (Islamabad, 4.6★)** -> Countered on `/umrah-packages-islamabad` & `/umrah-packages-rawalpindi` with transparent online calculators & portal intake.
+3. **Al-Murtaza Hajj & Perfect Umrah Pakistan (Lahore, 4.8★)** -> Countered via 8-city silos, `/dubai-via-umrah-visa`, and `/llms.txt` structured rate card.
+4. **Arqem Hajj & Umrah Services (Lahore, 4.6★)** -> Countered on `/budget-umrah-packages` & `/umrah-packages-prices` with open PKR 235k Budget + PKR 85k Land-Only breakdowns.
+5. **Tawaf Global Services (Johar Town, 4.7★)** -> Countered on `/21-days-umrah-package` & `/umrah-packages-lahore` with interactive Sharing/Quad/Triple/Double pricing.
+6. **Al-Khair Hajj & Umrah (Karachi, 4.4★)** -> Countered on `/umrah-packages-karachi` & `/hajj-packages-2026-2027` with 4-hr KHI–JED tables & live `/visa-status`.
+7. **Hejaz-e-Moqaddus Travels (Karachi, 4.6★)** -> Countered on `/hajj-packages-2026-2027` with Maktab A/B camp comparison & encrypted document vault.
 
 ---
 
-## 5. External Operations Checklist
+## 3. Dual-Domain Universal SSR & Local Pack Execution
 
-1. Verify property ownership for `https://agilitytravels.com/` in **Google Search Console** and ensure any configured `GSC_SERVICE_ACCOUNT_JSON` service account has Owner/Full User permissions before running `npm run seo:ping`.
-2. Deploy `/storage.rules` and `/storage-cors.json` to bucket `gs://studio-5367437135-24ac6.firebasestorage.app` via Firebase CLI / Google Cloud Console.
-3. Optionally configure `BING_WEBMASTER_API_KEY` and `INDEXNOW_KEY` environment secrets for automated Bing/Yandex index notifications.
+- **Universal SSR (`/server.ts`)**: `resolveRequestOrigin(req)` and `resolveAndInjectRouteSeo(...)` run in BOTH Vite dev/preview (`.run.app`) and production Express (`agilitytravels.com`), returning route-specific `<title>`, `<meta description>`, self-canonicals, `Product` + `FAQPage` + `TravelAgency` JSON-LD, and matching `/sitemap.xml`, `/llms.txt`, and `/robots.txt`.
+- **Verified Reviews Schema**: Dynamically computes real Firestore `reviews` averages when > 0 verified reviews exist (never fabricated).
+- **Local Pack & Review Velocity Kit (`/admin` -> Intelligence & Sync -> SEO Report & AI)**: Verified NAP citation, WhatsApp Google review invite prompt, and 8-city Google Business Profile post generator.
+- **Firebase Storage (`/agility`)**: Organized under `gs://studio-5367437135-24ac6.firebasestorage.app/agility` (`almalikaewan@gmail.com`) with automated SEO filenames and location/package alt-text metadata.

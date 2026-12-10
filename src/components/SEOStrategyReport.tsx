@@ -8,6 +8,9 @@ import {
   Search,
   AlertCircle,
   Loader2,
+  MapPin,
+  Star,
+  Globe,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useToast } from './layout/ToastContext';
@@ -30,6 +33,7 @@ interface SeoAuditReport {
   success: boolean;
   generatedAt: string;
   domain: string;
+  canonicalProductionDomain?: string;
   summary: {
     indexedStaticRoutes: number;
     sitemapStaticUrls: number;
@@ -40,7 +44,10 @@ interface SeoAuditReport {
     productSchemasConfigured: number;
     faqSchemasConfigured: number;
     regionalHubsActive: number;
+    seasonalClustersActive?: number;
     areaServedCities: string[];
+    verifiedReviewsCount?: number;
+    verifiedReviewsAverage?: number;
   };
   readiness: {
     geminiAiConfigured: boolean;
@@ -51,6 +58,8 @@ interface SeoAuditReport {
     storageCorsConfigured: boolean;
     llmsTxtEnabled: boolean;
     imageSitemapEnabled: boolean;
+    universalSsrEnabled?: boolean;
+    dualDomainActive?: boolean;
     lastPingState: {
       updatedAt?: string;
       lastNotifiedAt?: string;
@@ -60,74 +69,152 @@ interface SeoAuditReport {
   routes: RouteAuditItem[];
 }
 
-type RouteFilter = 'all' | 'pillars' | 'cities' | 'visas';
+type RouteFilter = 'all' | 'pillars' | 'cities' | 'seasonal' | 'visas';
+
+const CITY_ROUTES = [
+  '/umrah-packages-lahore',
+  '/umrah-packages-islamabad',
+  '/umrah-packages-karachi',
+  '/umrah-packages-sargodha',
+  '/umrah-packages-sialkot',
+  '/umrah-packages-faisalabad',
+  '/umrah-packages-rawalpindi',
+  '/umrah-packages-multan',
+];
+
+const SEASONAL_ROUTES = [
+  '/ramzan-umrah-packages',
+  '/21-days-umrah-package',
+  '/budget-umrah-packages',
+  '/hajj-packages-2026-2027',
+];
 
 const MILESTONES = [
   {
-    id: '01. Regional Umrah Hubs (Lahore, Islamabad, Karachi, Sargodha)',
-    status: 'Live & Indexed',
-    routes: [
-      '/umrah-packages-lahore',
-      '/umrah-packages-islamabad',
-      '/umrah-packages-karachi',
-      '/umrah-packages-sargodha',
-    ],
+    id: '01. 8 Pakistan Regional City Hubs (Exact Singular + Plural Targeting)',
+    status: 'Live & SSR-Enabled',
+    routes: CITY_ROUTES,
     summary:
-      'Dedicated airport-specific landing pages targeting LHE, ISB, KHI, and SGD M-2 feeder departures with localized FAQs, PKR rates, and Product + FAQPage JSON-LD.',
+      'Airport-specific hubs for Lahore (LHE), Islamabad (ISB), Karachi (KHI), Sargodha (M-2), Sialkot (SKT), Faisalabad (LYP), Rawalpindi (ISB), and Multan (MUX) targeting "Umrah Package [City]" & "Umrah Packages [City]" with localized FAQs and Product schemas.',
   },
   {
-    id: '02. 2026 Transparent PKR Pricing & AI Search Readiness',
-    status: 'Live & Crawlable',
-    routes: ['/umrah-packages-prices', '/llms.txt'],
+    id: '02. 4 Competitor-Beating Seasonal & Package Clusters',
+    status: 'Live & Cross-Linked',
+    routes: SEASONAL_ROUTES,
     summary:
-      'Structured pricing tiers (7-Day Budget PKR 235k–265k, 7-Day 5-Star VIP PKR 345k+, 21-Day Direct Saudi Airlines PKR 308k–392k, 15-Day Luxury 610k+, Land-Only PKR 85k–230k) plus /llms.txt for AI answer engines.',
+      'Dedicated silos countering top Maps competitors across Ramzan Ashra (1st/2nd/Last 10 Nights), 21-Day Direct Saudi Airlines (Sharing 308k–Double 392k), Budget Economy (PKR 235k / 85k Land-Only), and Hajj 2026–2027.',
   },
   {
-    id: '03. Dubai via Umrah Visa & Dual-Visa Funnel',
-    status: 'Live & Linked',
-    routes: ['/dubai-via-umrah-visa', '/visa-application', '/packages/visa'],
+    id: '03. Dual-Domain Universal SSR & Dynamic Origin Resolution',
+    status: 'Active Dev + Prod',
+    routes: ['/umrah-packages-prices', '/dubai-via-umrah-visa', '/llms.txt'],
     summary:
-      'High-intent corridor page covering 30/60-day UAE Visit Visa + Saudi Umrah e-Visa combos (PKR 145k Land-Only up to PKR 445k VIP), cross-linked from pricing tables, footer, and visa intake.',
+      'Universal SSR injects route-specific titles, descriptions, self-canonicals, and JSON-LD in BOTH Vite preview (.run.app) and custom domain (agilitytravels.com), plus synced /sitemap.xml and /robots.txt.',
   },
   {
     id: '04. Organized Firebase Storage & Visual SEO Engine',
     status: 'Enforced Site-Wide',
     routes: ['/storage.rules', '/storage-cors.json'],
     summary:
-      'Configured gs://studio-5367437135-24ac6.firebasestorage.app/agility with client folders (/agility/clients/{name-uid}/documents), automated filename sanitization, location + package alt-text generation, and Google Image Sitemap entries.',
+      'Configured gs://studio-5367437135-24ac6.firebasestorage.app/agility with client vaults (/agility/clients/{name-uid}/documents), automated filename sanitization, location + package alt-text generation, and Google Image Sitemap entries.',
   },
 ];
 
-const COMPETITOR_EDGE_MATRIX = [
+const COMPETITOR_BLUEPRINT = [
   {
-    market: 'Lahore & Islamabad (Direct LHE / ISB)',
-    competitorGap:
-      'Major agencies hide prices behind inquiry forms or quote outdated ranges without Saudia vs PIA sharing breakdowns.',
-    agilityAdvantage:
-      'Upfront 2026 PKR matrices (Quad/Triple/Double/Sharing), Johar Town HQ geo-schema, and direct LHE/ISB flight route comparisons.',
+    competitor: 'Rehman Travels',
+    cityAndProof: 'Islamabad · 4.7★ (2,400 reviews) · 25+ yrs · Blue Area',
+    angle: 'Ramzan Umrah Package & High-Authority Content',
+    gap: 'No interactive 1st/2nd/3rd Ashra live PKR rate comparison or automated digital passport vault intake.',
+    counterRoute: '/ramzan-umrah-packages',
+    counterAction: 'Live 3-Ashra Ramzan Umrah cluster + ISB direct flight landing page + BRN lock.',
   },
   {
-    market: 'Karachi (Direct KHI Departures)',
-    competitorGap:
-      'Karachi portals separate Land-Only and All-Inclusive quotes or omit Nusuk / Rawdah permit instructions.',
-    agilityAdvantage:
-      'Unified Land-Only (PKR 85k–230k) + KHI 4-hour direct flight tables alongside 2026 Nusuk permit & suspension advisories.',
+    competitor: 'Best Umrah Packages (Mr. Shoaib / Twelvers)',
+    cityAndProof: 'Islamabad · 4.6★ (26 reviews) · 30+ yrs · Blue Area',
+    angle: 'Consultative Long-Tail Advisory Trust',
+    gap: 'Relies on personal phone calls and thin website schema; lacks multi-city digital sitemaps.',
+    counterRoute: '/umrah-packages-islamabad',
+    counterAction: 'Expert Islamabad & Rawalpindi pages with interactive 21-day room calculator + online document intake.',
   },
   {
-    market: 'Sargodha Regional Feeder',
-    competitorGap:
-      'Local Sargodha agents lack digital booking tracking and mark up wholesale Lahore/Islamabad group seat rates.',
-    agilityAdvantage:
-      'First dedicated digital /umrah-packages-sargodha landing page offering wholesale LHE/ISB rates, M-2 transfer guidance, and online tracking.',
+    competitor: 'Al-Murtaza Hajj & Perfect Umrah Pakistan',
+    cityAndProof: 'Lahore / Punjab · 4.8★ (347 reviews) · MORA & IATA',
+    angle: 'Broad Umbrella ("Umrah Packages, Umrah Visa, Hajj Packages")',
+    gap: 'Missing dedicated Dubai via Umrah dual-visa funnel and granular city silos for Sialkot/Multan/Faisalabad.',
+    counterRoute: '/dubai-via-umrah-visa',
+    counterAction: 'Dedicated Dubai via Umrah stopover pillar + 8-city Punjab/Sindh footprint + /llms.txt AI rate card.',
   },
   {
-    market: 'Dubai via Umrah Visa Corridor',
-    competitorGap:
-      'Agencies treat Dubai Visit Visa and Saudi Umrah Visa as disconnected forms with no stopover itinerary schema.',
-    agilityAdvantage:
-      'End-to-end /dubai-via-umrah-visa hub combining Emirates/flydubai stopovers, dual-visa processing, and unified document vault uploads.',
+    competitor: 'Arqem Hajj & Umrah Services',
+    cityAndProof: 'Lahore Gulberg III · 4.6★ (303 reviews) · 20+ yrs',
+    angle: 'Budget Umrah Package & Economy Seat Deals',
+    gap: 'Hides exact Land-Only (PKR 85k–230k) splits and requires in-person office visits in Gulberg.',
+    counterRoute: '/budget-umrah-packages',
+    counterAction: 'Transparent PKR 235k–265k Budget + PKR 85k Land-Only tables + Johar Town / digital vault onboarding.',
+  },
+  {
+    competitor: 'Tawaf Global Services (TGS)',
+    cityAndProof: 'Lahore Johar Town · 4.7★ (187 reviews) · 15+ yrs · Abdul Haque Rd',
+    angle: '21 Days Umrah Packages (Direct Geographic Neighbor)',
+    gap: 'Sits minutes from Agility HQ without an interactive Sharing/Quad/Triple/Double rate selector or visual ImageObject schema.',
+    counterRoute: '/21-days-umrah-package',
+    counterAction: 'Dedicated /21-days-umrah-package + Johar Town HQ Product schema + interactive room tier selector.',
+  },
+  {
+    competitor: 'Al-Khair Hajj & Umrah Travel Agency',
+    cityAndProof: 'Karachi Clifton Center · 4.4★ (314 reviews) · 20+ yrs',
+    angle: 'Hajj Packages 2027 & Early Karachi Pre-Booking',
+    gap: 'Lower review score (4.4★) and no published 4-hour direct KHI–JED economy/VIP comparison matrix.',
+    counterRoute: '/umrah-packages-karachi',
+    counterAction: 'Dual Karachi KHI hub + /hajj-packages-2026-2027 pre-registration + fast online /visa-status tracking.',
+  },
+  {
+    competitor: 'Hejaz-e-Moqaddus Travels Pakistan',
+    cityAndProof: 'Karachi Clifton Center · 4.6★ (272 reviews) · 25+ yrs · HGO #1448',
+    angle: 'Hajj Packages 2026 & Legacy VIP Reputation',
+    gap: 'Static legacy brochure pages without automated digital client folders or dual-visa UAE+Umrah combos.',
+    counterRoute: '/hajj-packages-2026-2027',
+    counterAction: 'Maktab A/B comparison blueprint + digital passport portal (/agility/clients) + transparent PKR Umrah rate card.',
   },
 ];
+
+const GBP_CITY_TEMPLATES: Record<string, { title: string; body: string }> = {
+  Lahore: {
+    title: 'Umrah Package Lahore (Direct LHE) — 2026 Verified Rates',
+    body: 'Book your 2026 Umrah Package Lahore directly at Agility Travels (2nd Floor 315 Block N, Johar Town). 7-Day Budget from PKR 235,000, 21-Day Direct Saudi Airlines from PKR 308,000 (Sharing) / 318,000 (Quad), and Land & Visa Only from PKR 85,000. Confirmed BRN hotels & 3-4 day e-Visa filing. Call/WhatsApp 0315 425 6263.',
+  },
+  Islamabad: {
+    title: 'Umrah Package Islamabad (Direct ISB) — No Hidden Fees',
+    body: 'Depart direct from Islamabad International Airport (ISB) to Jeddah & Madinah on Saudi Airlines or PIA. Compare Budget, 5-Star Haram Courtyard VIP, Ramzan Ashra & 21-Day Umrah Packages Islamabad in transparent PKR rates—upload your passport online in 3 minutes. WhatsApp 0315 425 6263.',
+  },
+  Karachi: {
+    title: 'Umrah Package Karachi (4-Hr Direct KHI) + Hajj 2026–2027',
+    body: 'Fly direct from Jinnah International Airport Karachi (KHI) to Jeddah in under 4 hours! Transparent 2026 Umrah Packages Karachi starting at PKR 235,000 All-Inclusive or PKR 85,000 Land & Visa Only, plus early Private Hajj 2026–2027 consultation. Message 0315 425 6263.',
+  },
+  Sargodha: {
+    title: 'Umrah Package Sargodha — Wholesale LHE & ISB Rates',
+    body: 'Sargodha families get direct Lahore & Islamabad wholesale Umrah rates with optional M-2 airport transfers & online document verification. 7-Day Economy, 21-Day Direct Saudia & Ramzan Ashra allocations ready. WhatsApp 0315 425 6263.',
+  },
+  Sialkot: {
+    title: 'Umrah Package Sialkot (SKT) & Gujranwala Direct Connections',
+    body: 'Book your 2026 Umrah Package Sialkot from SKT Airport (flydubai, Emirates, AirSial, PIA) or M-11 direct Lahore Saudi Airlines departures. Transparent PKR pricing + Dubai via Umrah stopovers available. Call 0315 425 6263.',
+  },
+  Faisalabad: {
+    title: 'Umrah Package Faisalabad (LYP & M-3 Lahore Express)',
+    body: 'Special 2026 family & business Umrah Package Faisalabad rates! Compare LYP flights or M-3 direct Lahore Saudia departures with confirmed BRN Makkah & Madinah hotels from PKR 235,000. WhatsApp 0315 425 6263.',
+  },
+  Rawalpindi: {
+    title: 'Umrah Package Rawalpindi (Saddar, Chaklala & Bahria Town)',
+    body: 'Book 2026 Umrah Package Rawalpindi via ISB direct flights without Blue Area traffic! Submit passport & CNIC online, lock Sharing/Quad/Triple/Double 21-day rates, and track your e-Visa live. WhatsApp 0315 425 6263.',
+  },
+  Multan: {
+    title: 'Umrah Package Multan (MUX Direct) — South Punjab Desk',
+    body: 'Travel comfortably from Multan International Airport (MUX) with elderly parents—7-Day Economy, 21-Day Direct Saudia, Ramzan Ashra & Dubai via Umrah stopovers at published wholesale PKR rates. WhatsApp 0315 425 6263.',
+  },
+};
+
+const WHATSAPP_REVIEW_TEMPLATE = `Assalam-o-Alaikum [Client Name] Sahib/Sahiba, Umrah Mubarak from the Agility Travels team! We pray your pilgrimage and stay in Makkah & Madinah were deeply blessed. If our Lahore/online visa desk helped make your journey smooth, could you spare 30 seconds to share your honest rating & city (e.g. Lahore/Islamabad/Karachi) on our Google Business Profile? It helps fellow families find trustworthy guidance: https://maps.app.goo.gl/24hdbwgyJhLuvWg97 JazakAllah Khair!`;
 
 export default function SEOStrategyReport() {
   const [report, setReport] = useState<SeoAuditReport | null>(null);
@@ -135,7 +222,8 @@ export default function SEOStrategyReport() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [routeFilter, setRouteFilter] = useState<RouteFilter>('all');
-  const [copiedMarkdown, setCopiedMarkdown] = useState(false);
+  const [selectedGbpCity, setSelectedGbpCity] = useState<string>('Lahore');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const toast = useToast();
 
   const fetchReport = async () => {
@@ -166,16 +254,9 @@ export default function SEOStrategyReport() {
     const q = searchQuery.trim().toLowerCase();
     return report.routes.filter((item) => {
       if (routeFilter === 'cities') {
-        if (
-          ![
-            '/umrah-packages-lahore',
-            '/umrah-packages-islamabad',
-            '/umrah-packages-karachi',
-            '/umrah-packages-sargodha',
-          ].includes(item.path)
-        ) {
-          return false;
-        }
+        if (!CITY_ROUTES.includes(item.path)) return false;
+      } else if (routeFilter === 'seasonal') {
+        if (!SEASONAL_ROUTES.includes(item.path)) return false;
       } else if (routeFilter === 'pillars') {
         if (
           ![
@@ -200,6 +281,13 @@ export default function SEOStrategyReport() {
     });
   }, [report, routeFilter, searchQuery]);
 
+  const copyText = (text: string, id: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    toast.success(`${label} copied to clipboard.`);
+    setTimeout(() => setCopiedId(null), 2400);
+  };
+
   const buildMarkdownSummary = () => {
     if (!report) return '';
     const s = report.summary;
@@ -211,52 +299,38 @@ export default function SEOStrategyReport() {
       )
       .join('\n');
 
-    return `# Agility Travels — SEO Strategy & Progress Roundup Report
+    return `# Agility Travels — SEO Strategy, Competitor Reverse-Engineering & Progress Report
 Generated: ${new Date(report.generatedAt).toLocaleString()}
-Primary Domain: ${report.domain}
+Active Host: ${report.domain}
+Canonical Production Domain: ${report.canonicalProductionDomain || 'https://agilitytravels.com'}
 
 ## 1. Live Technical Metrics
 - Indexed Public Routes: ${s.indexedStaticRoutes}
+- Regional City Hubs Active: ${s.regionalHubsActive} (${s.areaServedCities.join(', ')})
+- Seasonal/Package Clusters Active: ${s.seasonalClustersActive ?? 4}
 - Total Sitemap URLs: ${s.totalSitemapUrls} (${s.sitemapStaticUrls} static + ${s.dynamicPackagesIndexed} packages + ${s.dynamicBlogsIndexed} articles)
 - Google Image Sitemap Entries: ${s.sitemapImageEntries}
 - Product Rich Schemas Configured: ${s.productSchemasConfigured}
 - FAQ Rich Schemas Configured: ${s.faqSchemasConfigured}
-- Area Served Cities: ${s.areaServedCities.join(', ')}
+- Universal SSR (Vite Preview + Production): ${r.universalSsrEnabled ? 'Enabled' : 'Production Only'}
 
-## 2. Completed Strategy Milestones
-${MILESTONES.map((m) => `- **${m.id}** (${m.status}): ${m.summary}`).join('\n')}
+## 2. Competitor Reverse-Engineering Matrix
+${COMPETITOR_BLUEPRINT.map((c) => `- **${c.competitor}** (${c.cityAndProof}) — Angle: ${c.angle} -> Counter: \`${c.counterRoute}\` (${c.counterAction})`).join('\n')}
 
-## 3. Infrastructure & Console Readiness
-- Gemini SEO Generator API: ${r.geminiAiConfigured ? 'Ready' : 'Missing GEMINI_API_KEY'}
-- Google Image Sitemap (/sitemap.xml): ${r.imageSitemapEnabled ? 'Active' : 'Inactive'}
-- AI Crawler Rate Card (/llms.txt): ${r.llmsTxtEnabled ? 'Active' : 'Inactive'}
-- Firebase Storage Rules (/storage.rules & /storage-cors.json): ${r.storageRulesConfigured && r.storageCorsConfigured ? 'Prepared for gs://studio-5367437135-24ac6.firebasestorage.app/agility' : 'Incomplete'}
-- GSC Service Account Auto-Ping: ${r.gscServiceAccountConfigured ? 'Configured' : 'Pending GSC_SERVICE_ACCOUNT_JSON + Search Console property access'}
-- Bing / IndexNow Keys: ${r.bingWebmasterConfigured || r.indexNowConfigured ? 'Configured' : 'Optional keys not set yet'}
-
-## 4. Public Route Audit
+## 3. Public Route Audit
 | Route | Title | Desc | Products | FAQs | Priority |
 | --- | --- | --- | --- | --- | --- |
 ${routeLines}
 `;
   };
 
-  const handleCopyMarkdown = () => {
-    const md = buildMarkdownSummary();
-    if (!md) return;
-    navigator.clipboard.writeText(md);
-    setCopiedMarkdown(true);
-    toast.success('Full SEO Strategy & Progress Report copied as Markdown.');
-    setTimeout(() => setCopiedMarkdown(false), 2500);
-  };
-
   if (loading && !report) {
     return (
       <div className="neu-surface rounded-[2.5rem] p-12 flex flex-col items-center justify-center text-center min-h-[360px]">
         <Loader2 size={32} className="animate-spin text-[#EA580C] mb-4" />
-        <p className="text-base font-bold text-[#111827]">Compiling Live SEO Strategy &amp; Route Audit</p>
+        <p className="text-base font-bold text-[#111827]">Compiling Live SEO Strategy &amp; Competitor Blueprint</p>
         <p className="text-xs text-[#475569] mt-1">
-          Verifying SSR schemas, XML image sitemaps, regional hubs, and storage configuration...
+          Verifying SSR schemas, XML image sitemaps, 8 city hubs, and 4 seasonal clusters...
         </p>
       </div>
     );
@@ -273,7 +347,7 @@ ${routeLines}
         <button
           type="button"
           onClick={fetchReport}
-          className="neu-orange-btn text-white text-xs font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2"
+          className="neu-orange-btn text-white text-xs font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer"
         >
           <RefreshCw size={14} />
           <span>Retry Audit</span>
@@ -285,6 +359,7 @@ ${routeLines}
   if (!report) return null;
 
   const { summary, readiness } = report;
+  const currentGbpPost = GBP_CITY_TEMPLATES[selectedGbpCity] || GBP_CITY_TEMPLATES.Lahore;
 
   return (
     <div className="space-y-8">
@@ -293,13 +368,14 @@ ${routeLines}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 border-b border-white/10 pb-8">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-bold text-[#FB923C]">
-              Agility Travels · SEO Strategy &amp; Progress Roundup
+              Agility Travels · 8-City SEO Architecture &amp; Competitor Blueprint
             </p>
             <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-              2026 Search Growth, Regional Hubs &amp; Visual SEO Report
+              2026 Search Growth, Dual-Domain SSR &amp; Local Pack Cockpit
             </h2>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Live technical audit across {report.domain} covering Umrah packages in Lahore, Islamabad, Karachi, and Sargodha, the Dubai via Umrah Visa funnel, and organized Firebase Storage visual SEO.
+              Live audit across <span className="font-mono text-white">{report.domain}</span> &amp;{' '}
+              <span className="font-mono text-white">{report.canonicalProductionDomain || 'https://agilitytravels.com'}</span> covering all 8 Pakistan hubs, 4 seasonal clusters, and the Dubai via Umrah corridor.
             </p>
           </div>
 
@@ -315,11 +391,11 @@ ${routeLines}
             </button>
             <button
               type="button"
-              onClick={handleCopyMarkdown}
+              onClick={() => copyText(buildMarkdownSummary(), 'markdown', 'SEO Strategy Markdown Report')}
               className="neu-dark-card text-white hover:text-[#FB923C] text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {copiedMarkdown ? <Check size={14} /> : <Copy size={14} />}
-              <span>{copiedMarkdown ? 'Copied Report' : 'Copy Markdown'}</span>
+              {copiedId === 'markdown' ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedId === 'markdown' ? 'Copied Report' : 'Copy Markdown'}</span>
             </button>
             <button
               type="button"
@@ -335,12 +411,12 @@ ${routeLines}
         {/* Verified Quantitative KPI Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-8">
           <div>
-            <p className="text-xs text-slate-400 font-medium">Indexed Public Routes</p>
+            <p className="text-xs text-slate-400 font-medium">City Hubs + Seasonal</p>
             <p className="text-3xl font-extrabold text-white mt-1 tabular-nums">
-              {summary.indexedStaticRoutes}
+              {summary.regionalHubsActive} + {summary.seasonalClustersActive ?? 4}
             </p>
             <p className="text-xs text-slate-400 mt-1">
-              {summary.regionalHubsActive} regional city hubs active
+              8 Pakistan cities · 4 clusters active
             </p>
           </div>
           <div>
@@ -349,7 +425,7 @@ ${routeLines}
               {summary.totalSitemapUrls}
             </p>
             <p className="text-xs text-slate-400 mt-1 tabular-nums">
-              {summary.dynamicPackagesIndexed} packages · {summary.dynamicBlogsIndexed} articles
+              {summary.indexedStaticRoutes} static · {summary.dynamicPackagesIndexed} pkgs · {summary.dynamicBlogsIndexed} blogs
             </p>
           </div>
           <div>
@@ -362,26 +438,192 @@ ${routeLines}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-medium">Image Sitemap Entries</p>
+            <p className="text-xs text-slate-400 font-medium">Universal SSR &amp; Reviews</p>
             <p className="text-3xl font-extrabold text-white mt-1 tabular-nums">
-              {summary.sitemapImageEntries}
+              {readiness.universalSsrEnabled ? 'Dev + Prod' : 'Prod Only'}
             </p>
-            <p className="text-xs text-slate-400 mt-1">
-              XML image namespace active
+            <p className="text-xs text-slate-400 mt-1 tabular-nums">
+              {summary.verifiedReviewsCount ? `${summary.verifiedReviewsAverage}★ (${summary.verifiedReviewsCount} verified)` : `${summary.sitemapImageEntries} XML images`}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Section 1: Completed SEO Strategy Work */}
+      {/* Section 1: 7-Competitor Reverse-Engineering Blueprint */}
+      <div className="neu-surface rounded-[2.5rem] p-8 space-y-5">
+        <div>
+          <h3 className="text-xl font-extrabold text-[#111827]">
+            7-Competitor Reverse-Engineering Matrix (Islamabad, Lahore &amp; Karachi)
+          </h3>
+          <p className="text-xs text-[#475569] mt-0.5">
+            Direct keyword angles, exposed weaknesses, and live Agility Travels counter-landing pages built to outrank them.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr className="border-b border-slate-300/80 text-xs font-bold text-[#475569]">
+                <th className="py-3 pr-4">Competitor &amp; Maps Footprint</th>
+                <th className="py-3 px-4">Ranking Angle</th>
+                <th className="py-3 px-4">Exposed SEO / UX Gap</th>
+                <th className="py-3 pl-4">Agility Counter-Page</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-300/50 text-xs">
+              {COMPETITOR_BLUEPRINT.map((row) => (
+                <tr key={row.competitor} className="align-top hover:bg-white/40 transition-colors">
+                  <td className="py-4 pr-4">
+                    <div className="font-extrabold text-[#111827]">{row.competitor}</div>
+                    <div className="text-[11px] font-medium text-[#475569] mt-0.5 tabular-nums">
+                      {row.cityAndProof}
+                    </div>
+                  </td>
+                  <td className="py-4 px-4 font-bold text-[#111827]">{row.angle}</td>
+                  <td className="py-4 px-4 text-[#475569] leading-relaxed max-w-xs">{row.gap}</td>
+                  <td className="py-4 pl-4 space-y-1.5">
+                    <Link
+                      to={row.counterRoute}
+                      className="font-mono font-bold text-[#EA580C] hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>{row.counterRoute}</span>
+                      <ExternalLink size={11} />
+                    </Link>
+                    <p className="text-[11px] text-[#111827] font-medium leading-relaxed">
+                      {row.counterAction}
+                    </p>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Section 2: Google Local Pack & Review Velocity Blueprint */}
+      <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-300/60 pb-4">
+          <div>
+            <h3 className="text-xl font-extrabold text-[#111827]">
+              Google Local Pack &amp; Review Velocity Kit
+            </h3>
+            <p className="text-xs text-[#475569] mt-0.5">
+              Verified agency NAP citation, live Firestore review count, WhatsApp review prompt, and city GBP post generator.
+            </p>
+          </div>
+          <div className="text-xs font-bold text-[#111827] flex items-center gap-2">
+            <Star size={14} className="text-[#EA580C]" />
+            <span className="tabular-nums">
+              On-Site Verified Reviews: {summary.verifiedReviewsCount ?? 0}
+              {summary.verifiedReviewsCount ? ` (${summary.verifiedReviewsAverage}★ schema active)` : ' (collecting first batch)'}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Verified NAP + WhatsApp Review Request */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="neu-inset rounded-2xl p-5 space-y-2 border border-slate-200/80">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#111827] flex items-center gap-1.5">
+                  <MapPin size={14} className="text-[#EA580C]" />
+                  <span>Canonical NAP Citation</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(
+                      'Agility Travels | 2nd Floor 315 Block N, Johar Town, Lahore, Pakistan 54782 | +92 315 425 6263 | +92 42 3233 4872 | https://agilitytravels.com',
+                      'nap',
+                      'NAP Citation'
+                    )
+                  }
+                  className="neu-btn px-3 py-1.5 rounded-lg text-[11px] font-bold text-[#111827] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedId === 'nap' ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                  <span>Copy NAP</span>
+                </button>
+              </div>
+              <p className="text-xs text-[#475569] font-medium leading-relaxed">
+                Agility Travels · 2nd Floor 315 Block N, Johar Town, Lahore 54782 · +92 315 425 6263 · +92 42 3233 4872
+              </p>
+            </div>
+
+            <div className="neu-inset rounded-2xl p-5 space-y-3 border border-slate-200/80">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#111827]">
+                  Post-Umrah WhatsApp Review Invite
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyText(WHATSAPP_REVIEW_TEMPLATE, 'review-tpl', 'WhatsApp Review Prompt')}
+                  className="neu-orange-btn text-white px-3 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedId === 'review-tpl' ? <Check size={12} /> : <Copy size={12} />}
+                  <span>Copy Prompt</span>
+                </button>
+              </div>
+              <p className="text-xs text-[#475569] leading-relaxed">{WHATSAPP_REVIEW_TEMPLATE}</p>
+            </div>
+          </div>
+
+          {/* 8-City Google Business Profile Weekly Post Generator */}
+          <div className="lg:col-span-7 neu-inset rounded-2xl p-5 space-y-4 border border-slate-200/80">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-extrabold text-[#111827]">
+                  8-City Google Business Profile Post Generator
+                </h4>
+                <p className="text-[11px] text-[#475569]">
+                  Select a city to generate keyword-rich Google Maps update copy for weekly posting.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  copyText(`${currentGbpPost.title}\n\n${currentGbpPost.body}`, 'gbp-post', `${selectedGbpCity} GBP Post`)
+                }
+                className="neu-orange-btn text-white px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer w-fit"
+              >
+                {copiedId === 'gbp-post' ? <Check size={13} /> : <Copy size={13} />}
+                <span>Copy {selectedGbpCity} GBP Post</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {Object.keys(GBP_CITY_TEMPLATES).map((cityKey) => (
+                <button
+                  key={cityKey}
+                  type="button"
+                  onClick={() => setSelectedGbpCity(cityKey)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    selectedGbpCity === cityKey
+                      ? 'bg-[#111827] text-white'
+                      : 'bg-white/70 text-[#475569] hover:text-[#111827]'
+                  }`}
+                >
+                  {cityKey}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white/80 rounded-xl p-4 border border-slate-200 space-y-1.5">
+              <div className="text-xs font-extrabold text-[#111827]">{currentGbpPost.title}</div>
+              <p className="text-xs text-[#475569] leading-relaxed">{currentGbpPost.body}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Section 3: Completed Strategy & Engineering Milestones */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-300/60 pb-4">
           <div>
             <h3 className="text-xl font-extrabold text-[#111827]">
-              Completed Strategy &amp; Engineering Milestones
+              Completed Architecture &amp; Dual-Domain Milestones
             </h3>
             <p className="text-xs text-[#475569] mt-0.5">
-              Core deliverables deployed across technical SEO, regional search pillars, AI indexing, and Firebase Storage.
+              Full 8-city silos, 4 seasonal clusters, Universal SSR HTML injection, and /agility Storage SEO.
             </p>
           </div>
           <span className="text-xs text-[#475569] font-mono tabular-nums">
@@ -430,52 +672,21 @@ ${routeLines}
         </div>
       </div>
 
-      {/* Section 2: Competitor Outperformance Strategy Matrix */}
+      {/* Section 4: Dual-Domain & Search Console Readiness */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-5">
-        <div>
-          <h3 className="text-xl font-extrabold text-[#111827]">
-            Regional Competitor Outperformance Matrix
-          </h3>
-          <p className="text-xs text-[#475569] mt-0.5">
-            How Agility Travels outranks incumbent agencies across Islamabad, Lahore, Karachi, Sargodha, and Dubai stopover queries.
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-300/80 text-xs font-bold text-[#475569]">
-                <th className="py-3 pr-4">Target Corridor</th>
-                <th className="py-3 px-4">Competitor Gap Identified</th>
-                <th className="py-3 pl-4">Agility Travels Implementation</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-300/50 text-xs md:text-sm">
-              {COMPETITOR_EDGE_MATRIX.map((row) => (
-                <tr key={row.market} className="align-top">
-                  <td className="py-4 pr-4 font-bold text-[#111827] whitespace-nowrap">
-                    {row.market}
-                  </td>
-                  <td className="py-4 px-4 text-[#475569] leading-relaxed">{row.competitorGap}</td>
-                  <td className="py-4 pl-4 text-[#111827] leading-relaxed font-medium">
-                    {row.agilityAdvantage}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Section 3: External Deployment & Search Console Readiness */}
-      <div className="neu-surface rounded-[2.5rem] p-8 space-y-5">
-        <div>
-          <h3 className="text-xl font-extrabold text-[#111827]">
-            Search Engine &amp; Firebase Storage Deployment Checklist
-          </h3>
-          <p className="text-xs text-[#475569] mt-0.5">
-            Live environment verification plus external Search Console and Storage CLI steps outside the codebase.
-          </p>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-extrabold text-[#111827]">
+              Dual-Domain Search Console &amp; Storage Checklist
+            </h3>
+            <p className="text-xs text-[#475569] mt-0.5">
+              Supports both custom domain (agilitytravels.com) and hosted preview URLs (.run.app) dynamically.
+            </p>
+          </div>
+          <div className="hidden sm:flex items-center gap-1.5 text-xs font-mono font-bold text-[#111827]">
+            <Globe size={14} className="text-[#EA580C]" />
+            <span>{report.domain}</span>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -488,6 +699,17 @@ ${routeLines}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300/50">
+              <tr>
+                <td className="py-3.5 pr-4 font-bold text-[#111827]">Universal SSR &amp; Dynamic Canonicals</td>
+                <td className="py-3.5 px-4 font-bold text-[#059669]">
+                  {readiness.universalSsrEnabled ? 'Dev + Prod Active' : 'Prod Only'}
+                </td>
+                <td className="py-3.5 pl-4 text-[#475569]">
+                  Every route injects route-specific titles, descriptions, self-canonicals, and JSON-LD on both{' '}
+                  <span className="font-mono">{report.domain}</span> and{' '}
+                  <span className="font-mono">{report.canonicalProductionDomain || 'https://agilitytravels.com'}</span>.
+                </td>
+              </tr>
               <tr>
                 <td className="py-3.5 pr-4 font-bold text-[#111827]">XML Image Sitemap &amp; AI Feed</td>
                 <td className="py-3.5 px-4 font-bold text-[#059669]">Ready</td>
@@ -515,7 +737,7 @@ ${routeLines}
                 </td>
                 <td className="py-3.5 pl-4 text-[#475569]">
                   {readiness.geminiAiConfigured
-                    ? 'Server endpoint /api/ai/seo-generate upgraded to active model with structured JSON output.'
+                    ? 'Server endpoint /api/ai/seo-generate active with structured JSON output.'
                     : 'Set GEMINI_API_KEY in server environment secrets.'}
                 </td>
               </tr>
@@ -525,33 +747,18 @@ ${routeLines}
                   {readiness.storageRulesConfigured && readiness.storageCorsConfigured ? 'Codebase Ready' : 'Incomplete'}
                 </td>
                 <td className="py-3.5 pl-4 text-[#475569]">
-                  Bucket targeted at <span className="font-mono">gs://studio-5367437135-24ac6.firebasestorage.app/agility</span> for <span className="font-mono">almalikaewan@gmail.com</span>. Deploy <span className="font-mono">storage.rules</span> and <span className="font-mono">storage-cors.json</span> in Firebase Console when publishing.
+                  Targeted at <span className="font-mono">gs://studio-5367437135-24ac6.firebasestorage.app/agility</span> for <span className="font-mono">almalikaewan@gmail.com</span>.
                 </td>
               </tr>
               <tr>
                 <td className="py-3.5 pr-4 font-bold text-[#111827]">Google Search Console Auto-Ping</td>
                 <td className="py-3.5 px-4 font-bold">
                   <span className={readiness.gscServiceAccountConfigured ? 'text-[#059669]' : 'text-amber-700'}>
-                    {readiness.gscServiceAccountConfigured ? 'Configured' : 'Manual / Env Needed'}
+                    {readiness.gscServiceAccountConfigured ? 'Configured' : 'Submit Sitemap'}
                   </span>
                 </td>
                 <td className="py-3.5 pl-4 text-[#475569]">
-                  {readiness.gscServiceAccountConfigured
-                    ? 'Ensure the service account has Owner/Full User permission on https://agilitytravels.com/ in GSC.'
-                    : 'Submit https://agilitytravels.com/sitemap.xml in Search Console, or add GSC_SERVICE_ACCOUNT_JSON to automate.'}
-                </td>
-              </tr>
-              <tr>
-                <td className="py-3.5 pr-4 font-bold text-[#111827]">Bing Webmaster &amp; IndexNow</td>
-                <td className="py-3.5 px-4 font-bold">
-                  <span className={readiness.bingWebmasterConfigured || readiness.indexNowConfigured ? 'text-[#059669]' : 'text-[#475569]'}>
-                    {readiness.bingWebmasterConfigured || readiness.indexNowConfigured ? 'Configured' : 'Optional'}
-                  </span>
-                </td>
-                <td className="py-3.5 pl-4 text-[#475569]">
-                  {readiness.lastPingState?.lastNotifiedAt
-                    ? `Last sitemap sync: ${new Date(readiness.lastPingState.lastNotifiedAt).toLocaleString()} (${readiness.lastPingState.urlsCount ?? 0} URLs).`
-                    : 'Set BING_WEBMASTER_API_KEY and INDEXNOW_KEY to push instant updates to Bing & Yandex.'}
+                  Submit <span className="font-mono">{report.domain}/sitemap.xml</span> in Google Search Console for immediate crawl discovery.
                 </td>
               </tr>
             </tbody>
@@ -559,7 +766,7 @@ ${routeLines}
         </div>
       </div>
 
-      {/* Section 4: Live Route & Schema Verification Grid */}
+      {/* Section 5: Live Route & Schema Verification Grid */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
@@ -583,12 +790,13 @@ ${routeLines}
               />
             </div>
 
-            <div className="flex items-center gap-1 p-1 neu-inset rounded-xl">
+            <div className="flex flex-wrap items-center gap-1 p-1 neu-inset rounded-xl">
               {(
                 [
                   { id: 'all', label: 'All' },
+                  { id: 'cities', label: '8 Cities' },
+                  { id: 'seasonal', label: 'Seasonal' },
                   { id: 'pillars', label: 'Pillars' },
-                  { id: 'cities', label: 'Cities' },
                   { id: 'visas', label: 'Visas' },
                 ] as { id: RouteFilter; label: string }[]
               ).map((tab) => (
@@ -618,7 +826,7 @@ ${routeLines}
                 setSearchQuery('');
                 setRouteFilter('all');
               }}
-              className="neu-btn px-4 py-2 rounded-xl text-xs font-bold text-[#111827]"
+              className="neu-btn px-4 py-2 rounded-xl text-xs font-bold text-[#111827] cursor-pointer"
             >
               Reset Filter
             </button>

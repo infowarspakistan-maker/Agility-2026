@@ -64,6 +64,30 @@ export default function ContextWhatsAppButton() {
     if (pathname === '/umrah-packages-sargodha') {
       return 'Hi, I need 2026 Umrah package rates from Sargodha (via Lahore LHE or Islamabad ISB).';
     }
+    if (pathname === '/umrah-packages-sialkot') {
+      return 'Hi, I need 2026 Umrah package rates and flight availability departing Sialkot (SKT) or M-11 LHE.';
+    }
+    if (pathname === '/umrah-packages-faisalabad') {
+      return 'Hi, I need 2026 Umrah package rates and flight options from Faisalabad (LYP).';
+    }
+    if (pathname === '/umrah-packages-rawalpindi') {
+      return 'Hi, I need 2026 Umrah package rates for Rawalpindi departing Islamabad Airport (ISB).';
+    }
+    if (pathname === '/umrah-packages-multan') {
+      return 'Hi, I need 2026 Umrah package rates and flight dates departing Multan (MUX).';
+    }
+    if (pathname === '/ramzan-umrah-packages') {
+      return 'Hi, I need 2026 Ramzan Umrah package availability for 1st, 2nd, and Last 10 Nights Ashras.';
+    }
+    if (pathname === '/21-days-umrah-package') {
+      return 'Hi, I need details on the 21-Day Direct Saudi Airlines Umrah Package (Sharing/Quad/Triple/Double PKR rates).';
+    }
+    if (pathname === '/budget-umrah-packages') {
+      return 'Hi, I want your lowest verified 2026 Budget Economy or Land-Only Umrah package options.';
+    }
+    if (pathname === '/hajj-packages-2026-2027') {
+      return 'Hi, I want early consultation and Maktab A/B details for Private & VIP Hajj Packages 2026–2027.';
+    }
     if (pathname === '/dubai-via-umrah-visa') {
       return 'Hi, I need details and PKR pricing for a 2026 Dubai via Umrah Visa & Combo Package from Pakistan.';
     }
@@ -119,6 +143,22 @@ export default function ContextWhatsAppButton() {
       ? 'Karachi Quote'
       : pathname === '/umrah-packages-sargodha'
       ? 'Sargodha Quote'
+      : pathname === '/umrah-packages-sialkot'
+      ? 'Sialkot Quote'
+      : pathname === '/umrah-packages-faisalabad'
+      ? 'Faisalabad Quote'
+      : pathname === '/umrah-packages-rawalpindi'
+      ? 'Rawalpindi Quote'
+      : pathname === '/umrah-packages-multan'
+      ? 'Multan Quote'
+      : pathname === '/ramzan-umrah-packages'
+      ? 'Ramzan Umrah'
+      : pathname === '/21-days-umrah-package'
+      ? '21-Day Saudia'
+      : pathname === '/budget-umrah-packages'
+      ? 'Budget Umrah'
+      : pathname === '/hajj-packages-2026-2027'
+      ? 'Hajj 2026–27'
       : pathname === '/dubai-via-umrah-visa'
       ? 'Dubai+Umrah Quote'
       : pathname === '/umrah-golden-visa'

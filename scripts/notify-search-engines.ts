@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { initializeApp, getApps, deleteApp } from 'firebase/app';
-import { collection, getDocs, getFirestore, terminate } from 'firebase/firestore';
+import { collection, getDocs, getFirestore, terminate, query as fsQuery, limit as fsLimit } from 'firebase/firestore';
 import {
   SITE_DOMAIN,
   SITEMAP_URL,
@@ -12,6 +12,7 @@ import {
   buildSitemapXml,
   computeSitemapFingerprint,
   extractSitemapLocs,
+  toIsoDateOnly,
 } from '../src/lib/seoSitemapRoutes.ts';
 
 dotenv.config();
@@ -80,22 +81,29 @@ async function collectDynamicSitemapEntries(): Promise<SitemapEntry[]> {
       : getFirestore(app);
     const activeDb = db;
 
+    const today = new Date().toISOString().split('T')[0];
     const fetchDynamicPromise = (async () => {
-      const packageSnap = await getDocs(collection(activeDb, 'packages'));
+      const packageSnap = await getDocs(fsQuery(collection(activeDb, 'packages'), fsLimit(250)));
       packageSnap.forEach((docSnap) => {
+        const d = docSnap.data() as any;
         dynamicEntries.push({
           path: `/package/${docSnap.id}`,
           changefreq: 'weekly',
           priority: '0.8',
+          section: 'Dynamic Packages',
+          lastmod: toIsoDateOnly(d?.updatedAt || d?.createdAt, today),
         });
       });
 
-      const blogSnap = await getDocs(collection(activeDb, 'blogs'));
+      const blogSnap = await getDocs(fsQuery(collection(activeDb, 'blogs'), fsLimit(250)));
       blogSnap.forEach((docSnap) => {
+        const d = docSnap.data() as any;
         dynamicEntries.push({
           path: `/blog/${docSnap.id}`,
           changefreq: 'weekly',
           priority: '0.6',
+          section: 'Dynamic Articles',
+          lastmod: toIsoDateOnly(d?.updatedAt || d?.date || d?.createdAt, today),
         });
       });
     })();

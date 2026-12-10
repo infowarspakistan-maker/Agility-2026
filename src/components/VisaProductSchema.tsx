@@ -23,7 +23,10 @@ export default function VisaProductSchema({
   useEffect(() => {
     if (!products || products.length === 0) return;
 
-    const baseUrl = 'https://agilitytravels.com';
+    const baseUrl =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://agilitytravels.com';
 
     const graph = products.map((item) => ({
       '@context': 'https://schema.org',

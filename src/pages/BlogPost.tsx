@@ -23,42 +23,54 @@ export default function BlogPostPage() {
         const data = { id: docSnap.id, ...docSnap.data() } as BlogPost;
         setPost(data);
 
+        const origin =
+          typeof window !== 'undefined' && window.location?.origin
+            ? window.location.origin
+            : 'https://agilitytravels.com';
+        const canonicalUrl = `${origin}/blog/${data.id}`;
+
         const title = data.seoTitle || `${data.title} | Agility Travels`;
-        const description = data.seoDescription || data.excerpt;
+        const rawDesc = data.seoDescription || data.excerpt || `Read ${data.title} on Agility Travels Lahore. Call 0315 425 6263 for custom Umrah & visa help.`;
+        const description = rawDesc.length > 160 ? `${rawDesc.slice(0, 157)}...` : rawDesc;
         const keywords = data.seoKeywords || `${data.category}, travel, news, agility travels`;
+        const ogImage = data.imageUrl || `${origin}/icon-512.jpg`;
 
         document.title = title;
         document.querySelector('meta[name="description"]')?.setAttribute('content', description);
         document.querySelector('meta[name="keywords"]')?.setAttribute('content', keywords);
+        document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
         document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
         document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
-        if (data.imageUrl) {
-          document.querySelector('meta[property="og:image"]')?.setAttribute('content', data.imageUrl);
-        }
+        document.querySelector('meta[property="og:image"]')?.setAttribute('content', ogImage);
         document.querySelector('meta[property="og:type"]')?.setAttribute('content', 'article');
+        document.querySelector('meta[name="twitter:url"]')?.setAttribute('content', canonicalUrl);
+        document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title);
+        document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description);
+        document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', ogImage);
+        document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
 
         const schema = {
           '@context': 'https://schema.org',
           '@type': 'BlogPosting',
           headline: data.title,
           description: description,
-          image: data.imageUrl || 'https://agilitytravels.com/icon-512.jpg',
+          image: ogImage,
           datePublished: data.date,
           articleSection: data.category,
           author: {
             '@type': 'Organization',
             name: 'Agility Travels',
-            url: 'https://agilitytravels.com'
+            url: origin
           },
           publisher: {
             '@type': 'Organization',
             name: 'Agility Travels',
             logo: {
               '@type': 'ImageObject',
-              url: 'https://agilitytravels.com/icon-512.jpg'
+              url: `${origin}/icon-512.jpg`
             }
           },
-          mainEntityOfPage: `https://agilitytravels.com/blog/${data.id}`
+          mainEntityOfPage: canonicalUrl
         };
 
         let script = document.getElementById('blogposting-jsonld-schema') as HTMLScriptElement | null;

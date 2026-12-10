@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { ROUTE_SEO_MAP, SITE_CANONICAL_DOMAIN, SitemapSection } from './routeSeoConfig';
 
 export interface SitemapImage {
   loc: string;
@@ -10,199 +11,76 @@ export interface SitemapEntry {
   path: string;
   changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
   priority: string;
+  section?: SitemapSection | 'Dynamic Packages' | 'Dynamic Articles';
+  lastmod?: string;
   images?: SitemapImage[];
 }
 
-export const SITE_DOMAIN = 'https://agilitytravels.com';
+export const SITE_DOMAIN = SITE_CANONICAL_DOMAIN;
 export const SITEMAP_URL = `${SITE_DOMAIN}/sitemap.xml`;
 
-export const STATIC_SITEMAP_ENTRIES: SitemapEntry[] = [
-  {
-    path: '/',
-    changefreq: 'daily',
-    priority: '1.0',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: 'Agility Travels — Umrah Packages & Dubai via Umrah Visa from Lahore, Islamabad, Karachi & Sargodha',
-      },
-    ],
-  },
-  { path: '/packages/all', changefreq: 'daily', priority: '0.9' },
-  { path: '/packages/umrah', changefreq: 'daily', priority: '0.9' },
-  {
-    path: '/umrah-packages-prices',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Packages & PKR Price List — All-Inclusive & Land-Only from Pakistan',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-lahore',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Packages from Lahore (LHE) — Direct Saudi Airlines & 5-Star Haram Hotels',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-islamabad',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Packages from Islamabad & Rawalpindi (ISB) — Direct Flights & PKR Rates',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-karachi',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Packages from Karachi (KHI) — Direct Jeddah Flights & Land-Only Umrah',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-sargodha',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Package Sargodha & Family Umrah Deals — LHE & ISB Airport Transfers',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-sialkot',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Package Sialkot (SKT) & Gujranwala Direct & 1-Stop Umrah Packages',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-faisalabad',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Package Faisalabad (LYP) — M-4 LHE/ISB Transfers & PKR Family Deals',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-rawalpindi',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Package Rawalpindi (ISB) — Saddar, Chaklala & Bahria Direct Flights',
-      },
-    ],
-  },
-  {
-    path: '/umrah-packages-multan',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: '2026 Umrah Package Multan (MUX) — South Punjab Direct Jeddah & Madinah Flights',
-      },
-    ],
-  },
-  {
-    path: '/ramzan-umrah-packages',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: 'Ramzan Umrah Packages 2026 — 1st, 2nd & Last 10 Nights Ashra Packages Pakistan',
-      },
-    ],
-  },
-  {
-    path: '/21-days-umrah-package',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
-        title: '21 Days Direct Saudi Airlines Umrah Package 2026 — Sharing, Quad, Triple & Double PKR Rates',
-      },
-    ],
-  },
-  {
-    path: '/budget-umrah-packages',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
-        title: 'Budget & Cheap Economy Umrah Packages 2026 Pakistan — PKR 235k All-Inclusive & 85k Land-Only',
-      },
-    ],
-  },
-  {
-    path: '/hajj-packages-2026-2027',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
-        title: 'Private & VIP Hajj Packages 2026 & 2027 Pakistan — MORA & Maktab A/B Consultation',
-      },
-    ],
-  },
-  {
-    path: '/dubai-via-umrah-visa',
-    changefreq: 'daily',
-    priority: '0.95',
-    images: [
-      {
-        loc: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop',
-        title: 'Dubai via Umrah Visa & 2026 Multi-Country Combo Packages from 8 Pakistan Cities',
-      },
-    ],
-  },
-  { path: '/packages/haj', changefreq: 'weekly', priority: '0.85' },
-  { path: '/packages/visa', changefreq: 'daily', priority: '0.9' },
-  { path: '/visa-application', changefreq: 'daily', priority: '0.9' },
-  { path: '/umrah-golden-visa', changefreq: 'weekly', priority: '0.9' },
-  { path: '/umrah-without-ticket', changefreq: 'weekly', priority: '0.9' },
-  { path: '/umrah-suspension-2026', changefreq: 'weekly', priority: '0.8' },
-  { path: '/nusuk-umrah-2026', changefreq: 'weekly', priority: '0.9' },
-  { path: '/packages/study-abroad', changefreq: 'weekly', priority: '0.8' },
-  { path: '/packages/expo', changefreq: 'weekly', priority: '0.8' },
-  { path: '/packages/domestic-group', changefreq: 'weekly', priority: '0.8' },
-  { path: '/rituals', changefreq: 'monthly', priority: '0.7' },
-  { path: '/about', changefreq: 'monthly', priority: '0.7' },
-  { path: '/contact', changefreq: 'monthly', priority: '0.8' },
-  { path: '/faq', changefreq: 'weekly', priority: '0.7' },
-  { path: '/news', changefreq: 'daily', priority: '0.7' },
-  { path: '/blog', changefreq: 'daily', priority: '0.7' },
-  { path: '/terms', changefreq: 'yearly', priority: '0.3' },
-  { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
+const SECTION_ORDER: Array<SitemapSection | 'Dynamic Packages' | 'Dynamic Articles'> = [
+  'Core Hub',
+  'Pillar & Pricing',
+  '8 City Hubs',
+  'Seasonal Clusters',
+  'Visa & Ritual Guides',
+  'Directory & Info',
+  'Legal',
+  'Dynamic Packages',
+  'Dynamic Articles',
 ];
+
+export const STATIC_SITEMAP_ENTRIES: SitemapEntry[] = Object.entries(ROUTE_SEO_MAP)
+  .filter(([, cfg]) => !cfg.noindex && Boolean(cfg.sitemap))
+  .map(([routePath, cfg]): SitemapEntry => {
+    const sm = cfg.sitemap!;
+    const images: SitemapImage[] | undefined =
+      sm.imageTitle && cfg.ogImage
+        ? [
+            {
+              loc: cfg.ogImage,
+              title: sm.imageTitle,
+              ...(sm.imageCaption ? { caption: sm.imageCaption } : {}),
+            },
+          ]
+        : undefined;
+
+    return {
+      path: routePath,
+      changefreq: sm.changefreq,
+      priority: sm.priority,
+      section: sm.section,
+      ...(images ? { images } : {}),
+    };
+  })
+  .sort((a, b) => {
+    const prioDiff = parseFloat(b.priority) - parseFloat(a.priority);
+    if (Math.abs(prioDiff) > 0.0001) return prioDiff;
+    const secA = SECTION_ORDER.indexOf(a.section || 'Directory & Info');
+    const secB = SECTION_ORDER.indexOf(b.section || 'Directory & Info');
+    if (secA !== secB) return secA - secB;
+    return a.path.localeCompare(b.path);
+  });
+
+export function toIsoDateOnly(rawValue: unknown, fallbackDate: string): string {
+  if (typeof rawValue === 'string' && rawValue.trim()) {
+    const parsed = new Date(rawValue);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString().split('T')[0];
+    }
+  } else if (rawValue && typeof (rawValue as any).toDate === 'function') {
+    try {
+      const d = (rawValue as any).toDate();
+      if (d instanceof Date && !Number.isNaN(d.getTime())) {
+        return d.toISOString().split('T')[0];
+      }
+    } catch {
+      // Fall back below
+    }
+  }
+  return fallbackDate;
+}
 
 export function escapeXml(value: string): string {
   return value
@@ -218,10 +96,21 @@ export function buildSitemapXml(
   lastmodDate = new Date().toISOString().split('T')[0],
   domain = SITE_DOMAIN
 ): string {
+  const normalizedDomain = domain.replace(/\/+$/, '');
+  const sortedEntries = [...entries].sort((a, b) => {
+    const prioDiff = parseFloat(b.priority) - parseFloat(a.priority);
+    if (Math.abs(prioDiff) > 0.0001) return prioDiff;
+    const secA = SECTION_ORDER.indexOf(a.section || 'Directory & Info');
+    const secB = SECTION_ORDER.indexOf(b.section || 'Directory & Info');
+    if (secA !== secB) return secA - secB;
+    return a.path.localeCompare(b.path);
+  });
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${entries
+${sortedEntries
   .map((entry) => {
+    const entryLastmod = toIsoDateOnly(entry.lastmod, lastmodDate);
     const imageXml = (entry.images || [])
       .filter((img) => img.loc)
       .map(
@@ -235,14 +124,34 @@ ${entries
       .join('\n');
 
     return `  <url>
-    <loc>${escapeXml(`${domain}${entry.path}`)}</loc>
-    <lastmod>${lastmodDate}</lastmod>
+    <loc>${escapeXml(`${normalizedDomain}${entry.path}`)}</loc>
+    <lastmod>${entryLastmod}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>${imageXml ? `\n${imageXml}` : ''}
   </url>`;
   })
   .join('\n')}
 </urlset>`;
+}
+
+export function buildRobotsTxt(origin = SITE_DOMAIN): string {
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+  const explicitAllows = STATIC_SITEMAP_ENTRIES.filter(
+    (entry) => parseFloat(entry.priority) >= 0.95 && entry.path !== '/'
+  ).map((entry) => `Allow: ${entry.path}`);
+
+  return `User-agent: *
+Allow: /
+${explicitAllows.join('\n')}
+Disallow: /admin
+Disallow: /profile
+Disallow: /wallet
+Disallow: /trip
+Disallow: /login
+Disallow: /api/
+
+Sitemap: ${normalizedOrigin}/sitemap.xml
+`;
 }
 
 export function extractSitemapLocs(xml: string): string[] {

@@ -1,64 +1,78 @@
 # Agility Travels Website Sitemap
 
-Below is the complete hierarchical listing of all public pages, pilgrim tools, administrative portals, and content clusters hosted on **Agility Travels**.
+Complete priority-tiered hierarchy of all indexable public landing pages, 8 Pakistan regional city hubs, 4 seasonal clusters, visa guides, pilgrim utilities, and restricted portals on **Agility Travels** (`https://agilitytravels.com`).
+
+> Dynamic runtime endpoints served automatically by Express (`server.ts`):
+> - `GET /sitemap.xml` — Live XML Image Sitemap combining all static routes + live Firestore `/package/:id` & `/blog/:id` entries with ISO `lastmod` and dynamic request origin support.
+> - `GET /robots.txt` — Crawl directives + explicit city/cluster `Allow` rules + dynamic `Sitemap:` declaration.
+> - `GET /llms.txt` — AI search & LLM pricing/routing index card.
 
 ---
 
-## 🗺️ Hierarchical Site Map
+## Hierarchical Sitemap Structure
 
 ```text
-Agility Travels Root (https://agilitytravels.pk)
+Agility Travels Root (https://agilitytravels.com)
 │
-├── 🏠 Public Portal & Core Landing Pages
-│   ├── / (Home - Main Travel & Pilgrimage Portal)
-│   ├── /contact (Contact Us & Office Location Inquiry)
-│   └── /faq (Frequently Asked Questions & Support Hub)
+├── [1.00] Core Portal
+│   └── / (Home — Umrah, Visas, Study in Finland & Global Tours)
 │
-├── 🕋 Travel & Pilgrimage Packages Directory
-│   ├── /packages/all (Complete Package Catalog)
-│   ├── /packages/umrah (Economy & Executive Umrah Packages)
-│   ├── /packages/expo (Corporate Expo & Trade Fair Packages)
-│   ├── /packages/study-abroad (International Student Visa & University Packages)
-│   ├── /packages/visa (Saudi, UAE, UK, Schengen Visa Processing)
-│   └── /package/:id (Dynamic Individual Package Detail & Passenger Customizer)
+├── [0.95] Primary Pillar & Pricing Hubs
+│   ├── /umrah-packages-prices (2026 Umrah Packages & Full PKR Price Matrix)
+│   └── /dubai-via-umrah-visa (Dubai via Umrah Visa & Multi-Country Combos)
 │
-├── 🕌 Pilgrim Interactive Suite
-│   ├── /rituals (Interactive Umrah & Hajj Ritual Rites Guide)
-│   ├── /wallet (Digital Document Vault for Passports & eVisas)
-│   ├── /trip (Active Pilgrimage & Travel Itinerary Tracker)
-│   └── /visa-status (Real-Time eVisa Application Tracking Engine)
+├── [0.95] 8 Pakistan Regional City Hubs
+│   ├── /umrah-packages-lahore (Lahore · LHE)
+│   ├── /umrah-packages-islamabad (Islamabad · ISB)
+│   ├── /umrah-packages-karachi (Karachi · KHI)
+│   ├── /umrah-packages-rawalpindi (Rawalpindi · ISB)
+│   ├── /umrah-packages-sargodha (Sargodha · M-2 LHE/ISB)
+│   ├── /umrah-packages-sialkot (Sialkot · SKT)
+│   ├── /umrah-packages-faisalabad (Faisalabad · LYP)
+│   └── /umrah-packages-multan (Multan · MUX)
 │
-├── 🤖 Conversational AI & Support
-│   └── /assistant (24/7 AI Travel & Booking Assistant)
+├── [0.95] 4 Seasonal & Competitor-Beating Clusters
+│   ├── /ramzan-umrah-packages (Ramzan 1st, 2nd & Last 10 Nights Ashra)
+│   ├── /21-days-umrah-package (21-Day Direct Saudi Airlines: Sharing/Quad/Triple/Double)
+│   ├── /budget-umrah-packages (Budget Economy PKR 235k & Land-Only PKR 85k)
+│   └── /hajj-packages-2026-2027 (Private & VIP Hajj 2026–2027 Pre-Registration)
 │
-├── 📰 Content Hub & Industry News
-│   ├── /blog (Pilgrimage Advice, Guides, and Travel Articles)
-│   ├── /blog/:id (Individual Blog Post Page)
-│   └── /news (Saudi Ministry Updates, Hajj Announcements, Expo News)
+├── [0.90] Core Catalogs & Visa Funnels
+│   ├── /packages/all (Complete Package & Visa Catalog)
+│   ├── /packages/umrah (Live Umrah Inventory)
+│   ├── /packages/visa (Dubai, Saudi & Global Visit Visas)
+│   ├── /visa-application (Online Umrah & UAE Visa Application Intake)
+│   ├── /umrah-golden-visa (1-Year Multiple-Entry Umrah Golden Visa Guide)
+│   ├── /umrah-without-ticket (Umrah Without Ticket & Visa-Only 2026)
+│   └── /nusuk-umrah-2026 (Nusuk App & Rawdah Permit Requirements 2026)
 │
-├── 👤 User Account & Authentication
-│   ├── /login (User Sign In & Registration)
-│   └── /profile (Pilgrim Profile, Active Bookings, Saved Documents)
+├── [0.85–0.80] Specialized Divisions, Advisories & Dynamic Inventory
+│   ├── /packages/haj (Haj 2026 Programs)
+│   ├── /packages/study-abroad (Study in Finland & European Admissions)
+│   ├── /packages/expo (Corporate Expo & GITEX Delegations)
+│   ├── /packages/domestic-group (Northern Pakistan & Group Tours)
+│   ├── /umrah-suspension-2026 (Hajj Season Dhu al-Hijjah Umrah Suspension Dates)
+│   ├── /contact (Johar Town Lahore HQ & 24/7 WhatsApp Desk)
+│   └── /package/:id (Dynamic Firestore Package Detail Pages · Priority 0.80)
 │
-└── 🛠️ Enterprise & Admin Control Desk (Restricted)
-    └── /admin (Inventory Manager, Lead Tracker, Banner & SEO CMS)
+├── [0.70–0.60] Guides, Utilities & Editorial Content
+│   ├── /rituals (Interactive Step-by-Step Umrah & Haj Ritual Guide)
+│   ├── /visa-status (Live Visa Status Tracker)
+│   ├── /assistant (24/7 AI Travel & Visa Concierge)
+│   ├── /faq (Travel FAQs & Visa Document Rules)
+│   ├── /about (About Agility Travels · Est. 2018)
+│   ├── /news (Daily Saudi/UAE Visa & Travel Alerts)
+│   ├── /blog (Travel Guides & Insights Index)
+│   └── /blog/:id (Dynamic Firestore Travel Guides & Articles · Priority 0.60)
+│
+├── [0.30] Legal & Policy Pages
+│   ├── /terms (Terms of Service & Booking Policy)
+│   └── /privacy (Privacy Policy & Document Security)
+│
+└── [noindex] Restricted User & Admin Portals (Excluded from Sitemap & Crawlers)
+    ├── /login (Traveler Sign-In)
+    ├── /profile (Client Bookings & Uploads)
+    ├── /wallet (Digital Passport & Visa Vault)
+    ├── /trip (Personalized Active Trip Itinerary)
+    └── /admin (Agency Operations & SEO Cockpit)
 ```
-
----
-
-## 🔗 Route Mapping Reference Table
-
-| Path | Component File | Description | Access Level |
-| :--- | :--- | :--- | :--- |
-| `/` | `src/pages/Home.tsx` | Main platform landing page | Public |
-| `/packages/:category` | `src/pages/Packages.tsx` | Filtered travel packages directory | Public |
-| `/package/:id` | `src/pages/PackageDetails.tsx` | Package details & passenger builder | Public |
-| `/rituals` | `src/pages/RitualGuide.tsx` | Umrah & Hajj ritual guide | Public |
-| `/wallet` | `src/pages/DocumentWallet.tsx` | Encrypted document store | Authenticated |
-| `/trip` | `src/pages/TripItinerary.tsx` | Active flight & hotel itinerary | Authenticated |
-| `/visa-status` | `src/pages/VisaTracking.tsx` | Live visa tracking timeline | Public / Applicant |
-| `/assistant` | `src/pages/Assistant.tsx` | AI travel assistant chat | Public |
-| `/blog` | `src/pages/Blog.tsx` | Travel guides and articles | Public |
-| `/news` | `src/pages/News.tsx` | Ministry news announcements | Public |
-| `/profile` | `src/pages/Profile.tsx` | Pilgrim account portal | Authenticated |
-| `/admin` | `src/pages/Admin.tsx` | Operational management desk | Super Admin |

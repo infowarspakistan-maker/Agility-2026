@@ -9,7 +9,10 @@ export default function TourPackageSchema({ pkg }: TourPackageSchemaProps) {
   useEffect(() => {
     if (!pkg) return;
 
-    const baseUrl = 'https://agilitytravels.com';
+    const baseUrl =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://agilitytravels.com';
     const packageUrl = `${baseUrl}/package/${pkg.id}`;
     const images =
       pkg.images && pkg.images.length > 0

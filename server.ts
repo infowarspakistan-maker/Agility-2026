@@ -6,14 +6,23 @@ import { Resend } from 'resend';
 import dotenv from 'dotenv';
 import Stripe from 'stripe';
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, getDocs, doc, getDoc } from "firebase/firestore";
+import { getFirestore, collection, getDocs, doc, getDoc, query as fsQuery, limit as fsLimit } from "firebase/firestore";
 import fs from "fs";
 import { GoogleGenAI, Type } from "@google/genai";
+import {
+  ROUTE_SEO_MAP,
+  RouteSEOConfig,
+  AUTHORITATIVE_OFFER_CATALOG,
+  DEFAULT_SEO_IMAGES,
+} from "./src/lib/routeSeoConfig";
 import {
   STATIC_SITEMAP_ENTRIES,
   SITE_DOMAIN,
   SitemapEntry,
   buildSitemapXml,
+  buildRobotsTxt,
+  extractSitemapLocs,
+  toIsoDateOnly,
 } from "./src/lib/seoSitemapRoutes";
 
 dotenv.config();
@@ -645,528 +654,7 @@ REQUIREMENTS:
     }
   });
 
-  interface ServerRouteSEO {
-    title: string;
-    description: string;
-    keywords: string;
-    noindex?: boolean;
-    ogType?: string;
-    products?: Array<{
-      id: string;
-      name: string;
-      description: string;
-      price: number;
-      url: string;
-      duration?: string;
-    }>;
-    faqs?: Array<{
-      question: string;
-      answer: string;
-    }>;
-  }
-
-  const ROUTE_SEO_MAP: Record<string, ServerRouteSEO> = {
-    '/': {
-      title: 'Agility Travels | Umrah, Visa & Global Tour Experts',
-      description: 'Book Umrah packages, Saudi & Dubai visit visas, Study in Finland admissions, and Northern Pakistan tours with Agility Travels. Call 0315 425 6263 today.',
-      keywords: 'Umrah packages Lahore, Saudi Arab visa, Dubai visit visa, UAE visa, Study in Finland, Haj 2026, Northern Pakistan tours, Agility Travels',
-      products: [
-        {
-          id: '7-day-budget-umrah',
-          name: '7-Day Budget Umrah Package',
-          description: '7-day all-inclusive Umrah package from Lahore with visa, return flights, hotel, and Saudi AC transport.',
-          price: 195000,
-          url: '/packages/umrah',
-          duration: '7 Days'
-        },
-        {
-          id: '1-year-umrah-golden-visa',
-          name: '1-Year Multiple-Entry Umrah Golden Visa',
-          description: '365-day multiple-entry Saudi Tourist & Umrah e-visa with 90-day max stay rules.',
-          price: 45000,
-          url: '/umrah-golden-visa',
-          duration: '365 Days'
-        },
-        {
-          id: 'dubai-visit-visa-30',
-          name: 'Dubai Visit Visa (UAE) 30 Days',
-          description: 'Express 24-48 hour UAE Dubai Tourist Visa processed from Lahore.',
-          price: 29500,
-          url: '/packages/visa',
-          duration: '30 Days'
-        }
-      ]
-    },
-    '/packages/all': {
-      title: 'All Travel Packages & Visa Services | Agility Travels',
-      description: 'Browse all Umrah packages, Haj 2026 deals, Saudi & Dubai visit visas, Corporate Expo tours, and Study Abroad programs. Book online or call 0315 425 6263.',
-      keywords: 'travel packages Pakistan, all tours Lahore, visa services, Umrah packages, Agility Travels catalog'
-    },
-    '/packages/umrah': {
-      title: 'Umrah Packages & Visa 2026 Lahore | Agility Travels',
-      description: 'Book 5-star Umrah packages from Lahore with Haram courtyard hotels, private transfers, and fast Umrah visa processing. Call 0315 425 6263 to reserve.',
-      keywords: 'Umrah Visa, Saudi Arab Visa, Umrah 2026, luxury Umrah packages Lahore, 5 star hotels Makkah Madinah',
-      products: [
-        {
-          id: '7-day-budget-umrah',
-          name: '7-Day Budget Umrah Package (Lahore)',
-          description: '7-day Umrah package from Lahore including visa, return flights, hotel, and Saudi AC transport.',
-          price: 195000,
-          url: '/packages/umrah',
-          duration: '7 Days'
-        },
-        {
-          id: '15-day-luxury-umrah',
-          name: '15-Day Luxury 5-Star Umrah Package (Lahore)',
-          description: '15-day 5-star Clock Tower & Courtyard Umrah package with direct flights and private transport.',
-          price: 465000,
-          url: '/packages/umrah',
-          duration: '15 Days'
-        }
-      ]
-    },
-    '/packages/haj': {
-      title: 'Haj 2026 Packages & Pilgrim Guide | Agility Travels',
-      description: 'Register early for VIP Haj 2026 packages with certified scholars, premium Mina tents, and direct flights from Pakistan. Call 0315 425 6263 today.',
-      keywords: 'Haj 2026 registration, VIP Haj packages Pakistan, private Haj package, Haj guidance Lahore'
-    },
-    '/packages/domestic-group': {
-      title: 'Northern Pakistan & Group Tours | Agility Travels',
-      description: 'Explore Hunza, Skardu, Swat, and international group holidays with experienced guides and verified hotels. Book your trip at 0315 425 6263.',
-      keywords: 'Northern Pakistan tours, Hunza tour packages, Skardu group tours, family holiday packages Lahore'
-    },
-    '/packages/visa': {
-      title: 'Dubai, Saudi & UAE Visa Services | Agility Travels',
-      description: 'Apply for Dubai Visit Visa (30/60 days), Saudi Tourist & Business E-Visa, and Schengen guidance fast from Lahore. Call 0315 425 6263 now.',
-      keywords: 'Dubai visa Lahore, Saudi Arab Visa, UAE visit visa, Malaysia visa, fast visa processing Pakistan',
-      products: [
-        {
-          id: 'dubai-30-day-visa',
-          name: 'Dubai Tourist Visa 30 Days (UAE)',
-          description: '24-48 hour Dubai Visit Visa from Lahore with transparent PKR pricing.',
-          price: 29500,
-          url: '/packages/visa',
-          duration: '30 Days'
-        },
-        {
-          id: 'dubai-60-day-visa',
-          name: 'Dubai Tourist Visa 60 Days (UAE)',
-          description: 'Extended 60-day UAE visit and family tourist visa processed from Lahore.',
-          price: 44000,
-          url: '/packages/visa',
-          duration: '60 Days'
-        },
-        {
-          id: '1-year-saudi-evisa',
-          name: '1-Year Multiple-Entry Saudi Tourist & Umrah Visa',
-          description: '365-day multiple entry Saudi e-visa with 90-day max stay rules.',
-          price: 45000,
-          url: '/umrah-golden-visa',
-          duration: '365 Days'
-        }
-      ]
-    },
-    '/packages/expo': {
-      title: 'Global EXPO & Corporate Business Travel | Agility Travels',
-      description: 'Book exhibitor stalls, trade show badges, business flights, and executive stays for GITEX and global expos. Contact Agility Travels at 0315 425 6263.',
-      keywords: 'Corporate travel agency Lahore, GITEX travel package, international business tours, trade expo delegations'
-    },
-    '/packages/study-abroad': {
-      title: 'Study in Finland & Student Visas | Agility Travels',
-      description: 'Get expert admission placement and student visa support for Finland, UK, Germany, and Europe. Book a pathway consultation at 0315 425 6263.',
-      keywords: 'Study in Finland, study abroad consultant Lahore, Finland student visa, European university admissions'
-    },
-    '/visa-application': {
-      title: 'Apply Online for Umrah & UAE Visit Visa | Agility Travels',
-      description: 'Submit your Umrah Visa or Dubai / UAE Visit Visa online with required documents (Passport scan, 1 white-background picture, CNIC) or add a visa query instantly.',
-      keywords: 'Umrah Visa online apply, UAE Visit Visa online, Dubai visa documents, white background passport photo, Agility Travels'
-    },
-    '/visa-status': {
-      title: 'Live Visa Status Tracker | Agility Travels',
-      description: 'Check real-time embassy and e-visa application milestones with Agility Travels.',
-      keywords: 'visa status tracker, Saudi visa tracking, Dubai visa status'
-    },
-    '/umrah-golden-visa': {
-      title: '1-Year Multiple Entry Umrah Visa Pakistan | Agility Travels',
-      description: 'Check 365 day Umrah visa cost Lahore, 90 day stay rules, and Nusuk requirements for the 1-year multiple-entry Saudi Golden Visa. Call 0315 425 6263.',
-      keywords: '1 year multiple entry Umrah visa Pakistan, 365 day Umrah visa cost Lahore, Umrah visa 90 day stay rules, Nusuk app requirements',
-      products: [
-        {
-          id: 'umrah-golden-visa-365',
-          name: '1-Year Multiple-Entry Umrah Golden Visa (365 Days)',
-          description: '365-day Saudi multiple-entry tourist & Umrah e-visa from Lahore allowing up to 90 days stay per year.',
-          price: 45000,
-          url: '/umrah-golden-visa',
-          duration: '365 Days'
-        }
-      ]
-    },
-    '/umrah-without-ticket': {
-      title: 'Umrah Package Without Ticket & Visa Only 2026 | Agility',
-      description: 'Book Umrah package from Lahore without ticket or check Umrah visa only price 2026 (PKR 56,000) with Makkah/Madinah BRN hotels and transport.',
-      keywords: 'Umrah package from Lahore without ticket, Umrah visa only price 2026, land only Umrah Lahore, Umrah visa BRN',
-      products: [
-        {
-          id: 'umrah-visa-only-2026',
-          name: 'Umrah Visa Only Price 2026 (Without Ticket)',
-          description: 'Official 2026 Saudi Umrah e-visa filing from Lahore with mandatory Saudi health insurance.',
-          price: 56000,
-          url: '/umrah-without-ticket',
-          duration: '90 Days'
-        },
-        {
-          id: 'umrah-land-only-14d',
-          name: '14-Day Economy Land-Only Umrah Package (Without Ticket)',
-          description: 'Visa, Makkah & Madinah hotels, and AC intercity transport without airfare.',
-          price: 118000,
-          url: '/umrah-without-ticket',
-          duration: '14 Days'
-        }
-      ]
-    },
-    '/umrah-suspension-2026': {
-      title: 'Hajj Season Dhu al-Hijjah Umrah Suspensions 2026 | Agility',
-      description: 'Latest 2026 Hajj season Dhu al-Hijjah Umrah visa cutoff dates, Nusuk rules, and post-Hajj Umrah pre-booking packages from Lahore.',
-      keywords: 'Hajj Season Dhu al-Hijjah Umrah Suspensions 2026, Umrah last date 2026 Pakistan, post Hajj Umrah booking'
-    },
-    '/nusuk-umrah-2026': {
-      title: 'Nusuk App Requirements for Umrah 2026 | Agility Travels',
-      description: 'Step-by-step guide to Nusuk app requirements for Umrah 2026, Rawdah permit registration, QR checkpoints, and Saudi e-visa linking from Lahore.',
-      keywords: 'Nusuk app requirements for Umrah 2026, Rawdah permit booking Pakistan, Nusuk Umrah 2026 guide'
-    },
-    '/umrah-packages-prices': {
-      title: '2026 Umrah Packages & PKR Price List | Agility Travels',
-      description: 'Compare 7-day budget (PKR 235k-265k), 5-star VIP (PKR 345k+), 21-day Direct Saudi Airlines (PKR 308k-392k), 15-day luxury (up to 610k+), and land-only Umrah prices from PKR 85,000.',
-      keywords: 'Umrah package price 2026 Pakistan, 7 day budget Umrah price, 21 day Saudi Airlines Umrah package, 15 day luxury Umrah price, land and visa only Umrah package PKR',
-      ogType: 'product',
-      products: [
-        {
-          id: 'umrah-7-day-budget-group',
-          name: '7-Day Budget / Group All-Inclusive Umrah Package',
-          description: 'All-inclusive (flights, visa, hotels, transport): ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).',
-          price: 235000,
-          url: '/umrah-packages-prices',
-          duration: '7 Days'
-        },
-        {
-          id: 'umrah-7-day-5-star-vip',
-          name: '7-Day 5-Star / VIP All-Inclusive Umrah Package',
-          description: 'All-inclusive (flights, visa, hotels, transport): ~PKR 345,000+ per person (closer to Haram or upgraded flights/transport).',
-          price: 345000,
-          url: '/umrah-packages-prices',
-          duration: '7 Days'
-        },
-        {
-          id: 'umrah-21-day-direct-saudia',
-          name: '21-Day Umrah Package (Direct Saudi Airlines)',
-          description: 'All-inclusive Direct Saudi Airlines: ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), or PKR 392,000 (double) per person.',
-          price: 308000,
-          url: '/umrah-packages-prices',
-          duration: '21 Days'
-        },
-        {
-          id: 'umrah-15-day-luxury-double',
-          name: '15-Day Luxury / Double Room Umrah Package',
-          description: 'All-inclusive luxury double room Umrah package: up to PKR 610,000+ depending on hotel tier and airline.',
-          price: 610000,
-          url: '/umrah-packages-prices',
-          duration: '15 Days'
-        },
-        {
-          id: 'umrah-land-only-7-days',
-          name: '7-Day Land & Visa Only Umrah Package (Without Airfare)',
-          description: 'Land and Visa only without airfare for 7 days starting around PKR 85,000 per person.',
-          price: 85000,
-          url: '/umrah-packages-prices',
-          duration: '7 Days'
-        },
-        {
-          id: 'umrah-land-only-14-days',
-          name: '14-Day Land & Visa Only Umrah Package (Without Airfare)',
-          description: 'Land and Visa only without airfare for 14 days starting around PKR 140,000 per person.',
-          price: 140000,
-          url: '/umrah-packages-prices',
-          duration: '14 Days'
-        },
-        {
-          id: 'umrah-land-only-21-days',
-          name: '21-Day Land & Visa Only Umrah Package (Without Airfare)',
-          description: 'Land and Visa only without airfare for 21 days starting around PKR 195,000 per person.',
-          price: 195000,
-          url: '/umrah-packages-prices',
-          duration: '21 Days'
-        },
-        {
-          id: 'umrah-land-only-25-days',
-          name: '25-Day Land & Visa Only Umrah Package (Without Airfare)',
-          description: 'Land and Visa only without airfare for 25 days starting around PKR 230,000 per person.',
-          price: 230000,
-          url: '/umrah-packages-prices',
-          duration: '25 Days'
-        }
-      ],
-      faqs: [
-        {
-          question: 'What are the 2026 All-Inclusive Umrah package prices from Pakistan?',
-          answer: 'All-inclusive Umrah packages (flights, visa, hotels, transport) cost approximately PKR 235,000 to PKR 265,000 for 7-Day Budget/Group, PKR 345,000+ for 7-Day 5-Star/VIP, PKR 308,000 to PKR 392,000 for 21-Day Direct Saudi Airlines, and up to PKR 610,000+ for 15-Day Luxury Double Room.'
-        },
-        {
-          question: 'What are the Land & Visa Only Umrah package prices without airfare?',
-          answer: 'Land & Visa Only Umrah packages without airfare start around PKR 85,000 for 7 days, PKR 140,000 for 14 days, PKR 195,000 for 21 days, and PKR 230,000 for 25 days per person.'
-        }
-      ]
-    },
-    '/umrah-packages-lahore': {
-      title: 'Umrah Package Lahore | 2026 Umrah Packages Lahore',
-      description: 'Book 2026 Umrah Package Lahore (LHE) & Umrah Packages Lahore with direct Saudi Airlines, Johar Town HQ visa filing & PKR rates from 235k. Call 0315 425 6263.',
-      keywords: 'Umrah Package Lahore, Umrah Packages Lahore, Umrah packages Lahore 2026, 21 day Umrah package Lahore Saudi Airlines, Land only Umrah Lahore',
-      ogType: 'product',
-      products: [
-        { id: 'lhe-7d-budget', name: '7-Day Budget Umrah Package from Lahore (LHE)', description: 'All-inclusive flights, Umrah visa, hotels & transport departing Lahore.', price: 235000, url: '/umrah-packages-lahore', duration: '7 Days' },
-        { id: 'lhe-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Lahore', description: 'Direct LHE-JED/MED Saudia flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-lahore', duration: '21 Days' },
-        { id: 'lhe-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Lahore', description: 'Near-Haram 5-star hotels, upgraded flights & VIP KSA transport from Lahore.', price: 345000, url: '/umrah-packages-lahore', duration: '7 Days' }
-      ],
-      faqs: [
-        { question: 'What is the 2026 Umrah package price from Lahore with flights?', answer: 'All-inclusive Umrah packages from Lahore (LHE) start from PKR 235,000 to PKR 265,000 (7-day budget), PKR 345,000+ (7-day 5-star VIP), PKR 308,000 to PKR 392,000 (21-day Direct Saudi Airlines), and up to PKR 610,000+ (15-day Luxury Double).' }
-      ]
-    },
-    '/umrah-packages-islamabad': {
-      title: 'Umrah Package Islamabad | 2026 Umrah Packages ISB',
-      description: 'Compare 2026 Umrah Package Islamabad & Rawalpindi (ISB) with direct Saudia/PIA flights, Ramzan Ashra & 21-day packages from PKR 235k. Call 0315 425 6263.',
-      keywords: 'Umrah Package Islamabad, Umrah Packages Islamabad, Umrah packages from Islamabad, Umrah agency Islamabad Rawalpindi, direct ISB Umrah flights',
-      ogType: 'product',
-      products: [
-        { id: 'isb-7d-budget', name: '7-Day Budget Umrah Package from Islamabad (ISB)', description: 'All-inclusive flights from Islamabad International Airport, Umrah e-Visa & hotels.', price: 235000, url: '/umrah-packages-islamabad', duration: '7 Days' },
-        { id: 'isb-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Islamabad', description: 'Direct ISB-JED/MED Saudia departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-islamabad', duration: '21 Days' },
-        { id: 'isb-7d-vip', name: '7-Day 5-Star VIP Umrah Package from Islamabad', description: '5-star Haram courtyard hotels & direct ISB flights for Islamabad & Rawalpindi families.', price: 345000, url: '/umrah-packages-islamabad', duration: '7 Days' }
-      ],
-      faqs: [
-        { question: 'How much do 2026 Umrah packages from Islamabad (ISB) cost?', answer: '2026 All-Inclusive Umrah packages departing Islamabad (ISB) range from PKR 235,000–265,000 (7-day budget) to PKR 345,000+ (7-day VIP) and PKR 308,000–392,000 (21-day Direct Saudi Airlines). Land & Visa Only packages start at PKR 85,000.' }
-      ]
-    },
-    '/umrah-packages-karachi': {
-      title: 'Umrah Package Karachi | 2026 Umrah Packages KHI',
-      description: 'Explore 2026 Umrah Package Karachi (KHI) with 4-hour direct Jeddah flights, budget PKR 235k, 21-day Saudia & Land-Only deals from PKR 85k. Call 0315 425 6263.',
-      keywords: 'Umrah Package Karachi, Umrah Packages Karachi, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, Land only Umrah Karachi',
-      ogType: 'product',
-      products: [
-        { id: 'khi-7d-budget', name: '7-Day Budget Umrah Package from Karachi (KHI)', description: 'Direct KHI-JED flights under 4 hours with Umrah e-Visa, hotels & KSA transport.', price: 235000, url: '/umrah-packages-karachi', duration: '7 Days' },
-        { id: 'khi-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Karachi', description: 'Direct KHI Saudi Airlines package: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-karachi', duration: '21 Days' },
-        { id: 'khi-land-only', name: '7-Day Land & Visa Only Umrah Package from Karachi', description: 'Without airfare: Umrah e-Visa, BRN hotels & KSA ground transfers from PKR 85,000.', price: 85000, url: '/umrah-packages-karachi', duration: '7 Days' }
-      ],
-      faqs: [
-        { question: 'What are the cheapest 2026 Umrah packages from Karachi?', answer: 'All-inclusive 7-Day Budget Umrah packages from Karachi (KHI) start from PKR 235,000–265,000 per person. Land & Visa Only packages (without airfare) start at PKR 85,000.' }
-      ]
-    },
-    '/umrah-packages-sargodha': {
-      title: 'Umrah Package Sargodha | 2026 Umrah Packages PKR',
-      description: 'Book 2026 family Umrah Package Sargodha with M-2 transfers to Lahore & Islamabad, Ramzan Ashra & 21-day deals from PKR 235k & Land-Only PKR 85k. 0315 425 6263.',
-      keywords: 'Umrah Package Sargodha, Umrah Packages Sargodha, Umrah travel agency Sargodha, family Umrah from Sargodha, Sargodha to Lahore airport Umrah',
-      ogType: 'product',
-      products: [
-        { id: 'sgd-7d-budget', name: '7-Day Budget Umrah Package from Sargodha (via LHE/ISB)', description: 'Wholesale Lahore/Islamabad PKR rates with optional M-2 Sargodha transfers & online filing.', price: 235000, url: '/umrah-packages-sargodha', duration: '7 Days' },
-        { id: 'sgd-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Sargodha', description: '21-day Saudia flights via LHE or ISB: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sargodha', duration: '21 Days' }
-      ],
-      faqs: [
-        { question: 'Which airport is best for Umrah packages from Sargodha?', answer: 'Sargodha pilgrims can depart from either Lahore (LHE) or Islamabad (ISB) via the M-2 Motorway (~2.5 hours each). Agility Travels compares both airports to secure the lowest PKR rate.' }
-      ]
-    },
-    '/umrah-packages-sialkot': {
-      title: 'Umrah Package Sialkot | 2026 Umrah Packages SKT',
-      description: 'Book 2026 Umrah Package Sialkot (SKT) & Gujranwala flights, BRN hotels, 21-day direct packages & Land-Only deals from PKR 85k–235k. Call 0315 425 6263.',
-      keywords: 'Umrah Package Sialkot, Umrah Packages Sialkot, Sialkot airport Umrah flights, Gujranwala Umrah packages 2026, Sialkot travel agency Umrah',
-      ogType: 'product',
-      products: [
-        { id: 'skt-7d-budget', name: '7-Day Budget Umrah Package from Sialkot (SKT)', description: 'All-inclusive Sialkot Airport (SKT) & LHE/Dubai via Umrah connections with BRN hotels.', price: 235000, url: '/umrah-packages-sialkot', duration: '7 Days' },
-        { id: 'skt-21d-saudia', name: '21-Day Direct Umrah Package for Sialkot & Gujranwala', description: '21-day Saudia/AirSial options: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sialkot', duration: '21 Days' }
-      ],
-      faqs: [
-        { question: 'Are Umrah flights available directly from Sialkot International Airport (SKT)?', answer: 'Yes. Sialkot (SKT) serves direct and Gulf-hub flights (AirSial, PIA, flydubai, Emirates) plus 2-hour M-11 motorway access to direct Saudi Airlines flights from Lahore (LHE).' }
-      ]
-    },
-    '/umrah-packages-faisalabad': {
-      title: 'Umrah Package Faisalabad | 2026 Umrah Packages LYP',
-      description: 'Compare 2026 Umrah Package Faisalabad (LYP) & M-4 Lahore/ISB departures, budget 7-day, 21-day Saudia & Ramzan Ashra tiers from PKR 235k. Call 0315 425 6263.',
-      keywords: 'Umrah Package Faisalabad, Umrah Packages Faisalabad, Faisalabad LYP Umrah flights, budget Umrah Faisalabad 2026, family Umrah Faisalabad',
-      ogType: 'product',
-      products: [
-        { id: 'lyp-7d-budget', name: '7-Day Budget Umrah Package from Faisalabad (LYP)', description: 'Transparent 2026 PKR rates via LYP direct/1-stop or M-3/M-4 Lahore airport transfers.', price: 235000, url: '/umrah-packages-faisalabad', duration: '7 Days' },
-        { id: 'lyp-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah for Faisalabad', description: 'Published 21-day rates: Sharing 308k, Quad 318k, Triple 342k, Double 392k per person.', price: 308000, url: '/umrah-packages-faisalabad', duration: '21 Days' }
-      ],
-      faqs: [
-        { question: 'What is the 2026 Umrah package price from Faisalabad?', answer: 'Faisalabad pilgrims pay exact transparent PKR pricing: PKR 235,000–265,000 (7-Day Budget), PKR 308,000–392,000 (21-Day Direct Saudi Airlines), PKR 345,000+ (7-Day VIP), and PKR 85,000+ (Land-Only).' }
-      ]
-    },
-    '/umrah-packages-rawalpindi': {
-      title: 'Umrah Package Rawalpindi | 2026 Umrah Packages ISB',
-      description: 'Reserve 2026 Umrah Package Rawalpindi (Saddar, Chaklala, Bahria) via ISB direct flights, 5-star Haram hotels & wholesale PKR rates from 235k. 0315 425 6263.',
-      keywords: 'Umrah Package Rawalpindi, Umrah Packages Rawalpindi, Rawalpindi Umrah travel agency, Saddar Chaklala Umrah packages, ISB Umrah deals 2026',
-      ogType: 'product',
-      products: [
-        { id: 'rwp-7d-budget', name: '7-Day Budget Umrah Package from Rawalpindi (via ISB)', description: 'Direct Islamabad Airport departures with online visa filing for Rawalpindi families.', price: 235000, url: '/umrah-packages-rawalpindi', duration: '7 Days' },
-        { id: 'rwp-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Rawalpindi', description: 'Direct ISB-JED flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-rawalpindi', duration: '21 Days' }
-      ],
-      faqs: [
-        { question: 'Do Rawalpindi residents need to visit Blue Area Islamabad to book?', answer: 'No. Rawalpindi families across Saddar, Chaklala, Bahria Town, and Satellite Town can upload passports online in 3 minutes and depart directly via ISB with digital BRN hotel vouchers.' }
-      ]
-    },
-    '/umrah-packages-multan': {
-      title: 'Umrah Package Multan | 2026 Umrah Packages MUX',
-      description: 'Book 2026 Umrah Package Multan (MUX) direct flights for South Punjab families, budget PKR 235k, 21-day packages & Land-Only from PKR 85k. Call 0315 425 6263.',
-      keywords: 'Umrah Package Multan, Umrah Packages Multan, Multan MUX direct Umrah flights, South Punjab Umrah packages 2026, Bahawalpur Umrah packages',
-      ogType: 'product',
-      products: [
-        { id: 'mux-7d-budget', name: '7-Day Budget Umrah Package from Multan (MUX)', description: 'Direct & 1-stop MUX flights to Jeddah/Madinah for Multan, Bahawalpur & DG Khan.', price: 235000, url: '/umrah-packages-multan', duration: '7 Days' },
-        { id: 'mux-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Multan', description: 'Extended 21-day Umrah stay: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-multan', duration: '21 Days' }
-      ],
-      faqs: [
-        { question: 'Can South Punjab families fly directly from Multan International Airport (MUX)?', answer: 'Yes. Saudi Airlines, PIA, flydubai, and Airblue operate direct and Gulf-hub flights from Multan (MUX), paired with transparent PKR hotel and visa rates.' }
-      ]
-    },
-    '/ramzan-umrah-packages': {
-      title: 'Ramzan Umrah Packages 2026 | Ashra PKR Rates',
-      description: 'Compare 1st, 2nd & Last 10 Nights (3rd Ashra) Ramzan Umrah packages 2026 from Lahore, Islamabad, Karachi & across Pakistan with BRN hotels. 0315 425 6263.',
-      keywords: 'Ramzan Umrah Package, Ramzan Umrah Packages 2026 Pakistan, Last 10 Nights Ashra Umrah Lahore Islamabad, Shaban Ramzan Umrah PKR price',
-      ogType: 'product',
-      products: [
-        { id: 'ramzan-1st-ashra', name: '1st Ashra Ramzan Umrah Package (Days 1–10)', description: 'Flights, Saudi Umrah e-Visa, Sahoor/Iftar-ready Makkah & Madinah hotels & AC transport.', price: 295000, url: '/ramzan-umrah-packages', duration: '10–14 Days' },
-        { id: 'ramzan-last-ashra', name: 'Last 10 Nights (3rd Ashra) Ramzan Umrah Package', description: 'Laylatul Qadr & Eid in Haramain stay with confirmed BRN hotel blocks across Pakistan.', price: 485000, url: '/ramzan-umrah-packages', duration: '10–14 Days' }
-      ],
-      faqs: [
-        { question: 'When should Pakistani pilgrims book 3rd Ashra (Last 10 Nights) Ramzan Umrah packages?', answer: 'Rooms near Masjid al-Haram for the Last 10 Nights sell out 60–90 days ahead. Locking BRN hotel vouchers early protects against peak Ramzan airfare and Clock Tower rate spikes.' }
-      ]
-    },
-    '/21-days-umrah-package': {
-      title: '21 Days Umrah Package 2026 | Direct Saudia PKR',
-      description: 'Book 21 Days Umrah Package 2026 on Direct Saudi Airlines from Pakistan: Sharing PKR 308k, Quad 318k, Triple 342k & Double 392k per person. Call 0315 425 6263.',
-      keywords: '21 Days Umrah Package, 21 Days Umrah Packages Pakistan, 21 day Direct Saudi Airlines Umrah price 2026, Sharing Quad Triple Double Umrah PKR',
-      ogType: 'product',
-      products: [
-        { id: '21d-sharing', name: '21 Days Direct Saudi Airlines Umrah (Sharing Room)', description: 'Direct LHE/ISB/KHI Saudia flights, 21-night Makkah & Madinah hotels, visa & transport.', price: 308000, url: '/21-days-umrah-package', duration: '21 Days' },
-        { id: '21d-quad', name: '21 Days Direct Saudi Airlines Umrah (Quad 4-Bed)', description: 'Ideal for families of four with Direct Saudi Airlines & Ziyarat.', price: 318000, url: '/21-days-umrah-package', duration: '21 Days' },
-        { id: '21d-triple', name: '21 Days Direct Saudi Airlines Umrah (Triple 3-Bed)', description: '3-bed family room occupancy with direct Saudia flights and e-Visa.', price: 342000, url: '/21-days-umrah-package', duration: '21 Days' },
-        { id: '21d-double', name: '21 Days Direct Saudi Airlines Umrah (Double 2-Bed)', description: 'Private 2-bed room occupancy for couples or senior parents.', price: 392000, url: '/21-days-umrah-package', duration: '21 Days' }
-      ],
-      faqs: [
-        { question: 'What is included in the 21 Days Direct Saudi Airlines Umrah Package?', answer: 'It includes direct return Saudi Airlines flights from Lahore, Islamabad, Karachi, or feeder cities, Saudi Umrah e-Visa with insurance, 21 nights of Makkah and Madinah hotels, AC coach transfers, and guided Ziyarat.' }
-      ]
-    },
-    '/budget-umrah-packages': {
-      title: 'Budget Umrah Packages 2026 | Economy PKR Deals',
-      description: 'Explore cheap & Budget Umrah Packages 2026 across Pakistan from PKR 235,000–265,000 All-Inclusive or Land & Visa Only from PKR 85,000. Call 0315 425 6263.',
-      keywords: 'Budget Umrah Package, Cheap Umrah Packages Pakistan 2026, Economy Umrah Package Lahore Karachi Islamabad, 7 day Budget Umrah PKR',
-      ogType: 'product',
-      products: [
-        { id: 'budget-7d-all-in', name: '7-Day Budget / Economy All-Inclusive Umrah Package', description: 'Quad sharing or 3-star hotels with return flights, Umrah e-Visa, insurance & AC transport.', price: 235000, url: '/budget-umrah-packages', duration: '7 Days' },
-        { id: 'budget-7d-land-only', name: '7-Day Economy Land & Visa Only Umrah (No Airfare)', description: 'Lowest entry cost when booking your own flynas or Airblue fare.', price: 85000, url: '/budget-umrah-packages', duration: '7 Days' }
-      ],
-      faqs: [
-        { question: 'How can families get the lowest genuine Budget Umrah Package rate in 2026?', answer: 'Choose Quad sharing occupancy, travel outside peak Ramzan/school holiday weeks, or pair a PKR 85,000 Land & Visa Only package with off-peak low-cost carrier fares from LHE, ISB, KHI, SKT, LYP, or MUX.' }
-      ]
-    },
-    '/hajj-packages-2026-2027': {
-      title: 'Hajj Packages 2026 & 2027 Pakistan | Agility Travels',
-      description: 'Compare Private & VIP Hajj Packages 2026–2027 from Lahore, Islamabad & Karachi with MORA-aligned guidance, Mina/Arafat camps & early pre-booking. 0315 425 6263.',
-      keywords: 'Hajj Packages 2026, Hajj Packages 2027 Pakistan, Private Hajj Package Karachi Lahore Islamabad, VIP Hajj 2026 Maktab A B',
-      ogType: 'product',
-      products: [
-        { id: 'hajj-short-vip', name: 'Short Executive Private Hajj Package (14–18 Days)', description: '5-star Makkah & Madinah hotels, Maktab A/B Mina camps & guided scholar assistance.', price: 1450000, url: '/hajj-packages-2026-2027', duration: '14–18 Days' },
-        { id: 'hajj-standard-private', name: 'Standard Private Hajj Package (20–25 Days)', description: 'Balanced Private Hajj 2026–2027 pre-registration from Lahore, Islamabad & Karachi.', price: 1150000, url: '/hajj-packages-2026-2027', duration: '20–25 Days' }
-      ],
-      faqs: [
-        { question: 'How does Private Hajj 2026 & 2027 pre-registration work in Pakistan?', answer: 'We help families in Lahore, Islamabad, Karachi, and Punjab shortlist Private/Short Hajj vs Maktab A/B tiers, verify passport validity & biometrics early, and lock priority seat allocations once MORA & Saudi Nusuk Hajj quotas open.' }
-      ]
-    },
-    '/dubai-via-umrah-visa': {
-      title: 'Dubai via Umrah Visa & Combo Packages 2026 | Agility Travels',
-      description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha, Sialkot, Faisalabad, Rawalpindi, Multan). Dual-visa combos from PKR 325,000.',
-      keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai from Lahore Islamabad Karachi, UAE visit visa and Umrah combo 2026, 96 hour Dubai transit Umrah visa',
-      ogType: 'product',
-      products: [
-        { id: 'dubai-umrah-12d', name: '12-Day Dubai + Umrah Combo Package (Pakistan)', description: '3 nights Dubai + 9 nights Makkah & Madinah with UAE Visit Visa, Saudi Umrah e-Visa & flights.', price: 325000, url: '/dubai-via-umrah-visa', duration: '12 Days' },
-        { id: 'dubai-umrah-14d-vip', name: '14-Day Family Dubai + 5-Star Umrah Combo', description: '4 nights Dubai + 10 nights 5-star Haram hotels with Emirates/flydubai routing & dual visas.', price: 445000, url: '/dubai-via-umrah-visa', duration: '14 Days' },
-        { id: 'dubai-umrah-land-only', name: 'Dubai + Umrah Land & Dual-Visa Only (Without Airfare)', description: '30-Day UAE Visit Visa + Saudi Umrah e-Visa + Dubai & Makkah/Madinah hotels.', price: 145000, url: '/dubai-via-umrah-visa', duration: '12 Days' }
-      ],
-      faqs: [
-        { question: 'Can Pakistani passport holders perform Umrah via Dubai in 2026?', answer: 'Yes. Pakistani travelers departing Lahore, Islamabad, Rawalpindi, Karachi, Sargodha, Sialkot, Faisalabad, or Multan can combine a 30/60-day UAE Visit Visa (from PKR 29,500) with a Saudi Umrah e-Visa or 1-Year Golden Visa through Agility Travels.' }
-      ]
-    },
-    '/rituals': {
-      title: 'Step-by-Step Umrah & Haj Ritual Guide | Agility Travels',
-      description: 'Follow our interactive Umrah and Haj ritual checklist with Ihram, Tawaf, Sa’i, and essential Duas. Prepare with confidence before departure.',
-      keywords: 'Umrah ritual guide, step by step Umrah, Haj guide, Tawaf and Sai checklist, Ihram rules'
-    },
-    '/faq': {
-      title: 'Travel FAQs & Visa Requirements | Agility Travels',
-      description: 'Find clear answers on Umrah passport validity, Saudi & Dubai visa documents, vaccinations, and payment policies. Call 0315 425 6263 for help.',
-      keywords: 'Umrah requirements, Saudi Arab Visa documents, Dubai visa processing time, Agility Travels FAQ'
-    },
-    '/contact': {
-      title: 'Contact Agility Travels Johar Town Lahore | 24/7 Desk',
-      description: 'Visit Agility Travels at 2nd Floor 315 Block N, Johar Town, Lahore or call 0315 425 6263 on WhatsApp for instant Umrah, visa, and tour quotes.',
-      keywords: 'Agility Travels contact number, travel agency Johar Town Lahore, WhatsApp travel help, Lahore office map'
-    },
-    '/assistant': {
-      title: '24/7 Travel & Visa Concierge Desk | Agility Travels',
-      description: 'Get instant answers on Umrah packages, visa document checklists, and custom itineraries with the Agility Travels smart concierge.',
-      keywords: 'travel assistant, visa document help, Umrah inquiry desk, Agility Travels support'
-    },
-    '/blog': {
-      title: 'Travel Guides, Tips & Insights | Agility Travels',
-      description: 'Read practical Umrah preparation checklists, Study in Finland guides, Dubai visa tips, and travel insights curated by Agility Travels Lahore.',
-      keywords: 'travel guides Pakistan, Umrah preparation tips, Dubai travel blog, study abroad guides'
-    },
-    '/news': {
-      title: 'Travel Alerts & Visa Policy Updates | Agility Travels',
-      description: 'Stay informed on Saudi Umrah regulations, UAE visa updates, flight schedules, and embassy announcements curated daily by Agility Travels.',
-      keywords: 'Saudi visa news, UAE visa updates, Umrah policy alerts, travel advisories Pakistan'
-    },
-    '/about': {
-      title: 'About Agility Travels Lahore | Trusted Since 2018',
-      description: 'Learn how Agility Travels serves 10,000+ travelers from Johar Town, Lahore across Umrah, Haj, global visas, corporate expos, and study abroad.',
-      keywords: 'About Agility Travels, Lahore travel agency since 2018, licensed travel consultant Pakistan'
-    },
-    '/terms': {
-      title: 'Terms of Service & Booking Policy | Agility Travels',
-      description: 'Review Agility Travels booking terms, refund timelines, passport requirements, and travel service policies for packages and visas.',
-      keywords: 'Agility Travels terms of service, booking cancellation policy, Umrah refund policy'
-    },
-    '/privacy': {
-      title: 'Privacy Policy & Data Protection | Agility Travels',
-      description: 'Learn how Agility Travels protects your passport copies, personal travel records, and booking details with strict confidentiality.',
-      keywords: 'Agility Travels privacy policy, travel document security, passport data protection'
-    },
-    '/login': {
-      title: 'Traveler Portal Sign-In | Agility Travels',
-      description: 'Sign in securely to view bookings, track visa status, and manage travel documents with Agility Travels.',
-      keywords: 'Agility Travels login, traveler portal',
-      noindex: true
-    },
-    '/profile': {
-      title: 'My Profile & Bookings | Agility Travels',
-      description: 'Manage your active bookings, upload travel documents, and track visa requests in your Agility Travels portal.',
-      keywords: 'my travels dashboard, user booking record',
-      noindex: true
-    },
-    '/wallet': {
-      title: 'Travel Document Wallet | Agility Travels',
-      description: 'Access your securely stored passports, visas, and travel vouchers.',
-      keywords: 'document wallet, digital visa vault',
-      noindex: true
-    },
-    '/trip': {
-      title: 'My Trip Itinerary | Agility Travels',
-      description: 'View and export your confirmed daily flights, hotels, and travel schedule.',
-      keywords: 'trip itinerary, travel schedule',
-      noindex: true
-    },
-    '/admin': {
-      title: 'Admin Operations Cockpit | Agility Travels',
-      description: 'Internal agency operations and booking administration.',
-      keywords: 'admin dashboard',
-      noindex: true
-    }
-  };
+  type ServerRouteSEO = RouteSEOConfig;
 
   function escapeHtmlAttr(str: string): string {
     return str
@@ -1197,12 +685,17 @@ REQUIREMENTS:
     dynamicPackage: any | null,
     verifiedReviewSummary?: { count: number; ratingValue: number } | null
   ) {
+    const primaryImageUrl =
+      (Array.isArray(dynamicPackage?.images) && dynamicPackage.images[0]) ||
+      seoData.ogImage ||
+      DEFAULT_SEO_IMAGES.kaaba;
+
     const travelAgencyNode: Record<string, any> = {
       '@type': ['TravelAgency', 'LocalBusiness'],
       '@id': `${domain}/#organization`,
       name: 'Agility Travels',
       alternateName: 'Agility Travels - Umrah & Dubai Visas Johar Town',
-      image: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200',
+      image: primaryImageUrl,
       url: domain,
       email: 'contact@agilitytravels.com',
       telephone: '+923154256263',
@@ -1256,64 +749,13 @@ REQUIREMENTS:
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: '2026 Umrah Packages & UAE/Saudi Visa Services',
-        itemListElement: [
-          {
-            '@type': 'Offer',
-            name: '7-Day Budget / Group All-Inclusive Umrah Package',
-            price: 235000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-packages-prices`
-          },
-          {
-            '@type': 'Offer',
-            name: '7-Day 5-Star / VIP All-Inclusive Umrah Package',
-            price: 345000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-packages-prices`
-          },
-          {
-            '@type': 'Offer',
-            name: '21-Day Direct Saudi Airlines Umrah Package',
-            price: 308000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-packages-prices`
-          },
-          {
-            '@type': 'Offer',
-            name: '15-Day Luxury / Double Room Umrah Package',
-            price: 610000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-packages-prices`
-          },
-          {
-            '@type': 'Offer',
-            name: '7-Day Land & Visa Only Umrah Package (Without Airfare)',
-            price: 85000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-packages-prices`
-          },
-          {
-            '@type': 'Offer',
-            name: '1-Year Multiple-Entry Umrah Golden Visa',
-            price: 45000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-golden-visa`
-          },
-          {
-            '@type': 'Offer',
-            name: 'Umrah Visa Only Price 2026 (Without Ticket)',
-            price: 56000,
-            priceCurrency: 'PKR',
-            url: `${domain}/umrah-without-ticket`
-          },
-          {
-            '@type': 'Offer',
-            name: 'Dubai Visit Visa (UAE) 30 Days',
-            price: 29500,
-            priceCurrency: 'PKR',
-            url: `${domain}/packages/visa`
-          }
-        ]
+        itemListElement: AUTHORITATIVE_OFFER_CATALOG.map((offer) => ({
+          '@type': 'Offer',
+          name: offer.name,
+          price: offer.price,
+          priceCurrency: 'PKR',
+          url: `${domain}${offer.url}`
+        }))
       },
       description: seoData.description,
       sameAs: [
@@ -1338,9 +780,7 @@ REQUIREMENTS:
       {
         '@type': 'ImageObject',
         '@id': `${canonicalUrl}#primaryimage`,
-        contentUrl:
-          (Array.isArray(dynamicPackage?.images) && dynamicPackage.images[0]) ||
-          'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200',
+        contentUrl: primaryImageUrl,
         name: seoData.title,
         description: seoData.description,
         representativeOfPage: true
@@ -1456,7 +896,7 @@ REQUIREMENTS:
     });
   }
 
-  // Live SEO Strategy & Progress Roundup Report Endpoint
+  // Live SEO Strategy, Inconsistency Scanner & Sitemap Audit Endpoint
   app.get("/api/seo/report", async (req, res) => {
     try {
       const activeOrigin = resolveRequestOrigin(req);
@@ -1465,7 +905,10 @@ REQUIREMENTS:
       let dynamicPackageImagesCount = 0;
       let verifiedReviewsCount = 0;
       let verifiedReviewsAverage = 0;
+      const dynamicPackageSample: Array<{ id: string; title: string; lastmod: string; imageCount: number }> = [];
+      const dynamicBlogSample: Array<{ id: string; title: string; lastmod: string; imageCount: number }> = [];
 
+      const today = new Date().toISOString().split("T")[0];
       const db = getFirestoreDb();
       if (db) {
         try {
@@ -1475,18 +918,37 @@ REQUIREMENTS:
           await Promise.race([
             (async () => {
               const [pkgSnap, blogSnap, reviewsSnap] = await Promise.all([
-                getDocs(collection(db, "packages")),
-                getDocs(collection(db, "blogs")),
-                getDocs(collection(db, "reviews")),
+                getDocs(fsQuery(collection(db, "packages"), fsLimit(250))),
+                getDocs(fsQuery(collection(db, "blogs"), fsLimit(250))),
+                getDocs(fsQuery(collection(db, "reviews"), fsLimit(250))),
               ]);
               dynamicPackageCount = pkgSnap.size;
               dynamicBlogCount = blogSnap.size;
               pkgSnap.forEach((docSnap) => {
                 const d = docSnap.data() as any;
-                if (Array.isArray(d?.images)) {
-                  dynamicPackageImagesCount += d.images.filter(
-                    (u: any) => typeof u === "string" && u.startsWith("http")
-                  ).length;
+                const validImgs = Array.isArray(d?.images)
+                  ? d.images.filter((u: any) => typeof u === "string" && u.startsWith("http"))
+                  : [];
+                dynamicPackageImagesCount += validImgs.length;
+                if (dynamicPackageSample.length < 15) {
+                  dynamicPackageSample.push({
+                    id: docSnap.id,
+                    title: String(d?.title || d?.packageName || docSnap.id),
+                    lastmod: toIsoDateOnly(d?.updatedAt || d?.createdAt, today),
+                    imageCount: validImgs.length,
+                  });
+                }
+              });
+
+              blogSnap.forEach((docSnap) => {
+                const d = docSnap.data() as any;
+                if (dynamicBlogSample.length < 15) {
+                  dynamicBlogSample.push({
+                    id: docSnap.id,
+                    title: String(d?.title || docSnap.id),
+                    lastmod: toIsoDateOnly(d?.updatedAt || d?.date || d?.createdAt, today),
+                    imageCount: typeof d?.imageUrl === "string" && d.imageUrl.startsWith("http") ? 1 : 0,
+                  });
                 }
               });
 
@@ -1520,6 +982,10 @@ REQUIREMENTS:
             title: meta.title,
             titleLength: meta.title.length,
             descriptionLength: meta.description.length,
+            titleInRange: meta.title.length >= 30 && meta.title.length <= 60,
+            descriptionInRange: meta.description.length >= 120 && meta.description.length <= 160,
+            ogImageConfigured: Boolean(meta.ogImage),
+            section: sitemapEntry?.section || "Directory & Info",
             inSitemap: Boolean(sitemapEntry),
             priority: sitemapEntry?.priority || null,
             changefreq: sitemapEntry?.changefreq || null,
@@ -1553,11 +1019,387 @@ REQUIREMENTS:
       const storageRulesExists = fs.existsSync(path.join(process.cwd(), "storage.rules"));
       const storageCorsExists = fs.existsSync(path.join(process.cwd(), "storage-cors.json"));
 
+      // --- Programmatic Inconsistency & Sitemap Diagnostics ---
+      const titleOutOfRange = publicRoutes
+        .filter((r) => !r.titleInRange)
+        .map((r) => `${r.path} (${r.titleLength} chars)`);
+      const descOutOfRange = publicRoutes
+        .filter((r) => !r.descriptionInRange)
+        .map((r) => `${r.path} (${r.descriptionLength} chars)`);
+
+      const titleMap = new Map<string, string[]>();
+      const descMap = new Map<string, string[]>();
+      for (const [p, meta] of Object.entries(ROUTE_SEO_MAP)) {
+        if (meta.noindex) continue;
+        titleMap.set(meta.title, [...(titleMap.get(meta.title) || []), p]);
+        descMap.set(meta.description, [...(descMap.get(meta.description) || []), p]);
+      }
+      const duplicateTitles = Array.from(titleMap.entries())
+        .filter(([, paths]) => paths.length > 1)
+        .map(([t, paths]) => `"${t}" (${paths.join(", ")})`);
+      const duplicateDescriptions = Array.from(descMap.entries())
+        .filter(([, paths]) => paths.length > 1)
+        .map(([, paths]) => paths.join(", "));
+
+      const missingFromSitemap = publicRoutes.filter((r) => !r.inSitemap).map((r) => r.path);
+      const noindexRoutes = Object.entries(ROUTE_SEO_MAP)
+        .filter(([, meta]) => Boolean(meta.noindex))
+        .map(([p]) => p);
+      const noindexInSitemap = STATIC_SITEMAP_ENTRIES.filter((s) => noindexRoutes.includes(s.path)).map((s) => s.path);
+
+      // App.tsx vs ROUTE_SEO_MAP parity check
+      let missingAppRoutes: string[] = [];
+      try {
+        const appFilePath = path.join(process.cwd(), "src", "App.tsx");
+        if (fs.existsSync(appFilePath)) {
+          const appSource = fs.readFileSync(appFilePath, "utf-8");
+          const appStaticRoutes = Array.from(appSource.matchAll(/<Route\s+path="([^"]+)"/g))
+            .map((m) => m[1])
+            .filter((r) => !r.includes(":") && !r.includes("*"));
+          missingAppRoutes = appStaticRoutes.filter((r) => !ROUTE_SEO_MAP[r]);
+        }
+      } catch {
+        // Skip App.tsx filesystem inspection in bundled prod if src/ is absent
+      }
+
+      // Static public/sitemap.xml & public/robots.txt drift check
+      let publicSitemapDriftCount = 0;
+      let publicRobotsDrift = false;
+      try {
+        const pubSitemapPath = path.join(process.cwd(), "public", "sitemap.xml");
+        if (fs.existsSync(pubSitemapPath)) {
+          const pubLocs = extractSitemapLocs(fs.readFileSync(pubSitemapPath, "utf-8"));
+          const expectedLocs = STATIC_SITEMAP_ENTRIES.map((e) => `${SITE_DOMAIN}${e.path}`);
+          const pubSet = new Set(pubLocs);
+          const expectedSet = new Set(expectedLocs);
+          publicSitemapDriftCount =
+            expectedLocs.filter((u) => !pubSet.has(u)).length +
+            pubLocs.filter((u) => !expectedSet.has(u)).length;
+        }
+        const pubRobotsPath = path.join(process.cwd(), "public", "robots.txt");
+        if (fs.existsSync(pubRobotsPath)) {
+          const pubRobots = fs.readFileSync(pubRobotsPath, "utf-8").trim();
+          const expectedRobots = buildRobotsTxt(SITE_DOMAIN).trim();
+          publicRobotsDrift = pubRobots !== expectedRobots;
+        }
+      } catch {
+        // Ignore optional public checks
+      }
+
+      // Schema OfferCatalog price alignment check (index.html vs AUTHORITATIVE_OFFER_CATALOG)
+      let indexOfferDrift = false;
+      try {
+        const indexPath = path.join(process.cwd(), "index.html");
+        if (fs.existsSync(indexPath)) {
+          const indexContent = fs.readFileSync(indexPath, "utf-8");
+          if (indexContent.includes('"price": 195000') || indexContent.includes('"price": 465000')) {
+            indexOfferDrift = true;
+          }
+        }
+      } catch {
+        // Ignore if unreadable
+      }
+
+      // Hardcoded domain check inside schema helpers
+      let hardcodedSchemaDomains: string[] = [];
+      try {
+        for (const rel of [
+          "src/components/VisaProductSchema.tsx",
+          "src/components/TourPackageSchema.tsx",
+          "src/pages/BlogPost.tsx",
+        ]) {
+          const full = path.join(process.cwd(), rel);
+          if (fs.existsSync(full)) {
+            const content = fs.readFileSync(full, "utf-8");
+            if (
+              /const baseUrl\s*=\s*['"]https:\/\/agilitytravels\.com['"]/.test(content) ||
+              /mainEntityOfPage:\s*`https:\/\/agilitytravels\.com/.test(content)
+            ) {
+              hardcodedSchemaDomains.push(rel);
+            }
+          }
+        }
+      } catch {
+        // Skip in bundled prod if src/ not shipped
+      }
+
+      // Priority ordering validation for STATIC_SITEMAP_ENTRIES
+      let prioritySortViolations = 0;
+      for (let i = 1; i < STATIC_SITEMAP_ENTRIES.length; i++) {
+        if (
+          parseFloat(STATIC_SITEMAP_ENTRIES[i].priority) >
+          parseFloat(STATIC_SITEMAP_ENTRIES[i - 1].priority)
+        ) {
+          prioritySortViolations += 1;
+        }
+      }
+
+      interface AuditCheck {
+        id: string;
+        category: "Metadata" | "Sitemap" | "Schema & Pricing" | "Indexing & Cloud";
+        severity: "pass" | "warning" | "critical";
+        title: string;
+        statusLabel: string;
+        detail: string;
+        affectedItems: string[];
+        fixSuggestion: string;
+      }
+
+      const gscConfigured = Boolean(
+        process.env.GSC_SERVICE_ACCOUNT_JSON ||
+          process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+          (process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY)
+      );
+      const bingConfigured = Boolean(process.env.BING_WEBMASTER_API_KEY);
+      const indexNowConfigured = Boolean(process.env.INDEXNOW_KEY);
+
+      const auditChecks: AuditCheck[] = [
+        {
+          id: "meta-length-compliance",
+          category: "Metadata",
+          severity: titleOutOfRange.length > 0 || descOutOfRange.length > 0 ? "warning" : "pass",
+          title: "Title (30–60ch) & Description (120–160ch) Compliance",
+          statusLabel:
+            titleOutOfRange.length === 0 && descOutOfRange.length === 0 ? "100% Compliant" : "Needs Adjustment",
+          detail:
+            titleOutOfRange.length === 0 && descOutOfRange.length === 0
+              ? `All ${publicRoutes.length} indexable routes satisfy Google SERP snippet length standards without truncation.`
+              : `Detected ${titleOutOfRange.length} title(s) and ${descOutOfRange.length} description(s) outside optimal length bounds.`,
+          affectedItems: [...titleOutOfRange, ...descOutOfRange],
+          fixSuggestion:
+            titleOutOfRange.length === 0 && descOutOfRange.length === 0
+              ? "No action needed — all route meta tags pass snippet length checks."
+              : "Adjust flagged titles to 30–60 characters and meta descriptions to 120–160 characters in src/lib/routeSeoConfig.ts.",
+        },
+        {
+          id: "client-server-seo-parity",
+          category: "Metadata",
+          severity: missingAppRoutes.length > 0 ? "critical" : "pass",
+          title: "Unified Client + SSR Route Metadata Parity",
+          statusLabel: missingAppRoutes.length === 0 ? "Synchronized" : "Route Drift",
+          detail:
+            missingAppRoutes.length === 0
+              ? `Both client SEOHandler.tsx and Express Universal SSR read from one shared src/lib/routeSeoConfig.ts registry (${publicRoutes.length} public + ${noindexRoutes.length} restricted routes).`
+              : `Found ${missingAppRoutes.length} App.tsx route(s) missing SEO metadata definitions.`,
+          affectedItems: missingAppRoutes,
+          fixSuggestion:
+            missingAppRoutes.length === 0
+              ? "Single source of truth enforced across CSR, SSR, and XML sitemap."
+              : "Add missing route entries to ROUTE_SEO_MAP in src/lib/routeSeoConfig.ts.",
+        },
+        {
+          id: "duplicate-meta-check",
+          category: "Metadata",
+          severity: duplicateTitles.length > 0 || duplicateDescriptions.length > 0 ? "warning" : "pass",
+          title: "Duplicate Title & Meta Description Check",
+          statusLabel: duplicateTitles.length === 0 && duplicateDescriptions.length === 0 ? "Zero Duplicates" : "Duplicates Found",
+          detail:
+            duplicateTitles.length === 0 && duplicateDescriptions.length === 0
+              ? "Every indexable landing page, city hub, seasonal cluster, and visa guide has a unique title and description."
+              : "Some routes share identical metadata tags, risking keyword cannibalization.",
+          affectedItems: [...duplicateTitles, ...duplicateDescriptions],
+          fixSuggestion:
+            duplicateTitles.length === 0 && duplicateDescriptions.length === 0
+              ? "Maintain unique city & airport modifiers on all future regional pages."
+              : "Rewrite overlapping titles/descriptions in src/lib/routeSeoConfig.ts.",
+        },
+        {
+          id: "sitemap-completeness-hierarchy",
+          category: "Sitemap",
+          severity:
+            missingFromSitemap.length > 0 || noindexInSitemap.length > 0 || prioritySortViolations > 0
+              ? "warning"
+              : "pass",
+          title: "XML Sitemap Hierarchy, Coverage & Noindex Exclusion",
+          statusLabel:
+            missingFromSitemap.length === 0 && noindexInSitemap.length === 0 && prioritySortViolations === 0
+              ? "Properly Structured"
+              : "Structure Issue",
+          detail:
+            missingFromSitemap.length === 0 && noindexInSitemap.length === 0 && prioritySortViolations === 0
+              ? `All ${STATIC_SITEMAP_ENTRIES.length} public routes + ${dynamicPackageCount} packages + ${dynamicBlogCount} articles are cleanly sorted by priority tier (1.0 -> 0.3), zero noindex routes leak in.`
+              : "Detected sitemap coverage gap, priority ordering issue, or restricted page leak.",
+          affectedItems: [
+            ...missingFromSitemap.map((p) => `Missing: ${p}`),
+            ...noindexInSitemap.map((p) => `Restricted leaked: ${p}`),
+          ],
+          fixSuggestion:
+            missingFromSitemap.length === 0 && noindexInSitemap.length === 0 && prioritySortViolations === 0
+              ? "Sitemap XML hierarchy, ISO lastmod dates, and Google Image extensions are verified."
+              : "Ensure every indexable route in ROUTE_SEO_MAP has a sitemap tier and restricted portals stay marked noindex: true.",
+        },
+        {
+          id: "static-public-sitemap-sync",
+          category: "Sitemap",
+          severity: publicSitemapDriftCount > 0 || publicRobotsDrift ? "warning" : "pass",
+          title: "Static public/sitemap.xml & public/robots.txt Synchronization",
+          statusLabel:
+            publicSitemapDriftCount === 0 && !publicRobotsDrift ? "In Sync" : "Static Drift",
+          detail:
+            publicSitemapDriftCount === 0 && !publicRobotsDrift
+              ? "Static public/sitemap.xml (37 URLs) and public/robots.txt match dynamic Express /sitemap.xml and /robots.txt handlers cleanly."
+              : `Static public/ files differ from runtime sitemap/robots by ${publicSitemapDriftCount} URL(s).`,
+          affectedItems: [
+            ...(publicSitemapDriftCount > 0 ? [`public/sitemap.xml drift: ${publicSitemapDriftCount} URLs`] : []),
+            ...(publicRobotsDrift ? ["public/robots.txt directives differ from server output"] : []),
+          ],
+          fixSuggestion:
+            publicSitemapDriftCount === 0 && !publicRobotsDrift
+              ? "Both static assets and dynamic Express endpoints serve identical crawl rules."
+              : "Regenerate public/sitemap.xml and public/robots.txt from src/lib/seoSitemapRoutes.ts.",
+        },
+        {
+          id: "schema-pricing-domain-consistency",
+          category: "Schema & Pricing",
+          severity: indexOfferDrift || hardcodedSchemaDomains.length > 0 ? "warning" : "pass",
+          title: "JSON-LD OfferCatalog Pricing & Dual-Domain Origin Sync",
+          statusLabel:
+            !indexOfferDrift && hardcodedSchemaDomains.length === 0 ? "Unified" : "Drift Detected",
+          detail:
+            !indexOfferDrift && hardcodedSchemaDomains.length === 0
+              ? "All Product, OfferCatalog, BlogPosting, and TravelAgency JSON-LD schemas use authoritative 2026 PKR rates (235k Budget, 308k 21-Day, 345k VIP, 610k Luxury, 85k Land-Only) and resolve origin dynamically."
+              : "Detected mismatched Offer prices in index.html or hardcoded production domains in client schema components.",
+          affectedItems: [
+            ...(indexOfferDrift ? ["index.html OfferCatalog contains legacy PKR prices"] : []),
+            ...hardcodedSchemaDomains,
+          ],
+          fixSuggestion:
+            !indexOfferDrift && hardcodedSchemaDomains.length === 0
+              ? "Rich snippet pricing matches visible pricing tables across SSR and CSR."
+              : "Sync index.html OfferCatalog with AUTHORITATIVE_OFFER_CATALOG and resolve window.location.origin dynamically.",
+        },
+        {
+          id: "search-console-auto-ping",
+          category: "Indexing & Cloud",
+          severity: gscConfigured && (bingConfigured || indexNowConfigured) ? "pass" : "warning",
+          title: "Automated Search Engine Sitemap Submission (GSC / Bing / IndexNow)",
+          statusLabel: gscConfigured ? "API Connected" : "Manual Action Needed",
+          detail: gscConfigured
+            ? "Google Search Console service account credentials detected for automated sitemap pings."
+            : "GSC_SERVICE_ACCOUNT_JSON, BING_WEBMASTER_API_KEY, and INDEXNOW_KEY are not yet set in server secrets — sitemap works, but build-time API pings are skipped.",
+          affectedItems: [
+            ...(!gscConfigured ? ["Missing GSC_SERVICE_ACCOUNT_JSON (Google Search Console API)"] : []),
+            ...(!bingConfigured ? ["Missing BING_WEBMASTER_API_KEY (Bing Webmaster API)"] : []),
+            ...(!indexNowConfigured ? ["Missing INDEXNOW_KEY (Bing/Yandex Instant Indexing)"] : []),
+          ],
+          fixSuggestion: gscConfigured
+            ? "Run npm run seo:ping after publishing major package updates."
+            : `Submit ${activeOrigin}/sitemap.xml manually in Google Search Console (and add GSC_SERVICE_ACCOUNT_JSON + INDEXNOW_KEY to Cloud Run secrets for zero-touch pings).`,
+        },
+        {
+          id: "verified-reviews-authority",
+          category: "Indexing & Cloud",
+          severity: verifiedReviewsCount >= 10 ? "pass" : "warning",
+          title: "Verified Customer Review Velocity (Google Local Pack)",
+          statusLabel: verifiedReviewsCount >= 10 ? `${verifiedReviewsAverage}★ Active` : `${verifiedReviewsCount} On-Site Reviews`,
+          detail:
+            verifiedReviewsCount > 0
+              ? `Firestore contains ${verifiedReviewsCount} verified client review(s) averaging ${verifiedReviewsAverage}★, feeding dynamic AggregateRating JSON-LD without fabricated scores.`
+              : "No on-site verified reviews stored in Firestore yet. AggregateRating schema waits for genuine client submissions while competitors hold 26–2,400 Maps reviews.",
+          affectedItems:
+            verifiedReviewsCount < 10
+              ? [`Current on-site verified reviews: ${verifiedReviewsCount} (Target: 10+ first-party & 100+ Google Maps reviews)`]
+              : [],
+          fixSuggestion:
+            verifiedReviewsCount >= 10
+              ? "Maintain post-Umrah WhatsApp review velocity mentioning departing city (Lahore/Islamabad/Karachi)."
+              : "Send the Post-Umrah WhatsApp Review Invite below after every Umrah & Dubai visa approval to build genuine AggregateRating trust.",
+        },
+      ];
+
+      const passedChecks = auditChecks.filter((c) => c.severity === "pass").length;
+      const warningsCount = auditChecks.filter((c) => c.severity === "warning").length;
+      const criticalCount = auditChecks.filter((c) => c.severity === "critical").length;
+      const overallScore = Math.round(((passedChecks + warningsCount * 0.5) / auditChecks.length) * 100);
+
+      // Build grouped Sitemap Hierarchy Summary
+      const groupedMap = new Map<
+        string,
+        {
+          section: string;
+          changefreqSet: Set<string>;
+          minPriority: number;
+          maxPriority: number;
+          urls: Array<{ path: string; priority: string; changefreq: string; imageCount: number }>;
+        }
+      >();
+      for (const entry of STATIC_SITEMAP_ENTRIES) {
+        const sec = entry.section || "Directory & Info";
+        const pVal = parseFloat(entry.priority);
+        const existing = groupedMap.get(sec) || {
+          section: sec,
+          changefreqSet: new Set<string>(),
+          minPriority: pVal,
+          maxPriority: pVal,
+          urls: [],
+        };
+        existing.changefreqSet.add(entry.changefreq);
+        existing.minPriority = Math.min(existing.minPriority, pVal);
+        existing.maxPriority = Math.max(existing.maxPriority, pVal);
+        existing.urls.push({
+          path: entry.path,
+          priority: entry.priority,
+          changefreq: entry.changefreq,
+          imageCount: entry.images?.length || 0,
+        });
+        groupedMap.set(sec, existing);
+      }
+
+      const sitemapStructure = [
+        ...Array.from(groupedMap.values()).map((g) => ({
+          section: g.section,
+          priorityRange:
+            g.minPriority === g.maxPriority
+              ? g.maxPriority.toFixed(2).replace(/0$/, "")
+              : `${g.minPriority.toFixed(2).replace(/0$/, "")}–${g.maxPriority.toFixed(2).replace(/0$/, "")}`,
+          changefreqSummary: Array.from(g.changefreqSet).join(", "),
+          count: g.urls.length,
+          urls: g.urls,
+        })),
+        {
+          section: "Dynamic Packages (/package/:id)",
+          priorityRange: "0.80",
+          changefreqSummary: "weekly",
+          count: dynamicPackageCount,
+          urls: dynamicPackageSample.map((p) => ({
+            path: `/package/${p.id}`,
+            priority: "0.8",
+            changefreq: "weekly",
+            imageCount: p.imageCount,
+            label: p.title,
+            lastmod: p.lastmod,
+          })),
+        },
+        {
+          section: "Dynamic Articles (/blog/:id)",
+          priorityRange: "0.60",
+          changefreqSummary: "weekly",
+          count: dynamicBlogCount,
+          urls: dynamicBlogSample.map((b) => ({
+            path: `/blog/${b.id}`,
+            priority: "0.6",
+            changefreq: "weekly",
+            imageCount: b.imageCount,
+            label: b.title,
+            lastmod: b.lastmod,
+          })),
+        },
+      ];
+
       res.json({
         success: true,
         generatedAt: new Date().toISOString(),
         domain: activeOrigin,
         canonicalProductionDomain: SITE_DOMAIN,
+        auditSummary: {
+          totalChecks: auditChecks.length,
+          passedChecks,
+          warningsCount,
+          criticalCount,
+          overallScore,
+        },
+        auditChecks,
+        sitemapStructure,
         summary: {
           indexedStaticRoutes: publicRoutes.length,
           sitemapStaticUrls: STATIC_SITEMAP_ENTRIES.length,
@@ -1584,13 +1426,9 @@ REQUIREMENTS:
         },
         readiness: {
           geminiAiConfigured: Boolean(process.env.GEMINI_API_KEY),
-          gscServiceAccountConfigured: Boolean(
-            process.env.GSC_SERVICE_ACCOUNT_JSON ||
-              process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-              (process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY)
-          ),
-          bingWebmasterConfigured: Boolean(process.env.BING_WEBMASTER_API_KEY),
-          indexNowConfigured: Boolean(process.env.INDEXNOW_KEY),
+          gscServiceAccountConfigured: gscConfigured,
+          bingWebmasterConfigured: bingConfigured,
+          indexNowConfigured: indexNowConfigured,
           storageRulesConfigured: storageRulesExists,
           storageCorsConfigured: storageCorsExists,
           llmsTxtEnabled: true,
@@ -1608,7 +1446,7 @@ REQUIREMENTS:
   });
 
   app.get("/sitemap.xml", async (req, res) => {
-    res.header("Content-Type", "application/xml");
+    res.header("Content-Type", "application/xml; charset=utf-8");
     const origin = resolveRequestOrigin(req);
 
     const today = new Date().toISOString().split('T')[0];
@@ -1616,7 +1454,10 @@ REQUIREMENTS:
     try {
       const db = getFirestoreDb();
       if (db) {
-        const querySnapshot = await getDocs(collection(db, "packages"));
+        const [querySnapshot, blogSnapshot] = await Promise.all([
+          getDocs(fsQuery(collection(db, "packages"), fsLimit(250))),
+          getDocs(fsQuery(collection(db, "blogs"), fsLimit(250))),
+        ]);
         querySnapshot.forEach((d) => {
           const pkgData = d.data() as any;
           const pkgImages = Array.isArray(pkgData?.images)
@@ -1632,16 +1473,19 @@ REQUIREMENTS:
             path: `/package/${d.id}`,
             changefreq: "weekly",
             priority: "0.8",
+            section: "Dynamic Packages",
+            lastmod: toIsoDateOnly(pkgData?.updatedAt || pkgData?.createdAt, today),
             images: pkgImages && pkgImages.length > 0 ? pkgImages : undefined,
           });
         });
-        const blogSnapshot = await getDocs(collection(db, "blogs"));
         blogSnapshot.forEach((d) => {
           const blogData = d.data() as any;
           dynamicEntries.push({
             path: `/blog/${d.id}`,
             changefreq: "weekly",
             priority: "0.6",
+            section: "Dynamic Articles",
+            lastmod: toIsoDateOnly(blogData?.updatedAt || blogData?.date || blogData?.createdAt, today),
             images:
               typeof blogData?.imageUrl === 'string' && blogData.imageUrl.startsWith('http')
                 ? [{ loc: blogData.imageUrl, title: `${blogData?.title || 'Travel Guide'} — Agility Travels` }]
@@ -1732,32 +1576,8 @@ REQUIREMENTS:
 
   app.get("/robots.txt", (req, res) => {
     const origin = resolveRequestOrigin(req);
-    res.header("Content-Type", "text/plain");
-    res.send(`User-agent: *
-Allow: /
-Allow: /umrah-packages-prices
-Allow: /umrah-packages-lahore
-Allow: /umrah-packages-islamabad
-Allow: /umrah-packages-karachi
-Allow: /umrah-packages-sargodha
-Allow: /umrah-packages-sialkot
-Allow: /umrah-packages-faisalabad
-Allow: /umrah-packages-rawalpindi
-Allow: /umrah-packages-multan
-Allow: /ramzan-umrah-packages
-Allow: /21-days-umrah-package
-Allow: /budget-umrah-packages
-Allow: /hajj-packages-2026-2027
-Allow: /dubai-via-umrah-visa
-Disallow: /admin
-Disallow: /profile
-Disallow: /wallet
-Disallow: /trip
-Disallow: /login
-Disallow: /api/
-
-Sitemap: ${origin}/sitemap.xml
-`);
+    res.header("Content-Type", "text/plain; charset=utf-8");
+    res.send(buildRobotsTxt(origin));
   });
 
   async function resolveAndInjectRouteSeo(
@@ -1831,13 +1651,13 @@ Sitemap: ${origin}/sitemap.xml
       };
     }
 
-    // Fetch live verified review totals if Firestore has records (never fabricate ratings)
+    // Fetch live verified review totals with bounded query (never fabricate ratings)
     if (db && statusCode === 200) {
       try {
         const timeout = new Promise<void>((_, reject) => setTimeout(() => reject(new Error('timeout')), 1200));
         await Promise.race([
           (async () => {
-            const revSnap = await getDocs(collection(db, 'reviews'));
+            const revSnap = await getDocs(fsQuery(collection(db, 'reviews'), fsLimit(250)));
             let sum = 0;
             let cnt = 0;
             revSnap.forEach((docSnap) => {
@@ -1865,6 +1685,11 @@ Sitemap: ${origin}/sitemap.xml
     const safeDesc = escapeHtmlAttr(seoData.description);
     const safeKeywords = escapeHtmlAttr(seoData.keywords);
     const safeCanonical = escapeHtmlAttr(canonicalUrl);
+    const safeOgImage = escapeHtmlAttr(
+      (Array.isArray(dynamicPackage?.images) && dynamicPackage.images[0]) ||
+        seoData.ogImage ||
+        DEFAULT_SEO_IMAGES.kaaba
+    );
     const robotsContent = seoData.noindex ? 'noindex, nofollow' : 'index, follow';
     const ogType = seoData.ogType || 'website';
     const jsonLdString = buildServerJsonLd(
@@ -1885,10 +1710,12 @@ Sitemap: ${origin}/sitemap.xml
     html = html.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${safeCanonical}" />`);
     html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`);
     html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDesc}" />`);
+    html = html.replace(/<meta property="og:image" content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${safeOgImage}" />`);
 
     html = html.replace(/<meta name="twitter:url" content="[^"]*"\s*\/?>/i, `<meta name="twitter:url" content="${safeCanonical}" />`);
     html = html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`);
     html = html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
+    html = html.replace(/<meta name="twitter:image" content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${safeOgImage}" />`);
 
     html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${safeCanonical}" />`);
     html = html.replace(

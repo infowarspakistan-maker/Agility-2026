@@ -1,107 +1,284 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://agilitytravels.com/</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>Agility Travels — Umrah Packages &amp; Dubai via Umrah Visa across 8 Pakistan Cities</image:title>
+    </image:image>
   </url>
   <url>
-    <loc>https://agilitytravels.com/packages/all</loc>
+    <loc>https://agilitytravels.com/dubai-via-umrah-visa</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>Dubai via Umrah Visa &amp; 2026 Multi-Country Combo Packages from 8 Pakistan Cities</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-prices</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Packages &amp; PKR Price List — All-Inclusive &amp; Land-Only from Pakistan</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-faisalabad</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Package Faisalabad (LYP) — M-4 LHE/ISB Transfers &amp; PKR Family Deals</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-islamabad</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Packages from Islamabad &amp; Rawalpindi (ISB) — Direct Flights &amp; PKR Rates</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-karachi</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Packages from Karachi (KHI) — Direct Jeddah Flights &amp; Land-Only Umrah</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-lahore</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Packages from Lahore (LHE) — Direct Saudi Airlines &amp; 5-Star Haram Hotels</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-multan</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Package Multan (MUX) — South Punjab Direct Jeddah &amp; Madinah Flights</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-rawalpindi</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Package Rawalpindi (ISB) — Saddar, Chaklala &amp; Bahria Direct Flights</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-sargodha</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Package Sargodha &amp; Family Umrah Deals — LHE &amp; ISB Airport Transfers</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/umrah-packages-sialkot</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>2026 Umrah Package Sialkot (SKT) &amp; Gujranwala Direct &amp; 1-Stop Umrah Packages</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/21-days-umrah-package</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>21 Days Direct Saudi Airlines Umrah Package 2026 — Sharing, Quad, Triple &amp; Double PKR Rates</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/budget-umrah-packages</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>Budget &amp; Cheap Economy Umrah Packages 2026 Pakistan — PKR 235k All-Inclusive &amp; 85k Land-Only</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/hajj-packages-2026-2027</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>Private &amp; VIP Hajj Packages 2026 &amp; 2027 Pakistan — MORA &amp; Maktab A/B Consultation</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/ramzan-umrah-packages</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&amp;w=1200&amp;auto=format&amp;fit=crop</image:loc>
+      <image:title>Ramzan Umrah Packages 2026 — 1st, 2nd &amp; Last 10 Nights Ashra Packages Pakistan</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://agilitytravels.com/packages/umrah</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/packages/haj</loc>
+    <loc>https://agilitytravels.com/nusuk-umrah-2026</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/packages/visa</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://agilitytravels.com/visa-application</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/umrah-golden-visa</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/umrah-without-ticket</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://agilitytravels.com/visa-application</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/packages/all</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/packages/haj</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://agilitytravels.com/umrah-suspension-2026</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/nusuk-umrah-2026</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://agilitytravels.com/contact</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/packages/study-abroad</loc>
+    <loc>https://agilitytravels.com/packages/domestic-group</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/packages/expo</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/packages/domestic-group</loc>
+    <loc>https://agilitytravels.com/packages/study-abroad</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/rituals</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/visa-status</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/about</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/contact</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://agilitytravels.com/assistant</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://agilitytravels.com/blog</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/faq</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://agilitytravels.com/news</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/blog</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://agilitytravels.com/terms</loc>
+    <loc>https://agilitytravels.com/privacy</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://agilitytravels.com/privacy</loc>
+    <loc>https://agilitytravels.com/terms</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

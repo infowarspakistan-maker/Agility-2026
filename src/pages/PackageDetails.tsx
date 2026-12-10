@@ -359,8 +359,12 @@ export default function PackageDetails() {
         setSelectedExpoPass(pkg.expoPasses[0]);
       }
       
-      const description = `Discover our premium ${pkg.title} package. Duration: ${pkg.duration}. Starting at ${pkg.price} ${pkg.currency}. View daily itineraries and book your spot today!`;
-      
+      const rawDesc =
+        (pkg as any).seoDescription ||
+        pkg.description ||
+        `${pkg.title} (${pkg.duration}) from ${pkg.currency || 'PKR'} ${pkg.price?.toLocaleString()}. Book with Agility Travels Lahore — call 0315 425 6263 today.`;
+      const description = rawDesc.length > 160 ? `${rawDesc.slice(0, 157)}...` : rawDesc;
+
       const setMeta = (name: string, content: string, isProperty = false) => {
         const attr = isProperty ? 'property' : 'name';
         let meta = document.querySelector(`meta[${attr}="${name}"]`);
@@ -372,32 +376,40 @@ export default function PackageDetails() {
         meta.setAttribute('content', content);
       };
 
+      const origin =
+        typeof window !== 'undefined' && window.location?.origin
+          ? window.location.origin
+          : 'https://agilitytravels.com';
+      const cleanCanonicalUrl = `${origin}${window.location.pathname.replace(/\/+$/, '')}`;
+
       setMeta('description', description);
-      
+
       const baseKeywords = "Dubai Visit visa, Umrah Visa, malaysia visa, study abroad, Agility Travels";
       const dynamicKeywords = `${pkg.category}, ${pkg.title}, ${pkg.type}, ${pkg.locations || ''}`;
       const keywords = `${dynamicKeywords}, ${baseKeywords}`.split(',').map(k => k.trim()).filter(Boolean).join(', ');
       setMeta('keywords', keywords);
-      
+
+      setMeta('og:url', cleanCanonicalUrl, true);
       setMeta('og:title', `${pkg.title} | Agility Travels`, true);
       setMeta('og:description', description, true);
       setMeta('og:type', 'product', true);
-      
+
       const imageUrl = pkg.images && pkg.images.length > 0 ? pkg.images[0] : 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200';
       setMeta('og:image', imageUrl, true);
-      
+
       setMeta('twitter:card', 'summary_large_image');
+      setMeta('twitter:url', cleanCanonicalUrl);
       setMeta('twitter:title', `${pkg.title} | Agility Travels`);
       setMeta('twitter:description', description);
       setMeta('twitter:image', imageUrl);
-      
+
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement('link');
         canonical.setAttribute('rel', 'canonical');
         document.head.appendChild(canonical);
       }
-      canonical.setAttribute('href', window.location.href);
+      canonical.setAttribute('href', cleanCanonicalUrl);
 
       emitWhatsAppContext({
         title: pkg.title,

@@ -1,16 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Copy,
   ExternalLink,
   Printer,
   RefreshCw,
   Search,
   AlertCircle,
+  AlertTriangle,
   Loader2,
   MapPin,
   Star,
   Globe,
+  ShieldAlert,
+  FolderTree as SitemapIcon,
+  Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useToast } from './layout/ToastContext';
@@ -20,6 +27,10 @@ interface RouteAuditItem {
   title: string;
   titleLength: number;
   descriptionLength: number;
+  titleInRange?: boolean;
+  descriptionInRange?: boolean;
+  ogImageConfigured?: boolean;
+  section?: string;
   inSitemap: boolean;
   priority: string | null;
   changefreq: string | null;
@@ -29,11 +40,50 @@ interface RouteAuditItem {
   ogType: string;
 }
 
+interface AuditCheck {
+  id: string;
+  category: 'Metadata' | 'Sitemap' | 'Schema & Pricing' | 'Indexing & Cloud';
+  severity: 'pass' | 'warning' | 'critical';
+  title: string;
+  statusLabel: string;
+  detail: string;
+  affectedItems: string[];
+  fixSuggestion: string;
+}
+
+interface AuditSummary {
+  totalChecks: number;
+  passedChecks: number;
+  warningsCount: number;
+  criticalCount: number;
+  overallScore: number;
+}
+
+interface SitemapUrlEntry {
+  path: string;
+  priority: string;
+  changefreq: string;
+  imageCount: number;
+  label?: string;
+  lastmod?: string;
+}
+
+interface SitemapSectionGroup {
+  section: string;
+  priorityRange: string;
+  changefreqSummary: string;
+  count: number;
+  urls: SitemapUrlEntry[];
+}
+
 interface SeoAuditReport {
   success: boolean;
   generatedAt: string;
   domain: string;
   canonicalProductionDomain?: string;
+  auditSummary?: AuditSummary;
+  auditChecks?: AuditCheck[];
+  sitemapStructure?: SitemapSectionGroup[];
   summary: {
     indexedStaticRoutes: number;
     sitemapStaticUrls: number;
@@ -70,6 +120,7 @@ interface SeoAuditReport {
 }
 
 type RouteFilter = 'all' | 'pillars' | 'cities' | 'seasonal' | 'visas';
+type AuditFilter = 'all' | 'action' | 'passed';
 
 const CITY_ROUTES = [
   '/umrah-packages-lahore',
@@ -109,7 +160,7 @@ const MILESTONES = [
     status: 'Active Dev + Prod',
     routes: ['/umrah-packages-prices', '/dubai-via-umrah-visa', '/llms.txt'],
     summary:
-      'Universal SSR injects route-specific titles, descriptions, self-canonicals, and JSON-LD in BOTH Vite preview (.run.app) and custom domain (agilitytravels.com), plus synced /sitemap.xml and /robots.txt.',
+      'Universal SSR injects route-specific titles, descriptions, self-canonicals, per-route og:image, and JSON-LD in BOTH Vite preview (.run.app) and custom domain (agilitytravels.com), plus synced /sitemap.xml and /robots.txt.',
   },
   {
     id: '04. Organized Firebase Storage & Visual SEO Engine',
@@ -222,6 +273,12 @@ export default function SEOStrategyReport() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [routeFilter, setRouteFilter] = useState<RouteFilter>('all');
+  const [auditFilter, setAuditFilter] = useState<AuditFilter>('all');
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    'Core Hub': true,
+    'Pillar & Pricing': true,
+    '8 City Hubs': true,
+  });
   const [selectedGbpCity, setSelectedGbpCity] = useState<string>('Lahore');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const toast = useToast();
@@ -248,6 +305,17 @@ export default function SEOStrategyReport() {
   useEffect(() => {
     fetchReport();
   }, []);
+
+  const filteredAuditChecks = useMemo(() => {
+    const checks = report?.auditChecks || [];
+    if (auditFilter === 'action') {
+      return checks.filter((c) => c.severity !== 'pass');
+    }
+    if (auditFilter === 'passed') {
+      return checks.filter((c) => c.severity === 'pass');
+    }
+    return checks;
+  }, [report, auditFilter]);
 
   const filteredRoutes = useMemo(() => {
     if (!report) return [];
@@ -277,9 +345,20 @@ export default function SEOStrategyReport() {
       }
 
       if (!q) return true;
-      return item.path.toLowerCase().includes(q) || item.title.toLowerCase().includes(q);
+      return (
+        item.path.toLowerCase().includes(q) ||
+        item.title.toLowerCase().includes(q) ||
+        (item.section || '').toLowerCase().includes(q)
+      );
     });
   }, [report, routeFilter, searchQuery]);
+
+  const toggleSection = (sectionName: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionName]: !prev[sectionName],
+    }));
+  };
 
   const copyText = (text: string, id: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -288,23 +367,50 @@ export default function SEOStrategyReport() {
     setTimeout(() => setCopiedId(null), 2400);
   };
 
+  const buildFixChecklistText = () => {
+    if (!report?.auditChecks) return '';
+    const lines = report.auditChecks.map((check) => {
+      const tag =
+        check.severity === 'pass' ? '[PASS]' : check.severity === 'critical' ? '[CRITICAL]' : '[ACTION]';
+      const items = check.affectedItems.length > 0 ? `\n  Items: ${check.affectedItems.join(' | ')}` : '';
+      return `${tag} ${check.title} (${check.category})\n  Finding: ${check.detail}${items}\n  Fix: ${check.fixSuggestion}`;
+    });
+    return `Agility Travels SEO Audit Checklist (${new Date(report.generatedAt).toLocaleString()})\nScore: ${report.auditSummary?.overallScore ?? 0}%\n\n${lines.join('\n\n')}`;
+  };
+
   const buildMarkdownSummary = () => {
     if (!report) return '';
     const s = report.summary;
     const r = report.readiness;
-    const routeLines = report.routes
+    const a = report.auditSummary;
+    const auditLines = (report.auditChecks || [])
       .map(
-        (rt) =>
-          `| \`${rt.path}\` | ${rt.titleLength}ch | ${rt.descriptionLength}ch | ${rt.productSchemaCount} | ${rt.faqSchemaCount} | ${rt.priority ?? '-'} |`
+        (c) =>
+          `- **${c.severity.toUpperCase()} · ${c.title}** (${c.statusLabel}): ${c.detail} _Fix:_ ${c.fixSuggestion}`
       )
       .join('\n');
 
-    return `# Agility Travels — SEO Strategy, Competitor Reverse-Engineering & Progress Report
+    const sitemapLines = (report.sitemapStructure || [])
+      .map(
+        (grp) =>
+          `| ${grp.section} | ${grp.priorityRange} | ${grp.changefreqSummary} | ${grp.count} |`
+      )
+      .join('\n');
+
+    const routeLines = report.routes
+      .map(
+        (rt) =>
+          `| \`${rt.path}\` | ${rt.section || '-'} | ${rt.titleLength}ch | ${rt.descriptionLength}ch | ${rt.productSchemaCount} | ${rt.faqSchemaCount} | ${rt.priority ?? '-'} |`
+      )
+      .join('\n');
+
+    return `# Agility Travels — SEO Audit, Structured Sitemap & Strategy Report
 Generated: ${new Date(report.generatedAt).toLocaleString()}
 Active Host: ${report.domain}
 Canonical Production Domain: ${report.canonicalProductionDomain || 'https://agilitytravels.com'}
 
-## 1. Live Technical Metrics
+## 1. Automated SEO Inconsistency Audit
+- Health Score: ${a?.overallScore ?? 100}% (${a?.passedChecks ?? 0} Passed · ${a?.warningsCount ?? 0} Action Required · ${a?.criticalCount ?? 0} Critical)
 - Indexed Public Routes: ${s.indexedStaticRoutes}
 - Regional City Hubs Active: ${s.regionalHubsActive} (${s.areaServedCities.join(', ')})
 - Seasonal/Package Clusters Active: ${s.seasonalClustersActive ?? 4}
@@ -314,12 +420,20 @@ Canonical Production Domain: ${report.canonicalProductionDomain || 'https://agil
 - FAQ Rich Schemas Configured: ${s.faqSchemasConfigured}
 - Universal SSR (Vite Preview + Production): ${r.universalSsrEnabled ? 'Enabled' : 'Production Only'}
 
-## 2. Competitor Reverse-Engineering Matrix
+### Diagnostic Checks & Fix Suggestions
+${auditLines}
+
+## 2. Structured XML Sitemap Hierarchy
+| Section Tier | Priority | Changefreq | URLs |
+| --- | --- | --- | --- |
+${sitemapLines}
+
+## 3. Competitor Reverse-Engineering Matrix
 ${COMPETITOR_BLUEPRINT.map((c) => `- **${c.competitor}** (${c.cityAndProof}) — Angle: ${c.angle} -> Counter: \`${c.counterRoute}\` (${c.counterAction})`).join('\n')}
 
-## 3. Public Route Audit
-| Route | Title | Desc | Products | FAQs | Priority |
-| --- | --- | --- | --- | --- | --- |
+## 4. Public Route Verification
+| Route | Section | Title | Desc | Products | FAQs | Priority |
+| --- | --- | --- | --- | --- | --- | --- |
 ${routeLines}
 `;
   };
@@ -328,9 +442,9 @@ ${routeLines}
     return (
       <div className="neu-surface rounded-[2.5rem] p-12 flex flex-col items-center justify-center text-center min-h-[360px]">
         <Loader2 size={32} className="animate-spin text-[#EA580C] mb-4" />
-        <p className="text-base font-bold text-[#111827]">Compiling Live SEO Strategy &amp; Competitor Blueprint</p>
+        <p className="text-base font-bold text-[#111827]">Scanning Website Inconsistencies &amp; Sitemap Structure</p>
         <p className="text-xs text-[#475569] mt-1">
-          Verifying SSR schemas, XML image sitemaps, 8 city hubs, and 4 seasonal clusters...
+          Auditing metadata lengths, static/dynamic sitemap parity, JSON-LD pricing, and 8 Pakistan regional hubs...
         </p>
       </div>
     );
@@ -342,7 +456,7 @@ ${routeLines}
         <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
           <AlertCircle size={24} />
         </div>
-        <h3 className="text-lg font-bold text-[#111827]">Could Not Load Live SEO Report</h3>
+        <h3 className="text-lg font-bold text-[#111827]">Could Not Load Live SEO Audit Report</h3>
         <p className="text-sm text-[#475569] max-w-md mx-auto">{error}</p>
         <button
           type="button"
@@ -350,7 +464,7 @@ ${routeLines}
           className="neu-orange-btn text-white text-xs font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 cursor-pointer"
         >
           <RefreshCw size={14} />
-          <span>Retry Audit</span>
+          <span>Retry Scan</span>
         </button>
       </div>
     );
@@ -358,7 +472,7 @@ ${routeLines}
 
   if (!report) return null;
 
-  const { summary, readiness } = report;
+  const { summary, readiness, auditSummary, sitemapStructure = [] } = report;
   const currentGbpPost = GBP_CITY_TEMPLATES[selectedGbpCity] || GBP_CITY_TEMPLATES.Lahore;
 
   return (
@@ -368,14 +482,15 @@ ${routeLines}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 border-b border-white/10 pb-8">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-bold text-[#FB923C]">
-              Agility Travels · 8-City SEO Architecture &amp; Competitor Blueprint
+              Agility Travels · SEO Consistency Audit, Sitemap Architecture &amp; Competitor Blueprint
             </p>
             <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-              2026 Search Growth, Dual-Domain SSR &amp; Local Pack Cockpit
+              2026 Search Growth, Sitemap Hierarchy &amp; Technical Audit Cockpit
             </h2>
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
-              Live audit across <span className="font-mono text-white">{report.domain}</span> &amp;{' '}
-              <span className="font-mono text-white">{report.canonicalProductionDomain || 'https://agilitytravels.com'}</span> covering all 8 Pakistan hubs, 4 seasonal clusters, and the Dubai via Umrah corridor.
+              Live scan across <span className="font-mono text-white">{report.domain}</span> &amp;{' '}
+              <span className="font-mono text-white">{report.canonicalProductionDomain || 'https://agilitytravels.com'}</span>{' '}
+              checking metadata bounds, static/dynamic sitemap parity, JSON-LD prices, and all 8 city hubs.
             </p>
           </div>
 
@@ -387,11 +502,11 @@ ${routeLines}
               className="neu-dark-card text-white hover:text-[#FB923C] text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              <span>{loading ? 'Refreshing...' : 'Refresh Audit'}</span>
+              <span>{loading ? 'Scanning...' : 'Re-Run Scan'}</span>
             </button>
             <button
               type="button"
-              onClick={() => copyText(buildMarkdownSummary(), 'markdown', 'SEO Strategy Markdown Report')}
+              onClick={() => copyText(buildMarkdownSummary(), 'markdown', 'SEO Audit & Strategy Markdown')}
               className="neu-dark-card text-white hover:text-[#FB923C] text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {copiedId === 'markdown' ? <Check size={14} /> : <Copy size={14} />}
@@ -411,12 +526,14 @@ ${routeLines}
         {/* Verified Quantitative KPI Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-8">
           <div>
-            <p className="text-xs text-slate-400 font-medium">City Hubs + Seasonal</p>
+            <p className="text-xs text-slate-400 font-medium">Technical SEO Score</p>
             <p className="text-3xl font-extrabold text-white mt-1 tabular-nums">
-              {summary.regionalHubsActive} + {summary.seasonalClustersActive ?? 4}
+              {auditSummary ? `${auditSummary.overallScore}%` : '100%'}
             </p>
-            <p className="text-xs text-slate-400 mt-1">
-              8 Pakistan cities · 4 clusters active
+            <p className="text-xs text-slate-400 mt-1 tabular-nums">
+              {auditSummary
+                ? `${auditSummary.passedChecks} passed · ${auditSummary.warningsCount} external/action · ${auditSummary.criticalCount} critical`
+                : 'Live scanner active'}
             </p>
           </div>
           <div>
@@ -429,9 +546,9 @@ ${routeLines}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-400 font-medium">Rich Schema Nodes</p>
+            <p className="text-xs text-slate-400 font-medium">City Hubs + Seasonal</p>
             <p className="text-3xl font-extrabold text-white mt-1 tabular-nums">
-              {summary.productSchemasConfigured + summary.faqSchemasConfigured}
+              {summary.regionalHubsActive} + {summary.seasonalClustersActive ?? 4}
             </p>
             <p className="text-xs text-slate-400 mt-1 tabular-nums">
               {summary.productSchemasConfigured} Product · {summary.faqSchemasConfigured} FAQPage
@@ -443,13 +560,237 @@ ${routeLines}
               {readiness.universalSsrEnabled ? 'Dev + Prod' : 'Prod Only'}
             </p>
             <p className="text-xs text-slate-400 mt-1 tabular-nums">
-              {summary.verifiedReviewsCount ? `${summary.verifiedReviewsAverage}★ (${summary.verifiedReviewsCount} verified)` : `${summary.sitemapImageEntries} XML images`}
+              {summary.verifiedReviewsCount
+                ? `${summary.verifiedReviewsAverage}★ (${summary.verifiedReviewsCount} verified)`
+                : `${summary.sitemapImageEntries} XML images`}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Section 1: 7-Competitor Reverse-Engineering Blueprint */}
+      {/* Section 0: Automated SEO Inconsistency Scan & Fix Suggestions */}
+      {report.auditChecks && report.auditChecks.length > 0 && (
+        <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-300/60 pb-5">
+            <div>
+              <h3 className="text-xl font-extrabold text-[#111827]">
+                Automated SEO Inconsistency Scan &amp; Actionable Fixes
+              </h3>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Live server diagnostics across route metadata, static/runtime sitemap parity, OfferCatalog PKR prices, and search engine indexing.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-1 p-1 neu-inset rounded-xl">
+                {(
+                  [
+                    { id: 'all', label: `All (${report.auditChecks.length})` },
+                    {
+                      id: 'action',
+                      label: `Action Needed (${(auditSummary?.warningsCount || 0) + (auditSummary?.criticalCount || 0)})`,
+                    },
+                    { id: 'passed', label: `Passed (${auditSummary?.passedChecks || 0})` },
+                  ] as { id: AuditFilter; label: string }[]
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setAuditFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      auditFilter === tab.id
+                        ? 'bg-[#111827] text-white'
+                        : 'text-[#475569] hover:text-[#111827]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => copyText(buildFixChecklistText(), 'fix-checklist', 'SEO Fix Checklist')}
+                className="neu-btn px-3.5 py-2 rounded-xl text-xs font-bold text-[#111827] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copiedId === 'fix-checklist' ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                <span>Copy Fix Checklist</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="divide-y divide-slate-300/60">
+            {filteredAuditChecks.map((check) => {
+              const isPass = check.severity === 'pass';
+              const isCrit = check.severity === 'critical';
+              return (
+                <div key={check.id} className="py-5 first:pt-1 last:pb-1 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      {isPass ? (
+                        <CheckCircle2 size={17} className="text-[#059669] shrink-0" />
+                      ) : isCrit ? (
+                        <ShieldAlert size={17} className="text-rose-600 shrink-0" />
+                      ) : (
+                        <AlertTriangle size={17} className="text-amber-600 shrink-0" />
+                      )}
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+                          {check.category}
+                        </span>
+                        <h4 className="text-sm font-extrabold text-[#111827]">{check.title}</h4>
+                      </div>
+                    </div>
+                    <span
+                      className={`text-xs font-bold whitespace-nowrap ${
+                        isPass ? 'text-[#059669]' : isCrit ? 'text-rose-600' : 'text-amber-700'
+                      }`}
+                    >
+                      {check.statusLabel}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-[#475569] leading-relaxed pl-7">{check.detail}</p>
+
+                  {check.affectedItems.length > 0 && (
+                    <div className="pl-7 flex flex-wrap gap-2">
+                      {check.affectedItems.map((item) => (
+                        <span
+                          key={item}
+                          className="text-[11px] font-mono bg-amber-50/90 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-lg"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="pl-7 flex items-start gap-2 text-xs text-[#111827]">
+                    <Wrench size={13} className="text-[#EA580C] mt-0.5 shrink-0" />
+                    <span>
+                      <strong className="font-bold">Suggested Action:</strong> {check.fixSuggestion}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Section 1: Structured XML Sitemap Hierarchy Inspector */}
+      {sitemapStructure.length > 0 && (
+        <div className="neu-surface rounded-[2.5rem] p-8 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-300/60 pb-4">
+            <div>
+              <h3 className="text-xl font-extrabold text-[#111827] flex items-center gap-2">
+                <SitemapIcon size={19} className="text-[#EA580C]" />
+                <span>Structured XML Sitemap Hierarchy</span>
+              </h3>
+              <p className="text-xs text-[#475569] mt-0.5">
+                Sorted strictly by priority tier (1.0 &rarr; 0.3), excluding restricted portals, with ISO lastmod timestamps &amp; Google Image entries.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/sitemap.xml"
+                target="_blank"
+                rel="noreferrer"
+                className="neu-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold text-[#EA580C] inline-flex items-center gap-1.5"
+              >
+                <span>/sitemap.xml</span>
+                <ExternalLink size={12} />
+              </a>
+              <a
+                href="/robots.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="neu-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold text-[#111827] inline-flex items-center gap-1.5"
+              >
+                <span>/robots.txt</span>
+                <ExternalLink size={12} />
+              </a>
+              <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="neu-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold text-[#111827] inline-flex items-center gap-1.5"
+              >
+                <span>/llms.txt</span>
+                <ExternalLink size={12} />
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {sitemapStructure.map((group) => {
+              const isOpen = Boolean(expandedSections[group.section]);
+              return (
+                <div
+                  key={group.section}
+                  className="neu-inset rounded-2xl border border-slate-200/80 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(group.section)}
+                    className="w-full px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-white/40 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      {isOpen ? (
+                        <ChevronDown size={15} className="text-[#EA580C] shrink-0" />
+                      ) : (
+                        <ChevronRight size={15} className="text-[#475569] shrink-0" />
+                      )}
+                      <span className="text-sm font-extrabold text-[#111827]">{group.section}</span>
+                      <span className="text-xs font-mono text-[#475569] tabular-nums">
+                        ({group.count} {group.count === 1 ? 'URL' : 'URLs'})
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
+                      <span className="text-[#475569]">freq: {group.changefreqSummary}</span>
+                      <span className="font-bold text-[#059669]">priority {group.priorityRange}</span>
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-5 pb-4 pt-1 border-t border-slate-200/70 bg-white/50">
+                      {group.urls.length === 0 ? (
+                        <p className="text-xs text-[#475569] py-2">
+                          Dynamic Firestore entries appear automatically as packages or blog articles are published.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 pt-2">
+                          {group.urls.map((u) => (
+                            <div
+                              key={u.path}
+                              className="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-200/50 last:border-b-0"
+                            >
+                              <Link
+                                to={u.path}
+                                className="font-mono font-bold text-[#111827] hover:text-[#EA580C] truncate"
+                                title={u.label || u.path}
+                              >
+                                {u.path}
+                              </Link>
+                              <span className="font-mono text-[11px] text-[#475569] tabular-nums whitespace-nowrap">
+                                p:{u.priority} · {u.changefreq}
+                                {u.imageCount > 0 ? ` · ${u.imageCount}img` : ''}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Section 2: 7-Competitor Reverse-Engineering Blueprint */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-5">
         <div>
           <h3 className="text-xl font-extrabold text-[#111827]">
@@ -500,7 +841,7 @@ ${routeLines}
         </div>
       </div>
 
-      {/* Section 2: Google Local Pack & Review Velocity Blueprint */}
+      {/* Section 3: Google Local Pack & Review Velocity Blueprint */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-300/60 pb-4">
           <div>
@@ -515,7 +856,9 @@ ${routeLines}
             <Star size={14} className="text-[#EA580C]" />
             <span className="tabular-nums">
               On-Site Verified Reviews: {summary.verifiedReviewsCount ?? 0}
-              {summary.verifiedReviewsCount ? ` (${summary.verifiedReviewsAverage}★ schema active)` : ' (collecting first batch)'}
+              {summary.verifiedReviewsCount
+                ? ` (${summary.verifiedReviewsAverage}★ schema active)`
+                : ' (collecting first batch)'}
             </span>
           </div>
         </div>
@@ -615,7 +958,7 @@ ${routeLines}
         </div>
       </div>
 
-      {/* Section 3: Completed Strategy & Engineering Milestones */}
+      {/* Section 4: Completed Strategy & Engineering Milestones */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-300/60 pb-4">
           <div>
@@ -672,7 +1015,7 @@ ${routeLines}
         </div>
       </div>
 
-      {/* Section 4: Dual-Domain & Search Console Readiness */}
+      {/* Section 5: Dual-Domain & Search Console Readiness */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -705,8 +1048,8 @@ ${routeLines}
                   {readiness.universalSsrEnabled ? 'Dev + Prod Active' : 'Prod Only'}
                 </td>
                 <td className="py-3.5 pl-4 text-[#475569]">
-                  Every route injects route-specific titles, descriptions, self-canonicals, and JSON-LD on both{' '}
-                  <span className="font-mono">{report.domain}</span> and{' '}
+                  Every route injects route-specific titles, descriptions, per-route og:image, self-canonicals, and JSON-LD on{' '}
+                  <span className="font-mono">{report.domain}</span> &amp;{' '}
                   <span className="font-mono">{report.canonicalProductionDomain || 'https://agilitytravels.com'}</span>.
                 </td>
               </tr>
@@ -766,15 +1109,15 @@ ${routeLines}
         </div>
       </div>
 
-      {/* Section 5: Live Route & Schema Verification Grid */}
+      {/* Section 6: Live Route & Schema Verification Grid */}
       <div className="neu-surface rounded-[2.5rem] p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h3 className="text-xl font-extrabold text-[#111827]">
-              Live Public Route &amp; Schema Verification
+              Live Public Route &amp; Metadata Compliance
             </h3>
             <p className="text-xs text-[#475569] mt-0.5 tabular-nums">
-              Showing {filteredRoutes.length} of {report.routes.length} indexable routes
+              Showing {filteredRoutes.length} of {report.routes.length} indexable routes (all checked for 30–60ch titles, 120–160ch descriptions, OG images, and sitemap tier)
             </p>
           </div>
 
@@ -785,8 +1128,8 @@ ${routeLines}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter routes or titles..."
-                className="neu-inset rounded-xl pl-9 pr-4 py-2 text-xs font-medium text-[#111827] outline-none w-52"
+                placeholder="Filter routes, titles, sections..."
+                className="neu-inset rounded-xl pl-9 pr-4 py-2 text-xs font-medium text-[#111827] outline-none w-56"
               />
             </div>
 
@@ -837,6 +1180,7 @@ ${routeLines}
               <thead>
                 <tr className="border-b border-slate-300/80 font-bold text-[#475569]">
                   <th className="py-3 pr-4">Route Path</th>
+                  <th className="py-3 px-3">Section</th>
                   <th className="py-3 px-3">SEO Title</th>
                   <th className="py-3 px-3 text-right">Title / Desc</th>
                   <th className="py-3 px-3 text-right">Schemas</th>
@@ -845,38 +1189,53 @@ ${routeLines}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-300/50">
-                {filteredRoutes.map((route) => (
-                  <tr key={route.path} className="hover:bg-white/40 transition-colors">
-                    <td className="py-3 pr-4 font-mono font-bold text-[#111827] whitespace-nowrap">
-                      {route.path}
-                    </td>
-                    <td className="py-3 px-3 text-[#475569] max-w-xs truncate" title={route.title}>
-                      {route.title}
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#475569] whitespace-nowrap">
-                      {route.titleLength}ch / {route.descriptionLength}ch
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#111827] whitespace-nowrap">
-                      {route.productSchemaCount}P · {route.faqSchemaCount}F · {route.imageSitemapCount}I
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
-                      {route.inSitemap ? (
-                        <span className="text-[#059669] font-bold">{route.priority}</span>
-                      ) : (
-                        <span className="text-[#475569]">On-Site Only</span>
-                      )}
-                    </td>
-                    <td className="py-3 pl-3 text-right whitespace-nowrap">
-                      <Link
-                        to={route.path}
-                        className="inline-flex items-center gap-1 font-bold text-[#EA580C] hover:underline"
-                      >
-                        <span>View</span>
-                        <ExternalLink size={12} />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                {filteredRoutes.map((route) => {
+                  const titleOk = route.titleInRange ?? (route.titleLength >= 30 && route.titleLength <= 60);
+                  const descOk =
+                    route.descriptionInRange ??
+                    (route.descriptionLength >= 120 && route.descriptionLength <= 160);
+                  return (
+                    <tr key={route.path} className="hover:bg-white/40 transition-colors">
+                      <td className="py-3 pr-4 font-mono font-bold text-[#111827] whitespace-nowrap">
+                        {route.path}
+                      </td>
+                      <td className="py-3 px-3 text-[#475569] whitespace-nowrap">
+                        {route.section || 'Directory'}
+                      </td>
+                      <td className="py-3 px-3 text-[#475569] max-w-xs truncate" title={route.title}>
+                        {route.title}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                        <span className={titleOk ? 'text-[#059669] font-bold' : 'text-amber-700 font-bold'}>
+                          {route.titleLength}ch
+                        </span>
+                        <span className="text-[#475569]"> / </span>
+                        <span className={descOk ? 'text-[#059669] font-bold' : 'text-amber-700 font-bold'}>
+                          {route.descriptionLength}ch
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums text-[#111827] whitespace-nowrap">
+                        {route.productSchemaCount}P · {route.faqSchemaCount}F · {route.imageSitemapCount}I
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                        {route.inSitemap ? (
+                          <span className="text-[#059669] font-bold">{route.priority}</span>
+                        ) : (
+                          <span className="text-amber-700 font-bold">Missing</span>
+                        )}
+                      </td>
+                      <td className="py-3 pl-3 text-right whitespace-nowrap">
+                        <Link
+                          to={route.path}
+                          className="inline-flex items-center gap-1 font-bold text-[#EA580C] hover:underline"
+                        >
+                          <span>View</span>
+                          <ExternalLink size={12} />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

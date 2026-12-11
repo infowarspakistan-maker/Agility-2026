@@ -15,7 +15,7 @@ export interface RouteFaqSpec {
 export type SitemapSection =
   | 'Core Hub'
   | 'Pillar & Pricing'
-  | '8 City Hubs'
+  | '12 Regional Hubs'
   | 'Seasonal Clusters'
   | 'Visa & Ritual Guides'
   | 'Directory & Info'
@@ -122,14 +122,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
   '/': {
     title: 'Agility Travels | Umrah, Visa & Global Tour Experts',
     description: 'Book Umrah packages, Saudi & Dubai visit visas, Study in Finland admissions, and Northern Pakistan tours with Agility Travels. Call 0315 425 6263 today.',
-    keywords: 'Umrah packages Lahore, Saudi Arab visa, Dubai visit visa, UAE visa, Study in Finland, Haj 2026, Northern Pakistan tours, Agility Travels',
+    keywords: 'Umrah packages Lahore Islamabad Karachi Peshawar Swabi KPK, Umrah package Azad Kashmir Sindh, Saudi Arab visa, Dubai visit visa, Haj 2026, Agility Travels',
     ogType: 'website',
     ogImage: DEFAULT_SEO_IMAGES.kaaba,
     sitemap: {
       changefreq: 'daily',
       priority: '1.0',
       section: 'Core Hub',
-      imageTitle: 'Agility Travels — Umrah Packages & Dubai via Umrah Visa across 8 Pakistan Cities',
+      imageTitle: 'Agility Travels — Umrah Packages & Dubai via Umrah Visa across 12 Pakistan & AJK Hubs',
     },
     products: [
       AUTHORITATIVE_OFFER_CATALOG[0],
@@ -141,7 +141,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
   '/umrah-packages-prices': {
     title: '2026 Umrah Packages & PKR Price List | Agility Travels',
     description: 'Compare 2026 Umrah prices in PKR: 7-day budget (235k–265k), VIP (345k+), 21-day Saudia (308k–392k), luxury (610k+), and land-only from PKR 85,000.',
-    keywords: 'Umrah package price 2026 Pakistan, 7 day budget Umrah price, 21 day Saudi Airlines Umrah package, 15 day luxury Umrah price, land and visa only Umrah package PKR',
+    keywords: 'Umrah package price 2026 Pakistan Azad Kashmir Sindh KPK Peshawar Swabi, 7 day budget Umrah price, 21 day Saudi Airlines Umrah package, land only PKR',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.kaaba,
     sitemap: {
@@ -201,7 +201,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Packages from Lahore (LHE) — Direct Saudi Airlines & 5-Star Haram Hotels',
     },
     products: [
@@ -216,13 +216,13 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
   '/umrah-packages-islamabad': {
     title: 'Umrah Package Islamabad | 2026 Umrah Packages ISB',
     description: 'Compare 2026 Umrah Package Islamabad & Rawalpindi (ISB) with direct Saudia/PIA flights, Ramzan Ashra & 21-day packages from PKR 235k. Call 0315 425 6263.',
-    keywords: 'Umrah Package Islamabad, Umrah Packages Islamabad, Umrah packages from Islamabad, Umrah agency Islamabad Rawalpindi, direct ISB Umrah flights',
+    keywords: 'Umrah Package Islamabad, Umrah Packages Islamabad, Umrah Azad Kashmir Mirpur Swabi KPK via ISB, Umrah agency Islamabad Rawalpindi, direct ISB Umrah flights',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.madinah,
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Packages from Islamabad & Rawalpindi (ISB) — Direct Flights & PKR Rates',
     },
     products: [
@@ -237,13 +237,13 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
   '/umrah-packages-karachi': {
     title: 'Umrah Package Karachi | 2026 Umrah Packages KHI',
     description: 'Explore 2026 Umrah Package Karachi (KHI) with 4-hour direct Jeddah flights, budget PKR 235k, 21-day Saudia & Land-Only deals from PKR 85k. Call 0315 425 6263.',
-    keywords: 'Umrah Package Karachi, Umrah Packages Karachi, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages, Land only Umrah Karachi',
+    keywords: 'Umrah Package Karachi, Umrah Packages Karachi, Umrah Packages Sindh Hyderabad Sukkur, cheap Umrah packages from Karachi, KHI to Jeddah Umrah packages',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.haramCourtyard,
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Packages from Karachi (KHI) — Direct Jeddah Flights & Land-Only Umrah',
     },
     products: [
@@ -264,7 +264,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Package Sargodha & Family Umrah Deals — LHE & ISB Airport Transfers',
     },
     products: [
@@ -284,7 +284,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Package Sialkot (SKT) & Gujranwala Direct & 1-Stop Umrah Packages',
     },
     products: [
@@ -304,7 +304,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Package Faisalabad (LYP) — M-4 LHE/ISB Transfers & PKR Family Deals',
     },
     products: [
@@ -324,7 +324,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Package Rawalpindi (ISB) — Saddar, Chaklala & Bahria Direct Flights',
     },
     products: [
@@ -344,7 +344,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
-      section: '8 City Hubs',
+      section: '12 Regional Hubs',
       imageTitle: '2026 Umrah Package Multan (MUX) — South Punjab Direct Jeddah & Madinah Flights',
     },
     products: [
@@ -355,10 +355,94 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
       { question: 'Can South Punjab families fly directly from Multan International Airport (MUX)?', answer: 'Yes. Saudi Airlines, PIA, flydubai, and Airblue operate direct and Gulf-hub flights from Multan (MUX), paired with transparent PKR hotel and visa rates.' },
     ],
   },
+  '/umrah-packages-azad-kashmir': {
+    title: 'Umrah Package Azad Kashmir | 2026 AJK Packages ISB',
+    description: 'Book 2026 Umrah Package Azad Kashmir (Mirpur, Muzaffarabad, Kotli, Bhimber) via Islamabad ISB flights, PKR 235k–610k tiers & online e-Visa. 0315 425 6263.',
+    keywords: 'Umrah Package Azad Kashmir, Umrah Packages Azad Kashmir, AJK Umrah packages 2026, Mirpur Azad Kashmir Umrah, Muzaffarabad Umrah packages, Kotli Bhimber Rawalakot Umrah ISB',
+    ogType: 'product',
+    ogImage: DEFAULT_SEO_IMAGES.kaaba,
+    sitemap: {
+      changefreq: 'daily',
+      priority: '0.95',
+      section: '12 Regional Hubs',
+      imageTitle: '2026 Umrah Packages Azad Kashmir (Mirpur, Muzaffarabad, Kotli) via Islamabad Airport',
+    },
+    products: [
+      { id: 'ajk-7d-budget', name: '7-Day Budget Umrah Package Azad Kashmir (via ISB)', description: 'Direct Islamabad ISB flights, Umrah e-Visa & hotels for Mirpur, Muzaffarabad & Kotli.', price: 235000, url: '/umrah-packages-azad-kashmir', duration: '7 Days' },
+      { id: 'ajk-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah Azad Kashmir', description: 'Direct ISB–JED Saudia flights: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-azad-kashmir', duration: '21 Days' },
+      { id: 'ajk-land-only', name: '7-Day Land & Visa Only Umrah Azad Kashmir', description: 'For UK/overseas AJK families visiting Pakistan or holding own ISB ticket.', price: 85000, url: '/umrah-packages-azad-kashmir', duration: '7 Days' },
+    ],
+    faqs: [
+      { question: 'How do families from Azad Kashmir (Mirpur, Muzaffarabad, Kotli) depart for Umrah?', answer: 'Pilgrims across Azad Kashmir depart via Islamabad International Airport (ISB) on direct Saudi Airlines and PIA flights, with digital passport filing at /visa-application requiring zero Islamabad office visits.' },
+    ],
+  },
+  '/umrah-packages-sindh': {
+    title: 'Umrah Package Sindh | 2026 Umrah Packages KHI & Hyd',
+    description: 'Compare 2026 Umrah Packages Sindh (Hyderabad, Sukkur, Larkana, Karachi KHI). Budget PKR 235k, 21-Day Direct Saudia & Land-Only from 85k. Call 0315 425 6263.',
+    keywords: 'Umrah Package Sindh, Umrah Packages Sindh, Hyderabad Sindh Umrah packages, Sukkur Larkana Mirpurkhas Nawabshah Umrah 2026, Sindh KHI direct Umrah flights',
+    ogType: 'product',
+    ogImage: DEFAULT_SEO_IMAGES.haramCourtyard,
+    sitemap: {
+      changefreq: 'daily',
+      priority: '0.95',
+      section: '12 Regional Hubs',
+      imageTitle: '2026 Umrah Packages Sindh (Hyderabad, Sukkur, Larkana, Karachi KHI) — PKR Rates',
+    },
+    products: [
+      { id: 'sindh-7d-budget', name: '7-Day Budget Umrah Package Sindh (via KHI)', description: 'Direct 4-hour KHI–JED flights with Umrah e-Visa & hotels for Hyderabad, Sukkur & Larkana.', price: 235000, url: '/umrah-packages-sindh', duration: '7 Days' },
+      { id: 'sindh-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah from Sindh', description: 'Direct KHI Saudia departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-sindh', duration: '21 Days' },
+      { id: 'sindh-7d-vip', name: '7-Day 5-Star VIP Umrah Package Sindh', description: 'Haram courtyard 5-star stays & private transport for Sindh families.', price: 345000, url: '/umrah-packages-sindh', duration: '7 Days' },
+    ],
+    faqs: [
+      { question: 'How do interior Sindh families from Hyderabad, Sukkur, and Larkana book Umrah?', answer: 'Submit passports and CNIC scans online from anywhere in Sindh and depart via Jinnah International Airport Karachi (KHI) under 4 hours to Jeddah or via Sukkur (SKZ) feeder flights.' },
+    ],
+  },
+  '/umrah-packages-peshawar': {
+    title: 'Umrah Package Peshawar | 2026 Direct PEW Packages',
+    description: 'Fly direct for Umrah Package Peshawar (PEW Airport) & Mardan in 2026: Budget PKR 235k, 21-Day Saudia 308k–392k & Ramzan Ashra with e-Visa. Call 0315 425 6263.',
+    keywords: 'Umrah Package Peshawar, Umrah Packages Peshawar, PEW direct Umrah flights, Peshawar travel agency Umrah 2026, Mardan Nowshera Charsadda Swabi Umrah',
+    ogType: 'product',
+    ogImage: DEFAULT_SEO_IMAGES.kaaba,
+    sitemap: {
+      changefreq: 'daily',
+      priority: '0.95',
+      section: '12 Regional Hubs',
+      imageTitle: '2026 Umrah Packages Peshawar (PEW Direct Airport) & Mardan Corridor',
+    },
+    products: [
+      { id: 'pew-7d-budget', name: '7-Day Budget Umrah Package from Peshawar (PEW)', description: 'Direct/1-stop PEW flights to Jeddah/Madinah with e-Visa & BRN hotels.', price: 235000, url: '/umrah-packages-peshawar', duration: '7 Days' },
+      { id: 'pew-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah Peshawar', description: 'PEW/ISB Saudia departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-peshawar', duration: '21 Days' },
+      { id: 'pew-7d-vip', name: '7-Day 5-Star VIP Umrah Package Peshawar', description: 'Haram courtyard 5-star hotels & private transport departing Peshawar (PEW).', price: 345000, url: '/umrah-packages-peshawar', duration: '7 Days' },
+    ],
+    faqs: [
+      { question: 'Are direct Umrah flights available from Bacha Khan International Airport Peshawar (PEW)?', answer: 'Yes. Saudi Airlines, PIA, Emirates, Air Arabia, and SalamAir operate flights out of Peshawar (PEW) to Jeddah and Madinah, alongside fast M-1 express access to ISB direct flights.' },
+    ],
+  },
+  '/umrah-packages-kpk': {
+    title: 'Umrah Packages KPK & Swabi | Peshawar & ISB Deals',
+    description: 'Book 2026 Umrah Packages KPK, Swabi, Mardan, Swat & Abbottabad via PEW & ISB direct flights. Transparent PKR 235k–610k & Land-Only 85k. Call 0315 425 6263.',
+    keywords: 'Umrah Packages KPK, Umrah Package Swabi, Swabi Umrah packages 2026, Khyber Pakhtunkhwa Umrah, Mardan Swat Abbottabad Mansehra Haripur Kohat Umrah PEW ISB',
+    ogType: 'product',
+    ogImage: DEFAULT_SEO_IMAGES.madinah,
+    sitemap: {
+      changefreq: 'daily',
+      priority: '0.95',
+      section: '12 Regional Hubs',
+      imageTitle: '2026 Umrah Packages KPK & Swabi — Khyber Pakhtunkhwa PEW & ISB Direct Departures',
+    },
+    products: [
+      { id: 'kpk-7d-budget', name: '7-Day Budget Umrah Package KPK & Swabi (PEW/ISB)', description: 'Flights, e-Visa & hotels for Swabi, Mardan, Swat, Abbottabad & all KPK districts.', price: 235000, url: '/umrah-packages-kpk', duration: '7 Days' },
+      { id: 'kpk-21d-saudia', name: '21-Day Direct Saudi Airlines Umrah KPK & Swabi', description: 'M-1 ISB or PEW departures: Sharing 308k, Quad 318k, Triple 342k, Double 392k.', price: 308000, url: '/umrah-packages-kpk', duration: '21 Days' },
+      { id: 'kpk-land-only', name: '7-Day Land & Visa Only Umrah KPK & Swabi', description: 'BRN Makkah/Madinah hotels, e-Visa & AC transport without airfare from PKR 85,000.', price: 85000, url: '/umrah-packages-kpk', duration: '7 Days' },
+    ],
+    faqs: [
+      { question: 'Which airports do Swabi, Mardan, Swat, and Hazara KPK pilgrims use for Umrah?', answer: 'Swabi sits along the M-1 Motorway midway between Peshawar (PEW) and Islamabad (ISB), letting Swabi, Topi, Mardan, Abbottabad, Swat, and Mansehra families choose the lowest PEW or ISB fare with wholesale PKR hotel packages.' },
+    ],
+  },
   '/ramzan-umrah-packages': {
     title: 'Ramzan Umrah Packages 2026 | Ashra PKR Rates',
     description: 'Compare 1st, 2nd & Last 10 Nights (3rd Ashra) Ramzan Umrah packages 2026 from Lahore, Islamabad, Karachi & across Pakistan with BRN hotels. 0315 425 6263.',
-    keywords: 'Ramzan Umrah Package, Ramzan Umrah Packages 2026 Pakistan, Last 10 Nights Ashra Umrah Lahore Islamabad, Shaban Ramzan Umrah PKR price',
+    keywords: 'Ramzan Umrah Package, Ramzan Umrah Packages 2026 Pakistan, Ramzan Umrah Peshawar Swabi KPK Azad Kashmir Sindh, Last 10 Nights Ashra PKR',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.kaaba,
     sitemap: {
@@ -378,7 +462,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
   '/21-days-umrah-package': {
     title: '21 Days Umrah Package 2026 | Direct Saudia PKR',
     description: 'Book 21 Days Umrah Package 2026 on Direct Saudi Airlines from Pakistan: Sharing PKR 308k, Quad 318k, Triple 342k & Double 392k per person. Call 0315 425 6263.',
-    keywords: '21 Days Umrah Package, 21 Days Umrah Packages Pakistan, 21 day Direct Saudi Airlines Umrah price 2026, Sharing Quad Triple Double Umrah PKR',
+    keywords: '21 Days Umrah Package, 21 Days Umrah Packages Pakistan Peshawar KPK Swabi Azad Kashmir Sindh, 21 day Direct Saudi Airlines Umrah 2026',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.madinah,
     sitemap: {
@@ -394,13 +478,13 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
       { id: '21d-double', name: '21 Days Direct Saudi Airlines Umrah (Double 2-Bed)', description: 'Private 2-bed room occupancy for couples or senior parents.', price: 392000, url: '/21-days-umrah-package', duration: '21 Days' },
     ],
     faqs: [
-      { question: 'What is included in the 21 Days Direct Saudi Airlines Umrah Package?', answer: 'It includes direct return Saudi Airlines flights from Lahore, Islamabad, Karachi, or feeder cities, Saudi Umrah e-Visa with insurance, 21 nights of Makkah and Madinah hotels, AC coach transfers, and guided Ziyarat.' },
+      { question: 'What is included in the 21 Days Direct Saudi Airlines Umrah Package?', answer: 'It includes direct return Saudi Airlines flights from Lahore, Islamabad, Karachi, Peshawar, or feeder cities, Saudi Umrah e-Visa with insurance, 21 nights of Makkah and Madinah hotels, AC coach transfers, and guided Ziyarat.' },
     ],
   },
   '/budget-umrah-packages': {
     title: 'Budget Umrah Packages 2026 | Economy PKR Deals',
     description: 'Explore cheap & Budget Umrah Packages 2026 across Pakistan from PKR 235,000–265,000 All-Inclusive or Land & Visa Only from PKR 85,000. Call 0315 425 6263.',
-    keywords: 'Budget Umrah Package, Cheap Umrah Packages Pakistan 2026, Economy Umrah Package Lahore Karachi Islamabad, 7 day Budget Umrah PKR',
+    keywords: 'Budget Umrah Package, Cheap Umrah Packages Pakistan Azad Kashmir Sindh Peshawar Swabi KPK, Economy Umrah Package 7 day Budget PKR',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.haramCourtyard,
     sitemap: {
@@ -414,13 +498,13 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
       { id: 'budget-7d-land-only', name: '7-Day Economy Land & Visa Only Umrah (No Airfare)', description: 'Lowest entry cost when booking your own flynas or Airblue fare.', price: 85000, url: '/budget-umrah-packages', duration: '7 Days' },
     ],
     faqs: [
-      { question: 'How can families get the lowest genuine Budget Umrah Package rate in 2026?', answer: 'Choose Quad sharing occupancy, travel outside peak Ramzan/school holiday weeks, or pair a PKR 85,000 Land & Visa Only package with off-peak low-cost carrier fares from LHE, ISB, KHI, SKT, LYP, or MUX.' },
+      { question: 'How can families get the lowest genuine Budget Umrah Package rate in 2026?', answer: 'Choose Quad sharing occupancy, travel outside peak Ramzan/school holiday weeks, or pair a PKR 85,000 Land & Visa Only package with off-peak low-cost carrier fares from LHE, ISB, KHI, PEW, SKT, LYP, or MUX.' },
     ],
   },
   '/hajj-packages-2026-2027': {
     title: 'Hajj Packages 2026 & 2027 Pakistan | Agility Travels',
     description: 'Compare Private & VIP Hajj Packages 2026–2027 from Lahore, Islamabad & Karachi with MORA-aligned guidance, Mina/Arafat camps & early pre-booking. 0315 425 6263.',
-    keywords: 'Hajj Packages 2026, Hajj Packages 2027 Pakistan, Private Hajj Package Karachi Lahore Islamabad, VIP Hajj 2026 Maktab A B',
+    keywords: 'Hajj Packages 2026, Hajj Packages 2027 Pakistan Azad Kashmir Sindh Peshawar Swabi KPK, Private Hajj Package VIP Maktab A B',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.kaaba,
     sitemap: {
@@ -431,23 +515,23 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
     },
     products: [
       { id: 'hajj-short-vip', name: 'Short Executive Private Hajj Package (14–18 Days)', description: '5-star Makkah & Madinah hotels, Maktab A/B Mina camps & guided scholar assistance.', price: 1450000, url: '/hajj-packages-2026-2027', duration: '14–18 Days' },
-      { id: 'hajj-standard-private', name: 'Standard Private Hajj Package (20–25 Days)', description: 'Balanced Private Hajj 2026–2027 pre-registration from Lahore, Islamabad & Karachi.', price: 1150000, url: '/hajj-packages-2026-2027', duration: '20–25 Days' },
+      { id: 'hajj-standard-private', name: 'Standard Private Hajj Package (20–25 Days)', description: 'Balanced Private Hajj 2026–2027 pre-registration from Lahore, Islamabad, Karachi & Peshawar.', price: 1150000, url: '/hajj-packages-2026-2027', duration: '20–25 Days' },
     ],
     faqs: [
-      { question: 'How does Private Hajj 2026 & 2027 pre-registration work in Pakistan?', answer: 'We help families in Lahore, Islamabad, Karachi, and Punjab shortlist Private/Short Hajj vs Maktab A/B tiers, verify passport validity & biometrics early, and lock priority seat allocations once MORA & Saudi Nusuk Hajj quotas open.' },
+      { question: 'How does Private Hajj 2026 & 2027 pre-registration work in Pakistan?', answer: 'We help families in Punjab, Sindh, KPK, Peshawar, Swabi, and Azad Kashmir shortlist Private/Short Hajj vs Maktab A/B tiers, verify passport validity & biometrics early, and lock priority seat allocations once MORA & Saudi Nusuk Hajj quotas open.' },
     ],
   },
   '/dubai-via-umrah-visa': {
     title: 'Dubai via Umrah Visa & Combo Packages 2026 | Agility',
-    description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Sargodha, Sialkot, Faisalabad, Rawalpindi, Multan). Dual-visa combos from PKR 325,000.',
-    keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai from Lahore Islamabad Karachi, UAE visit visa and Umrah combo 2026, 96 hour Dubai transit Umrah visa',
+    description: 'Combine Dubai & Umrah from Pakistan (Lahore, Islamabad, Karachi, Peshawar, KPK, Swabi, Sindh & Azad Kashmir). Dual-visa combos from PKR 325,000.',
+    keywords: 'Dubai via Umrah visa Pakistan, Umrah package via Dubai Peshawar Swabi KPK Azad Kashmir Sindh Lahore Karachi Islamabad, UAE Umrah combo 2026',
     ogType: 'product',
     ogImage: DEFAULT_SEO_IMAGES.dubai,
     sitemap: {
       changefreq: 'daily',
       priority: '0.95',
       section: 'Pillar & Pricing',
-      imageTitle: 'Dubai via Umrah Visa & 2026 Multi-Country Combo Packages from 8 Pakistan Cities',
+      imageTitle: 'Dubai via Umrah Visa & 2026 Multi-Country Combo Packages from 12 Pakistan & AJK Hubs',
     },
     products: [
       { id: 'dubai-umrah-12d', name: '12-Day Dubai + Umrah Combo Package (Pakistan)', description: '3 nights Dubai + 9 nights Makkah & Madinah with UAE Visit Visa, Saudi Umrah e-Visa & flights.', price: 325000, url: '/dubai-via-umrah-visa', duration: '12 Days' },

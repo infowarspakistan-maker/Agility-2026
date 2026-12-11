@@ -76,6 +76,18 @@ export default function ContextWhatsAppButton() {
     if (pathname === '/umrah-packages-multan') {
       return 'Hi, I need 2026 Umrah package rates and flight dates departing Multan (MUX).';
     }
+    if (pathname === '/umrah-packages-azad-kashmir') {
+      return 'Hi, I need 2026 Umrah package rates for Azad Kashmir (Mirpur / Muzaffarabad / Kotli) departing Islamabad (ISB).';
+    }
+    if (pathname === '/umrah-packages-sindh') {
+      return 'Hi, I need 2026 Umrah package rates for Sindh (Hyderabad / Sukkur / Larkana) departing Karachi (KHI).';
+    }
+    if (pathname === '/umrah-packages-peshawar') {
+      return 'Hi, I need 2026 Umrah package rates and direct flights departing Peshawar (PEW).';
+    }
+    if (pathname === '/umrah-packages-kpk') {
+      return 'Hi, I need 2026 Umrah package rates for KPK & Swabi (Mardan, Swat, Abbottabad) via PEW or ISB.';
+    }
     if (pathname === '/ramzan-umrah-packages') {
       return 'Hi, I need 2026 Ramzan Umrah package availability for 1st, 2nd, and Last 10 Nights Ashras.';
     }
@@ -151,6 +163,14 @@ export default function ContextWhatsAppButton() {
       ? 'Rawalpindi Quote'
       : pathname === '/umrah-packages-multan'
       ? 'Multan Quote'
+      : pathname === '/umrah-packages-azad-kashmir'
+      ? 'Azad Kashmir Quote'
+      : pathname === '/umrah-packages-sindh'
+      ? 'Sindh Quote'
+      : pathname === '/umrah-packages-peshawar'
+      ? 'Peshawar Quote'
+      : pathname === '/umrah-packages-kpk'
+      ? 'KPK & Swabi Quote'
       : pathname === '/ramzan-umrah-packages'
       ? 'Ramzan Umrah'
       : pathname === '/21-days-umrah-package'

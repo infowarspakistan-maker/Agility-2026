@@ -729,16 +729,16 @@ export default function UmrahPackagesPrices() {
 
         {/* Regional Departure Hubs & Seasonal / Dubai via Umrah Pillar Strip */}
         <section
-          aria-label="8-City Pakistan Umrah Packages, Seasonal Clusters & Dubai via Umrah Visa"
+          aria-label="12-Hub Pakistan & Azad Kashmir Umrah Packages, Seasonal Clusters & Dubai via Umrah Visa"
           className="neu-surface-lg rounded-[2rem] p-6 sm:p-8 space-y-5"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
               <div className="text-xs font-bold text-[#EA580C] mb-1">
-                03. 8 Pakistan Hubs &amp; Seasonal Umrah Clusters
+                03. 12 Regional Hubs &amp; Seasonal Umrah Clusters
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-[#111827]">
-                Explore City-Specific Umrah Rates, Ramzan Ashra &amp; Dubai Combos
+                Explore Regional Umrah Rates, Ramzan Ashra &amp; Dubai Combos
               </h2>
             </div>
             <Link
@@ -754,6 +754,10 @@ export default function UmrahPackagesPrices() {
               { label: 'Lahore (LHE)', sub: 'Direct Saudia & Johar Town HQ', to: '/umrah-packages-lahore' },
               { label: 'Islamabad (ISB)', sub: 'Direct ISB Flights & F-Sectors', to: '/umrah-packages-islamabad' },
               { label: 'Karachi (KHI)', sub: '4-Hr Direct KHI–JED Flights', to: '/umrah-packages-karachi' },
+              { label: 'Peshawar (PEW)', sub: 'Direct PEW & Mardan Flights', to: '/umrah-packages-peshawar' },
+              { label: 'KPK & Swabi', sub: 'Swabi, Mardan, Swat & Hazara', to: '/umrah-packages-kpk' },
+              { label: 'Azad Kashmir (AJK)', sub: 'Mirpur, Muzaffarabad & Kotli', to: '/umrah-packages-azad-kashmir' },
+              { label: 'Sindh Province', sub: 'Hyderabad, Sukkur & Larkana', to: '/umrah-packages-sindh' },
               { label: 'Rawalpindi (ISB)', sub: 'Saddar, Chaklala & Bahria Town', to: '/umrah-packages-rawalpindi' },
               { label: 'Sargodha', sub: 'M-2 LHE/ISB Wholesale Transfers', to: '/umrah-packages-sargodha' },
               { label: 'Sialkot (SKT)', sub: 'SKT Direct & M-11 LHE Link', to: '/umrah-packages-sialkot' },

@@ -728,6 +728,10 @@ export default function MediaManager() {
             <option value="lahore">Lahore</option>
             <option value="islamabad">Islamabad</option>
             <option value="karachi">Karachi</option>
+            <option value="peshawar">Peshawar</option>
+            <option value="kpk">KPK &amp; Swabi</option>
+            <option value="azad-kashmir">Azad Kashmir</option>
+            <option value="sindh">Sindh</option>
             <option value="sargodha">Sargodha</option>
             <option value="umrah-packages">Pillar: Umrah Packages</option>
             <option value="dubai-via-umrah-visa">Pillar: Dubai via Umrah Visa</option>

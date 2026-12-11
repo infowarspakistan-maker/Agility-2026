@@ -725,10 +725,19 @@ REQUIREMENTS:
         { '@type': 'City', name: 'Islamabad' },
         { '@type': 'City', name: 'Rawalpindi' },
         { '@type': 'City', name: 'Karachi' },
+        { '@type': 'City', name: 'Peshawar' },
+        { '@type': 'City', name: 'Swabi' },
+        { '@type': 'City', name: 'Hyderabad' },
+        { '@type': 'City', name: 'Sukkur' },
+        { '@type': 'City', name: 'Mirpur' },
+        { '@type': 'City', name: 'Muzaffarabad' },
         { '@type': 'City', name: 'Sargodha' },
         { '@type': 'City', name: 'Sialkot' },
         { '@type': 'City', name: 'Faisalabad' },
         { '@type': 'City', name: 'Multan' },
+        { '@type': 'AdministrativeArea', name: 'Azad Kashmir' },
+        { '@type': 'AdministrativeArea', name: 'Sindh' },
+        { '@type': 'AdministrativeArea', name: 'Khyber Pakhtunkhwa' },
         { '@type': 'Country', name: 'Pakistan' }
       ],
       contactPoint: [
@@ -1409,13 +1418,17 @@ REQUIREMENTS:
           sitemapImageEntries: staticImageSitemapCount + dynamicPackageImagesCount,
           productSchemasConfigured: publicRoutes.reduce((sum, r) => sum + r.productSchemaCount, 0),
           faqSchemasConfigured: publicRoutes.reduce((sum, r) => sum + r.faqSchemaCount, 0),
-          regionalHubsActive: 8,
+          regionalHubsActive: 12,
           seasonalClustersActive: 4,
           areaServedCities: [
             "Lahore",
             "Islamabad",
             "Rawalpindi",
             "Karachi",
+            "Peshawar",
+            "Swabi (KPK)",
+            "Azad Kashmir",
+            "Sindh",
             "Sargodha",
             "Sialkot",
             "Faisalabad",
@@ -1526,11 +1539,15 @@ REQUIREMENTS:
 > Official rate card and booking details for Agility Travels (2nd Floor 315 Block N, Johar Town, Lahore, Pakistan).
 > Phone / WhatsApp: +92 315 425 6263 (0315 425 6263) | Active URL: ${origin} | Primary Domain: ${SITE_DOMAIN}
 
-## Primary Pricing & 8-City Pakistan Regional SEO Pages
+## Primary Pricing & 12-Hub Pakistan & Azad Kashmir Regional SEO Pages
 - [2026 Umrah Packages & PKR Price List](${origin}/umrah-packages-prices)
 - [Umrah Package Lahore (LHE)](${origin}/umrah-packages-lahore)
 - [Umrah Package Islamabad (ISB)](${origin}/umrah-packages-islamabad)
 - [Umrah Package Karachi (KHI)](${origin}/umrah-packages-karachi)
+- [Umrah Package Peshawar (PEW)](${origin}/umrah-packages-peshawar)
+- [Umrah Packages KPK & Swabi (PEW/ISB)](${origin}/umrah-packages-kpk)
+- [Umrah Package Azad Kashmir (Mirpur / Muzaffarabad / ISB)](${origin}/umrah-packages-azad-kashmir)
+- [Umrah Packages Sindh (Hyderabad / Sukkur / KHI)](${origin}/umrah-packages-sindh)
 - [Umrah Package Sargodha (via LHE/ISB)](${origin}/umrah-packages-sargodha)
 - [Umrah Package Sialkot (SKT)](${origin}/umrah-packages-sialkot)
 - [Umrah Package Faisalabad (LYP)](${origin}/umrah-packages-faisalabad)
@@ -1549,7 +1566,7 @@ REQUIREMENTS:
 - [Nusuk App Requirements 2026](${origin}/nusuk-umrah-2026)
 - [Dubai & Saudi Visit Visas](${origin}/packages/visa)
 
-## All-Inclusive Umrah Packages (Flights, Visa, Hotels, Transport) — 8 Pakistan Departure Cities
+## All-Inclusive Umrah Packages (Flights, Visa, Hotels, Transport) — 12 Regional Hubs Across Pakistan & AJK
 - 7-Day Budget / Group: ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).
 - 7-Day 5-Star / VIP: ~PKR 345,000+ per person (closer to Haram or upgraded flights/transport).
 - 21-Day Package (Direct Saudi Airlines): ~PKR 308,000 (sharing), PKR 318,000 (quad), PKR 342,000 (triple), or PKR 392,000 (double) per person.

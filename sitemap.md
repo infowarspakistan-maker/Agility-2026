@@ -1,6 +1,6 @@
 # Agility Travels Website Sitemap
 
-Complete priority-tiered hierarchy of all indexable public landing pages, 8 Pakistan regional city hubs, 4 seasonal clusters, visa guides, pilgrim utilities, and restricted portals on **Agility Travels** (`https://agilitytravels.com`).
+Complete priority-tiered hierarchy of all indexable public landing pages, 12 Pakistan & Azad Kashmir regional hubs, 4 seasonal clusters, visa guides, pilgrim utilities, and restricted portals on **Agility Travels** (`https://agilitytravels.com`).
 
 > Dynamic runtime endpoints served automatically by Express (`server.ts`):
 > - `GET /sitemap.xml` — Live XML Image Sitemap combining all static routes + live Firestore `/package/:id` & `/blog/:id` entries with ISO `lastmod` and dynamic request origin support.
@@ -21,10 +21,14 @@ Agility Travels Root (https://agilitytravels.com)
 │   ├── /umrah-packages-prices (2026 Umrah Packages & Full PKR Price Matrix)
 │   └── /dubai-via-umrah-visa (Dubai via Umrah Visa & Multi-Country Combos)
 │
-├── [0.95] 8 Pakistan Regional City Hubs
+├── [0.95] 12 Pakistan & Azad Kashmir Regional Hubs
 │   ├── /umrah-packages-lahore (Lahore · LHE)
 │   ├── /umrah-packages-islamabad (Islamabad · ISB)
 │   ├── /umrah-packages-karachi (Karachi · KHI)
+│   ├── /umrah-packages-peshawar (Peshawar · PEW)
+│   ├── /umrah-packages-kpk (KPK & Swabi · M-1 PEW/ISB)
+│   ├── /umrah-packages-azad-kashmir (Azad Kashmir · Mirpur/Muzaffarabad · ISB)
+│   ├── /umrah-packages-sindh (Sindh · Hyderabad/Sukkur/Larkana · KHI)
 │   ├── /umrah-packages-rawalpindi (Rawalpindi · ISB)
 │   ├── /umrah-packages-sargodha (Sargodha · M-2 LHE/ISB)
 │   ├── /umrah-packages-sialkot (Sialkot · SKT)

@@ -67,6 +67,10 @@ export default function Footer() {
               <li><Link to="/umrah-packages-islamabad" className="hover:text-[#F97316] transition-colors">Umrah Islamabad</Link></li>
               <li><Link to="/umrah-packages-karachi" className="hover:text-[#F97316] transition-colors">Umrah Karachi</Link></li>
               <li><Link to="/umrah-packages-rawalpindi" className="hover:text-[#F97316] transition-colors">Umrah Rawalpindi</Link></li>
+              <li><Link to="/umrah-packages-peshawar" className="hover:text-[#F97316] transition-colors">Umrah Peshawar</Link></li>
+              <li><Link to="/umrah-packages-kpk" className="hover:text-[#F97316] transition-colors">Umrah KPK &amp; Swabi</Link></li>
+              <li><Link to="/umrah-packages-azad-kashmir" className="hover:text-[#F97316] transition-colors">Umrah Azad Kashmir</Link></li>
+              <li><Link to="/umrah-packages-sindh" className="hover:text-[#F97316] transition-colors">Umrah Sindh</Link></li>
               <li><Link to="/umrah-packages-sargodha" className="hover:text-[#F97316] transition-colors">Umrah Sargodha</Link></li>
               <li><Link to="/umrah-packages-sialkot" className="hover:text-[#F97316] transition-colors">Umrah Sialkot</Link></li>
               <li><Link to="/umrah-packages-faisalabad" className="hover:text-[#F97316] transition-colors">Umrah Faisalabad</Link></li>

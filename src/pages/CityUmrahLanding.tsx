@@ -28,7 +28,11 @@ export type UmrahCitySlug =
   | 'sialkot'
   | 'faisalabad'
   | 'rawalpindi'
-  | 'multan';
+  | 'multan'
+  | 'azad-kashmir'
+  | 'sindh'
+  | 'peshawar'
+  | 'kpk';
 
 type SeasonalAngleTab = '21-days' | 'ramzan' | 'budget' | 'hajj';
 
@@ -420,6 +424,190 @@ const CITY_CONFIGS: Record<UmrahCitySlug, CityConfig> = {
       },
     ],
   },
+  'azad-kashmir': {
+    slug: 'azad-kashmir',
+    route: '/umrah-packages-azad-kashmir',
+    cityName: 'Azad Kashmir',
+    regionLabel: 'AJK Mirpur & Muzaffarabad Desk · Direct ISB Flights',
+    airportCode: 'ISB',
+    airportName: 'Islamabad International Airport (ISB — Serving All AJK)',
+    heroImage: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+    heroImageAlt:
+      '2026 Umrah Package Azad Kashmir — Mirpur, Muzaffarabad, Kotli & Bhimber Umrah Packages via Islamabad Airport',
+    headline: 'Umrah Package Azad Kashmir — 2026 Umrah Packages AJK',
+    subheadline:
+      'Transparent PKR rates for every Umrah Package Azad Kashmir serving Mirpur, Muzaffarabad, Kotli, Bhimber, Rawalakot, and Bagh families departing Islamabad International Airport (ISB) on direct Saudi Airlines & PIA — with 3-minute digital passport filing.',
+    departureSummary:
+      'Direct ISB–JED and ISB–MED departures tailored for Azad Kashmir & overseas British-Kashmiri families meeting relatives in Pakistan.',
+    airlines: ['Direct Saudi Airlines (ISB–JED/MED)', 'PIA Direct Islamabad', 'Emirates / flydubai (ISB–DXB–JED)', 'Airblue & SereneAir'],
+    localAdvantageTitle: 'Built for Azad Kashmir & Overseas Mirpur/Muzaffarabad Families',
+    localAdvantagePoints: [
+      'Zero long travel to agency offices: submit Mirpur, Muzaffarabad, Kotli, and Bhimber passports securely online (/agility/clients) with live WhatsApp verification.',
+      'Transparent wholesale PKR pricing across 7-Day Economy (235k–265k), 21-Day Direct Saudia (308k–392k), Ramzan Ashra, and Land & Visa Only (PKR 85k+ for UK/Gulf ticket holders).',
+      'Confirmed Makkah & Madinah BRN hotel vouchers and airport meet-and-assist transfers organized around Islamabad ISB arrivals.',
+    ],
+    nearbyAreas: ['Mirpur & Dadyal', 'Muzaffarabad', 'Kotli', 'Bhimber & Samahni', 'Rawalakot & Bagh', 'Chaksawari & Hattian'],
+    faqs: [
+      {
+        question: 'Which airport is best for 2026 Umrah Packages Azad Kashmir?',
+        answer:
+          'All Azad Kashmir districts—including Mirpur, Muzaffarabad, Kotli, Bhimber, Rawalakot, and Bagh—fly out of Islamabad International Airport (ISB) on direct Saudi Airlines, PIA, or Emirates/flydubai Dubai stopover connections.',
+      },
+      {
+        question: 'Can overseas Kashmiris from UK or UAE book Land & Visa Only Umrah for AJK parents?',
+        answer:
+          'Yes. Overseas families frequently book our PKR 85,000+ Land & Visa Only Umrah package (BRN hotels, Umrah e-Visa, AC coach transport) paired with their own ISB or Birmingham/London connecting flights.',
+      },
+      {
+        question: 'What is the 2026 Umrah package Azad Kashmir price per person?',
+        answer:
+          '7-Day Budget Economy packages start from PKR 235,000–265,000, 21-Day Direct Saudi Airlines ranges PKR 308,000–392,000, 7-Day 5-Star VIP starts at PKR 345,000+, and Land-Only starts around PKR 85,000.',
+      },
+      {
+        question: 'Do we need to visit Lahore or Islamabad to submit passports from Mirpur or Muzaffarabad?',
+        answer:
+          'No. Scan your passport, CNIC, and white-background photo online at /visa-application. Our desk processes biometric guidance, e-Visa filing, and Nusuk setup digitally.',
+      },
+    ],
+  },
+  sindh: {
+    slug: 'sindh',
+    route: '/umrah-packages-sindh',
+    cityName: 'Sindh',
+    regionLabel: 'Province-Wide Sindh Desk · Direct KHI & SKZ Feeders',
+    airportCode: 'KHI',
+    airportName: 'Jinnah International Airport Karachi (KHI) & Sukkur (SKZ)',
+    heroImage: 'https://images.unsplash.com/photo-1580418827493-f2b22c0a76cb?q=80&w=1200&auto=format&fit=crop',
+    heroImageAlt:
+      '2026 Umrah Packages Sindh — Direct KHI Flights for Hyderabad, Sukkur, Larkana, Mirpurkhas & Karachi Families',
+    headline: 'Umrah Package Sindh — 2026 Umrah Packages Sindh',
+    subheadline:
+      'Dedicated 2026 Umrah Packages Sindh serving Hyderabad, Sukkur, Larkana, Nawabshah, Mirpurkhas, Jamshoro, and Karachi — featuring under-4-hour KHI direct Saudi Airlines flights, Sukkur connections, and published wholesale PKR tiers with zero middleman markups.',
+    departureSummary:
+      'Frequent 4-hour direct KHI–JED/MED flights paired with Sukkur (SKZ) feeder guidance and motorway group support across interior Sindh.',
+    airlines: ['Direct Saudi Airlines (KHI–JED/MED)', 'PIA Direct Karachi & Sukkur Links', 'Airblue & AirSial Direct KHI', 'Emirates / flydubai / Air Arabia (DXB/SHJ)'],
+    localAdvantageTitle: 'Why Interior Sindh Families Choose Agility Travels Online Desk',
+    localAdvantagePoints: [
+      'Avoid unverified sub-agents in Hyderabad, Sukkur, or Larkana—verify every BRN hotel voucher directly while paying transparent PKR rates from PKR 235,000.',
+      '21-Day Direct Saudi Airlines packages from KHI (Sharing 308k, Quad 318k, Triple 342k, Double 392k) plus 12-Day Dubai via Umrah stopovers.',
+      'Encrypted online passport portal + WhatsApp Urdu/Sindhi-friendly travel coordination for senior citizens and large joint families.',
+    ],
+    nearbyAreas: ['Hyderabad & Qasimabad', 'Sukkur & Rohri', 'Larkana & Jacobabad', 'Mirpurkhas & Umerkot', 'Shaheed Benazirabad (Nawabshah)', 'Jamshoro, Thatta & Badin'],
+    faqs: [
+      {
+        question: 'How do families from Hyderabad, Sukkur, or Larkana book 2026 Umrah Packages Sindh?',
+        answer:
+          'Upload passport scans and CNICs online from anywhere in Sindh in 3 minutes. Flights depart directly from Karachi (KHI) in under 4 hours to Jeddah, with domestic SKZ connections or road pickup options.',
+      },
+      {
+        question: 'What are the 2026 Umrah package rates across Sindh?',
+        answer:
+          'All-inclusive 7-Day Budget Economy packages start from PKR 235,000–265,000, 21-Day Direct Saudi Airlines ranges PKR 308,000–392,000, VIP 5-Star packages start at PKR 345,000+, and Land & Visa Only starts around PKR 85,000.',
+      },
+      {
+        question: 'Can Sindh groups arrange Ramzan Ashra and Private Hajj 2026–2027 bookings?',
+        answer:
+          'Yes. We lock Ramzan 1st/2nd/3rd Ashra room blocks and provide early Maktab A/B Private Hajj consultation for families across Hyderabad, Sukkur, and Karachi.',
+      },
+      {
+        question: 'Do you offer Land-Only Umrah packages for Sindh travelers holding flynas or PIA tickets?',
+        answer:
+          'Yes. Our PKR 85,000+ Land & Visa Only packages cover Umrah e-Visa, Makkah & Madinah hotels, and KSA AC coach transport when you book your own flight out of KHI.',
+      },
+    ],
+  },
+  peshawar: {
+    slug: 'peshawar',
+    route: '/umrah-packages-peshawar',
+    cityName: 'Peshawar',
+    regionLabel: 'PEW Airport Direct · Peshawar & Mardan Valley Desk',
+    airportCode: 'PEW',
+    airportName: 'Bacha Khan International Airport, Peshawar (PEW)',
+    heroImage: 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=1200&auto=format&fit=crop',
+    heroImageAlt:
+      '2026 Umrah Package Peshawar (PEW) — Direct Flights, Budget, 21-Day & 5-Star Haram Hotels by Agility Travels',
+    headline: 'Umrah Package Peshawar — 2026 Umrah Packages Peshawar',
+    subheadline:
+      'Compare direct 2026 Umrah Package Peshawar rates departing Bacha Khan International Airport (PEW) or M-1 Islamabad (ISB) — serving Hayatabad, University Town, Saddar, Charsadda, Nowshera, Mardan, and Swabi families with transparent PKR rates.',
+    departureSummary:
+      'Direct and 1-stop flights out of Peshawar (PEW) to Jeddah and Madinah on Saudia, PIA, Emirates, and Air Arabia, plus M-1 ISB options.',
+    airlines: ['Saudi Airlines (PEW & M-1 ISB)', 'PIA Direct PEW–JED/MED', 'Air Arabia & SalamAir (PEW)', 'Emirates & flydubai (Dubai Stopover)'],
+    localAdvantageTitle: 'Transparent Wholesale PKR Rates for Peshawar & Central Khyber Corridor',
+    localAdvantagePoints: [
+      'Side-by-side fare check comparing direct Peshawar (PEW) departures vs M-1 Islamabad (ISB) Direct Saudia seats so families save PKR 25k–45k per ticket.',
+      'Published rates for 7-Day Budget (235k–265k), 21-Day Direct Saudia (308k–392k), Ramzan Ashra, 5-Star Haram Courtyard VIP, and Land-Only (85k+).',
+      '100% digital passport intake and WhatsApp BRN verification for families across Hayatabad, Peshawar Cantt, Nowshera, Charsadda, Mardan, and Swabi.',
+    ],
+    nearbyAreas: ['Hayatabad & Phase 1–7', 'University Town & Saddar', 'Nowshera & Risalpur', 'Mardan & Takht Bhai', 'Charsadda & Shabqadar', 'Swabi & Jehangira'],
+    faqs: [
+      {
+        question: 'Can we book direct Umrah flights from Peshawar Airport (PEW) in 2026?',
+        answer:
+          'Yes. PIA, Saudi Airlines, Air Arabia, Emirates, and SalamAir serve Bacha Khan International Airport Peshawar (PEW) to Jeddah and Madinah, with fast M-1 comparison to Islamabad (ISB) departures.',
+      },
+      {
+        question: 'What is the 2026 Umrah package Peshawar price per person?',
+        answer:
+          '7-Day Budget Economy Umrah starts from PKR 235,000–265,000, 21-Day Direct Saudi Airlines is PKR 308,000–392,000, 7-Day 5-Star VIP starts at PKR 345,000+, and Land & Visa Only starts around PKR 85,000.',
+      },
+      {
+        question: 'Do Peshawar & Mardan pilgrims get Dubai via Umrah combo packages?',
+        answer:
+          'Yes. Frequent PEW–DXB and PEW–SHJ flights on Emirates and Air Arabia make Peshawar ideal for 12-Day Dubai via Umrah combo tours from PKR 325,000.',
+      },
+      {
+        question: 'How fast is Umrah e-Visa filing from Peshawar?',
+        answer:
+          'After online upload at /visa-application, biometric verification and Saudi Umrah e-Visa issuance typically complete in 3–4 working days.',
+      },
+    ],
+  },
+  kpk: {
+    slug: 'kpk',
+    route: '/umrah-packages-kpk',
+    cityName: 'KPK & Swabi',
+    regionLabel: 'Swabi · Mardan · Swat · Abbottabad · Hazara & All KPK',
+    airportCode: 'PEW / ISB',
+    airportName: 'Dual Gateway: Peshawar (PEW) & Islamabad (ISB) via M-1 Motorway',
+    heroImage: 'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?q=80&w=1200&auto=format&fit=crop',
+    heroImageAlt:
+      '2026 Umrah Packages KPK & Swabi — Khyber Pakhtunkhwa Direct PEW & M-1 Islamabad Airport Umrah Deals',
+    headline: 'Umrah Packages KPK & Swabi — 2026 KPK Umrah Desk',
+    subheadline:
+      'Complete province-wide Umrah Package Swabi & Khyber Pakhtunkhwa (KPK) desk — serving Swabi, Topi, Mardan, Swat, Abbottabad, Mansehra, Haripur, Kohat, Bannu, and DI Khan with dual PEW & M-1 Islamabad (ISB) flight optimization and fixed PKR pricing.',
+    departureSummary:
+      'Swabi & Mardan pilgrims access both PEW (45–60 min) and ISB (55–75 min) on the M-1 Motorway; Hazara/Abbottabad routes direct via ISB.',
+    airlines: ['Direct Saudi Airlines (ISB & PEW)', 'PIA Direct PEW & ISB', 'Airblue & AirSial', 'Emirates / flydubai / Air Arabia'],
+    localAdvantageTitle: 'Serving Swabi, Mardan, Malakand & Hazara Families Without Big-City Brokers',
+    localAdvantagePoints: [
+      'Swabi M-1 Dual-Airport Advantage: our team checks both Peshawar (PEW) and Islamabad (ISB) flight dates on the same screen to secure the lowest fare for Swabi, Topi, Zaida, and Chota Lahor families.',
+      'Published 2026 PKR tariffs with zero hidden district charges: Budget Economy (235k–265k), 21-Day Direct Saudia (308k–392k), Ramzan Ashra, and Land-Only (85k+).',
+      'Online client folder & Urdu/Pashto-friendly support built for overseas workers supporting parents in Swabi, Swat, Mardan, Abbottabad, and Mansehra.',
+    ],
+    nearbyAreas: ['Swabi, Topi & Zaida', 'Mardan & Rashakai', 'Nowshera & Charsadda', 'Abbottabad & Haripur', 'Mansehra & Battagram', 'Mingora (Swat), Kohat & Bannu'],
+    faqs: [
+      {
+        question: 'Which airport should Swabi Umrah pilgrims choose — Peshawar (PEW) or Islamabad (ISB)?',
+        answer:
+          'Swabi sits directly along the M-1 Motorway between Peshawar and Islamabad. Depending on your travel date, we compare direct Saudi Airlines/PIA fares at ISB (under 65 minutes via Swabi Interchange) and PEW to lock the most economical schedule.',
+      },
+      {
+        question: 'What is the 2026 Umrah package Swabi and KPK price per person?',
+        answer:
+          'All-inclusive 7-Day Budget Economy starts from PKR 235,000–265,000, 21-Day Direct Saudi Airlines ranges PKR 308,000–392,000 (Sharing/Quad/Triple/Double), 7-Day 5-Star VIP starts at PKR 345,000+, and Land & Visa Only starts around PKR 85,000.',
+      },
+      {
+        question: 'Can overseas Pakistanis in UAE/UK book Umrah for families in Swabi, Swat, or Abbottabad?',
+        answer:
+          'Yes. Overseas sponsors can upload parent passports online, verify BRN Makkah/Madinah hotels beforehand, and settle PKR or bank transfer invoices seamlessly.',
+      },
+      {
+        question: 'Are group and family discounts available for Mardan, Swabi, and Hazara divisions?',
+        answer:
+          'Yes. Families of 4+ booking Quad sharing rooms or 21-day extended stays receive direct group seat allocations and bundled Makkah–Madinah AC coach transport.',
+      },
+    ],
+  },
 };
 
 const ALL_INCLUSIVE_TIERS: {
@@ -492,10 +680,14 @@ export const CITY_LINKS: { slug: UmrahCitySlug; label: string; route: string; co
   { slug: 'lahore', label: 'Lahore', route: '/umrah-packages-lahore', code: 'LHE' },
   { slug: 'islamabad', label: 'Islamabad', route: '/umrah-packages-islamabad', code: 'ISB' },
   { slug: 'karachi', label: 'Karachi', route: '/umrah-packages-karachi', code: 'KHI' },
+  { slug: 'peshawar', label: 'Peshawar', route: '/umrah-packages-peshawar', code: 'PEW' },
+  { slug: 'kpk', label: 'KPK & Swabi', route: '/umrah-packages-kpk', code: 'PEW/ISB' },
+  { slug: 'azad-kashmir', label: 'Azad Kashmir', route: '/umrah-packages-azad-kashmir', code: 'ISB' },
+  { slug: 'sindh', label: 'Sindh', route: '/umrah-packages-sindh', code: 'KHI/SKZ' },
+  { slug: 'rawalpindi', label: 'Rawalpindi', route: '/umrah-packages-rawalpindi', code: 'ISB' },
   { slug: 'sargodha', label: 'Sargodha', route: '/umrah-packages-sargodha', code: 'LHE/ISB' },
   { slug: 'sialkot', label: 'Sialkot', route: '/umrah-packages-sialkot', code: 'SKT' },
   { slug: 'faisalabad', label: 'Faisalabad', route: '/umrah-packages-faisalabad', code: 'LYP' },
-  { slug: 'rawalpindi', label: 'Rawalpindi', route: '/umrah-packages-rawalpindi', code: 'ISB' },
   { slug: 'multan', label: 'Multan', route: '/umrah-packages-multan', code: 'MUX' },
 ];
 
@@ -659,12 +851,12 @@ export default function CityUmrahLanding({ city }: CityUmrahLandingProps) {
                 </div>
               </div>
 
-              {/* 8-City Switcher Strip */}
-              <nav aria-label="Switch Pakistan Umrah Departure City" className="neu-inset rounded-2xl p-3">
+              {/* 12-Hub Switcher Strip */}
+              <nav aria-label="Switch Pakistan Umrah Departure Region" className="neu-inset rounded-2xl p-3">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2 px-1">
-                  All 8 Pakistan Departure Hubs
+                  All 12 Pakistan &amp; Azad Kashmir Hubs
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   {CITY_LINKS.map((item) => {
                     const active = item.slug === cfg.slug;
                     return (
@@ -672,7 +864,7 @@ export default function CityUmrahLanding({ city }: CityUmrahLandingProps) {
                         key={item.slug}
                         to={item.route}
                         className={cn(
-                          'px-2.5 py-2 rounded-xl text-center text-xs font-extrabold transition-all whitespace-nowrap',
+                          'px-2.5 py-2 rounded-xl text-center text-xs font-extrabold transition-all whitespace-nowrap truncate',
                           active
                             ? 'bg-[#111827] text-white shadow-sm'
                             : 'bg-white/60 text-slate-700 hover:bg-white hover:text-[#EA580C]'

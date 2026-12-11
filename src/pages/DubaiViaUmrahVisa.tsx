@@ -459,13 +459,17 @@ export default function DubaiViaUmrahVisa() {
               Depart From Your Nearest Pakistan Hub
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-              Explore our city-specific 2026 Umrah package rates and direct airport schedules across our 4 primary hubs:
+              Explore our regional 2026 Umrah package rates and direct airport schedules across Pakistan &amp; Azad Kashmir:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 { label: 'Umrah Packages Lahore (LHE)', to: '/umrah-packages-lahore' },
                 { label: 'Umrah Packages Islamabad (ISB)', to: '/umrah-packages-islamabad' },
                 { label: 'Umrah Packages Karachi (KHI)', to: '/umrah-packages-karachi' },
+                { label: 'Umrah Packages Peshawar (PEW)', to: '/umrah-packages-peshawar' },
+                { label: 'Umrah Packages KPK & Swabi', to: '/umrah-packages-kpk' },
+                { label: 'Umrah Package Azad Kashmir', to: '/umrah-packages-azad-kashmir' },
+                { label: 'Umrah Packages Sindh', to: '/umrah-packages-sindh' },
                 { label: 'Umrah Packages Sargodha', to: '/umrah-packages-sargodha' },
               ].map((hub) => (
                 <Link

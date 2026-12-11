@@ -126,6 +126,10 @@ const CITY_ROUTES = [
   '/umrah-packages-lahore',
   '/umrah-packages-islamabad',
   '/umrah-packages-karachi',
+  '/umrah-packages-peshawar',
+  '/umrah-packages-kpk',
+  '/umrah-packages-azad-kashmir',
+  '/umrah-packages-sindh',
   '/umrah-packages-sargodha',
   '/umrah-packages-sialkot',
   '/umrah-packages-faisalabad',
@@ -142,11 +146,11 @@ const SEASONAL_ROUTES = [
 
 const MILESTONES = [
   {
-    id: '01. 8 Pakistan Regional City Hubs (Exact Singular + Plural Targeting)',
+    id: '01. 12 Regional Hubs Across Pakistan & Azad Kashmir (Exact Singular + Plural)',
     status: 'Live & SSR-Enabled',
     routes: CITY_ROUTES,
     summary:
-      'Airport-specific hubs for Lahore (LHE), Islamabad (ISB), Karachi (KHI), Sargodha (M-2), Sialkot (SKT), Faisalabad (LYP), Rawalpindi (ISB), and Multan (MUX) targeting "Umrah Package [City]" & "Umrah Packages [City]" with localized FAQs and Product schemas.',
+      'Airport-specific hubs for Lahore (LHE), Islamabad (ISB), Karachi (KHI), Peshawar (PEW), KPK & Swabi (PEW/ISB), Azad Kashmir (ISB), Sindh (KHI/SKZ), Sargodha (M-2), Sialkot (SKT), Faisalabad (LYP), Rawalpindi (ISB), and Multan (MUX) with localized FAQs and Product schemas.',
   },
   {
     id: '02. 4 Competitor-Beating Seasonal & Package Clusters',
@@ -263,6 +267,22 @@ const GBP_CITY_TEMPLATES: Record<string, { title: string; body: string }> = {
     title: 'Umrah Package Multan (MUX Direct) — South Punjab Desk',
     body: 'Travel comfortably from Multan International Airport (MUX) with elderly parents—7-Day Economy, 21-Day Direct Saudia, Ramzan Ashra & Dubai via Umrah stopovers at published wholesale PKR rates. WhatsApp 0315 425 6263.',
   },
+  Peshawar: {
+    title: 'Umrah Package Peshawar (Direct PEW) — Khyber & Mardan Desk',
+    body: 'Book 2026 Umrah Package Peshawar departing Bacha Khan International Airport (PEW) or M-1 Islamabad (ISB). 7-Day Budget from PKR 235,000, 21-Day Direct Saudia PKR 308k–392k & Land-Only from PKR 85,000. Call/WhatsApp 0315 425 6263.',
+  },
+  'KPK & Swabi': {
+    title: 'Umrah Packages KPK & Swabi (M-1 Dual PEW / ISB Rates)',
+    body: 'Dedicated 2026 Umrah Packages for Swabi, Topi, Mardan, Swat, Abbottabad & Mansehra! Compare Peshawar (PEW) and Islamabad (ISB) direct flights on one screen with confirmed BRN hotels & 3-minute online filing. WhatsApp 0315 425 6263.',
+  },
+  'Azad Kashmir': {
+    title: 'Umrah Package Azad Kashmir (Mirpur, Muzaffarabad & Kotli via ISB)',
+    body: 'Families in Mirpur, Muzaffarabad, Kotli & Bhimber book 2026 Umrah via Islamabad ISB direct flights with zero office trips! Budget PKR 235k, 21-Day Direct Saudia 308k–392k & Land-Only PKR 85k for UK/overseas families. WhatsApp 0315 425 6263.',
+  },
+  Sindh: {
+    title: 'Umrah Packages Sindh (Hyderabad, Sukkur & Larkana via KHI)',
+    body: 'Book 2026 Umrah Packages Sindh with 4-hour direct Karachi (KHI) flights to Jeddah! Transparent PKR 235k Budget, 5-Star Haram VIP, Ramzan Ashra & Land-Only from PKR 85,000 with live passport portal. Message 0315 425 6263.',
+  },
 };
 
 const WHATSAPP_REVIEW_TEMPLATE = `Assalam-o-Alaikum [Client Name] Sahib/Sahiba, Umrah Mubarak from the Agility Travels team! We pray your pilgrimage and stay in Makkah & Madinah were deeply blessed. If our Lahore/online visa desk helped make your journey smooth, could you spare 30 seconds to share your honest rating & city (e.g. Lahore/Islamabad/Karachi) on our Google Business Profile? It helps fellow families find trustworthy guidance: https://maps.app.goo.gl/24hdbwgyJhLuvWg97 JazakAllah Khair!`;
@@ -277,7 +297,7 @@ export default function SEOStrategyReport() {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     'Core Hub': true,
     'Pillar & Pricing': true,
-    '8 City Hubs': true,
+    '12 Regional Hubs': true,
   });
   const [selectedGbpCity, setSelectedGbpCity] = useState<string>('Lahore');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -490,7 +510,7 @@ ${routeLines}
             <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
               Live scan across <span className="font-mono text-white">{report.domain}</span> &amp;{' '}
               <span className="font-mono text-white">{report.canonicalProductionDomain || 'https://agilitytravels.com'}</span>{' '}
-              checking metadata bounds, static/dynamic sitemap parity, JSON-LD prices, and all 8 city hubs.
+              checking metadata bounds, static/dynamic sitemap parity, JSON-LD prices, and all 12 regional hubs.
             </p>
           </div>
 
@@ -915,7 +935,7 @@ ${routeLines}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h4 className="text-sm font-extrabold text-[#111827]">
-                  8-City Google Business Profile Post Generator
+                  12-Hub &amp; Swabi Google Business Profile Post Generator
                 </h4>
                 <p className="text-[11px] text-[#475569]">
                   Select a city to generate keyword-rich Google Maps update copy for weekly posting.
@@ -1137,7 +1157,7 @@ ${routeLines}
               {(
                 [
                   { id: 'all', label: 'All' },
-                  { id: 'cities', label: '8 Cities' },
+                  { id: 'cities', label: '12 Hubs' },
                   { id: 'seasonal', label: 'Seasonal' },
                   { id: 'pillars', label: 'Pillars' },
                   { id: 'visas', label: 'Visas' },

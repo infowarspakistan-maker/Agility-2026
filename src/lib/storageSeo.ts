@@ -12,7 +12,16 @@ export type SeoPillar =
   | 'expo-corporate'
   | 'general';
 
-export type SeoCity = 'lahore' | 'islamabad' | 'karachi' | 'sargodha' | 'pakistan';
+export type SeoCity =
+  | 'lahore'
+  | 'islamabad'
+  | 'karachi'
+  | 'peshawar'
+  | 'kpk'
+  | 'azad-kashmir'
+  | 'sindh'
+  | 'sargodha'
+  | 'pakistan';
 
 export type WebsiteUploadSection =
   | 'sliders'
@@ -38,8 +47,12 @@ export const SEO_CITY_OPTIONS: { value: SeoCity; label: string; displayName: str
   { value: 'lahore', label: 'Lahore (LHE · Johar Town HQ)', displayName: 'Lahore' },
   { value: 'islamabad', label: 'Islamabad & Rawalpindi (ISB)', displayName: 'Islamabad' },
   { value: 'karachi', label: 'Karachi (KHI)', displayName: 'Karachi' },
+  { value: 'peshawar', label: 'Peshawar (PEW · Mardan)', displayName: 'Peshawar' },
+  { value: 'kpk', label: 'KPK & Swabi (PEW / ISB)', displayName: 'KPK & Swabi' },
+  { value: 'azad-kashmir', label: 'Azad Kashmir (Mirpur · ISB)', displayName: 'Azad Kashmir' },
+  { value: 'sindh', label: 'Sindh (Hyderabad · Sukkur · KHI)', displayName: 'Sindh' },
   { value: 'sargodha', label: 'Sargodha (via LHE / ISB)', displayName: 'Sargodha' },
-  { value: 'pakistan', label: 'All Pakistan (LHE · ISB · KHI · SGD)', displayName: 'Pakistan' },
+  { value: 'pakistan', label: 'All Pakistan & AJK (LHE · ISB · KHI · PEW)', displayName: 'Pakistan' },
 ];
 
 export const WEBSITE_SECTION_OPTIONS: { value: WebsiteUploadSection; label: string }[] = [
@@ -174,11 +187,44 @@ export function resolveClientLocation(clientLocation?: string | null): {
     return {
       city: 'pakistan',
       slug: 'pakistan',
-      label: 'Lahore, Islamabad, Karachi & Sargodha, Pakistan',
+      label: 'Lahore, Islamabad, Karachi, Peshawar, Swabi KPK, Sindh & Azad Kashmir',
     };
   }
 
   const lower = raw.toLowerCase();
+  if (lower.includes('peshawar')) {
+    return { city: 'peshawar', slug: 'peshawar', label: 'Peshawar, KPK, Pakistan' };
+  }
+  if (
+    lower.includes('swabi') ||
+    lower.includes('sawabi') ||
+    lower.includes('kpk') ||
+    lower.includes('khyber') ||
+    lower.includes('mardan') ||
+    lower.includes('swat') ||
+    lower.includes('abbottabad') ||
+    lower.includes('mansehra')
+  ) {
+    return { city: 'kpk', slug: 'kpk-swabi', label: 'Swabi & Khyber Pakhtunkhwa (KPK), Pakistan' };
+  }
+  if (
+    lower.includes('azad kashmir') ||
+    lower.includes('kashmir') ||
+    lower.includes('ajk') ||
+    lower.includes('mirpur') ||
+    lower.includes('muzaffarabad') ||
+    lower.includes('kotli')
+  ) {
+    return { city: 'azad-kashmir', slug: 'azad-kashmir', label: 'Azad Kashmir (AJK), Pakistan' };
+  }
+  if (
+    lower.includes('sindh') ||
+    lower.includes('hyderabad') ||
+    lower.includes('sukkur') ||
+    lower.includes('larkana')
+  ) {
+    return { city: 'sindh', slug: 'sindh', label: 'Sindh, Pakistan' };
+  }
   if (lower.includes('islamabad') || lower.includes('rawalpindi')) {
     return { city: 'islamabad', slug: 'islamabad', label: 'Islamabad & Rawalpindi, Pakistan' };
   }
@@ -523,6 +569,16 @@ export function inferPillarFromPackageType(type?: string, title?: string): SeoPi
 
 export function inferCityFromText(text?: string): SeoCity {
   const lower = (text || '').toLowerCase();
+  if (lower.includes('peshawar')) return 'peshawar';
+  if (lower.includes('swabi') || lower.includes('sawabi') || lower.includes('kpk') || lower.includes('khyber')) {
+    return 'kpk';
+  }
+  if (lower.includes('azad kashmir') || lower.includes('ajk') || lower.includes('mirpur') || lower.includes('muzaffarabad')) {
+    return 'azad-kashmir';
+  }
+  if (lower.includes('sindh') || lower.includes('hyderabad') || lower.includes('sukkur')) {
+    return 'sindh';
+  }
   if (lower.includes('islamabad') || lower.includes('rawalpindi')) return 'islamabad';
   if (lower.includes('karachi')) return 'karachi';
   if (lower.includes('sargodha')) return 'sargodha';
@@ -541,10 +597,10 @@ export function buildPackageImageAlt(
   const lower = `${cleanTitle} ${type || ''} ${locations || ''}`.toLowerCase();
 
   if (lower.includes('dubai') || lower.includes('uae')) {
-    return `${cleanTitle}${suffix} — Dubai via Umrah Visa & UAE Visit Visa from Lahore, Islamabad, Karachi & Sargodha | Agility Travels`;
+    return `${cleanTitle}${suffix} — Dubai via Umrah Visa & UAE Visit Visa from Lahore, Islamabad, Karachi, Peshawar, Swabi KPK, Sindh & Azad Kashmir | Agility Travels`;
   }
   if (type === 'umrah' || type === 'haj' || lower.includes('umrah') || lower.includes('makkah')) {
-    return `${cleanTitle}${suffix} — 2026 All-Inclusive Umrah Packages from Lahore, Islamabad, Karachi & Sargodha | Agility Travels`;
+    return `${cleanTitle}${suffix} — 2026 All-Inclusive Umrah Packages from Lahore, Islamabad, Karachi, Peshawar, Swabi KPK, Sindh & Azad Kashmir | Agility Travels`;
   }
   return `${cleanTitle}${suffix} — ${locations || 'Pakistan'} Travel & Visa Package by Agility Travels Lahore`;
 }
@@ -552,13 +608,13 @@ export function buildPackageImageAlt(
 export function buildArticleImageAlt(title?: string, category?: string): string {
   const cleanTitle = (title || '2026 Umrah & Dubai Visa Travel Update').trim();
   const cat = (category || 'Travel Guide').trim();
-  return `${cleanTitle} — ${cat} for Umrah Packages & Dubai via Umrah Visa in Lahore, Islamabad, Karachi & Sargodha | Agility Travels`;
+  return `${cleanTitle} — ${cat} for Umrah Packages in Lahore, Islamabad, Karachi, Peshawar, Swabi KPK, Sindh & Azad Kashmir | Agility Travels`;
 }
 
 export function buildSlideImageAlt(title?: string, tagline?: string): string {
   const cleanTitle = (title || 'Umrah Packages & Dubai via Umrah Visa 2026').trim();
   const tag = tagline ? ` (${tagline.trim()})` : '';
-  return `${cleanTitle}${tag} — Agility Travels Umrah Packages from Lahore, Islamabad, Karachi & Sargodha`;
+  return `${cleanTitle}${tag} — Agility Travels Umrah Packages for Lahore, Islamabad, Karachi, Peshawar, Swabi KPK, Sindh & Azad Kashmir`;
 }
 
 export const STORAGE_RULES_TEMPLATE = `rules_version = '2';

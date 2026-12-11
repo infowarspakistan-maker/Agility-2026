@@ -661,7 +661,7 @@ export default function SeasonalUmrahCluster({ cluster }: SeasonalUmrahClusterPr
                 02. Book From Your Nearest Pakistan City
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-[#111827]">
-                Departures Available Across All 8 City Hubs
+                Departures Available Across All 12 Regional Hubs
               </h2>
             </div>
             <Link

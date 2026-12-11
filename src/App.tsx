@@ -283,6 +283,10 @@ function AppShell({
             <Route path="/umrah-packages-faisalabad" element={<CityUmrahLanding city="faisalabad" />} />
             <Route path="/umrah-packages-rawalpindi" element={<CityUmrahLanding city="rawalpindi" />} />
             <Route path="/umrah-packages-multan" element={<CityUmrahLanding city="multan" />} />
+            <Route path="/umrah-packages-azad-kashmir" element={<CityUmrahLanding city="azad-kashmir" />} />
+            <Route path="/umrah-packages-sindh" element={<CityUmrahLanding city="sindh" />} />
+            <Route path="/umrah-packages-peshawar" element={<CityUmrahLanding city="peshawar" />} />
+            <Route path="/umrah-packages-kpk" element={<CityUmrahLanding city="kpk" />} />
             <Route path="/ramzan-umrah-packages" element={<SeasonalUmrahCluster cluster="ramzan" />} />
             <Route path="/21-days-umrah-package" element={<SeasonalUmrahCluster cluster="21-days" />} />
             <Route path="/budget-umrah-packages" element={<SeasonalUmrahCluster cluster="budget" />} />

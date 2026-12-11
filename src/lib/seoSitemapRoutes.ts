@@ -22,7 +22,7 @@ export const SITEMAP_URL = `${SITE_DOMAIN}/sitemap.xml`;
 const SECTION_ORDER: Array<SitemapSection | 'Dynamic Packages' | 'Dynamic Articles'> = [
   'Core Hub',
   'Pillar & Pricing',
-  '8 City Hubs',
+  '12 Regional Hubs',
   'Seasonal Clusters',
   'Visa & Ritual Guides',
   'Directory & Info',

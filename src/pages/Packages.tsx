@@ -6,7 +6,7 @@ import { TravelPackage } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search, Globe, Landmark, Map, Shield, Briefcase, GraduationCap,
-  SlidersHorizontal, RotateCcw, ChevronDown, Check, X, Tag
+  SlidersHorizontal, RotateCcw, ChevronDown, Check, X, Tag, ArrowRight
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { PackageSkeletonCard } from '@/src/components/SkeletonLoaders';
@@ -289,6 +289,41 @@ export default function Packages() {
             );
           })}
         </nav>
+
+        {(type === 'domestic-group' || type === 'domestic-private') && (
+          <div className="mb-8 neu-dark-panel rounded-[2rem] p-5 md:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full bg-[#F97316]/20 border border-[#F97316]/40 text-[#FB923C] text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                Gilgit-Baltistan Featured Expedition
+              </span>
+              <h2 className="text-lg md:text-xl font-extrabold tracking-tight text-white">
+                Skardu: Boating, Paragliding &amp; 7-Day Prado Packages (PKR 65,000–130,000)
+              </h2>
+              <p className="text-xs text-slate-300 font-medium mt-1">
+                Includes Kharpocho Fort, Deosai &amp; Sheosar Lake (Jun–Oct), Shigar Fort, Sarfaranga &amp; Katpana Cold Deserts, Kachura boating, Khaplu Palace, Manthoka Waterfall, Satpara Buddhas &amp; Basho Meadow. Private Prado TZ w/ fuel: PKR 145,000.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/skardu-tour-packages"
+                className="neu-orange-btn px-5 py-3 rounded-full text-xs font-extrabold uppercase tracking-wider text-white whitespace-nowrap inline-flex items-center gap-2"
+              >
+                <span>View 7-Day Skardu Guide</span>
+                <ArrowRight size={13} />
+              </Link>
+              <a
+                href={`https://wa.me/923154256263?text=${encodeURIComponent(
+                  'Assalam-o-Alaikum, please share availability for the 7-Day Skardu Tour & Private Prado TZ Package (65k Economy / 110k-130k Premium / 145k Prado w/ Fuel).'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold uppercase tracking-wider text-white whitespace-nowrap transition-colors"
+              >
+                WhatsApp Prado Quote
+              </a>
+            </div>
+          </div>
+        )}
 
         {(type === 'visa' || type === 'umrah') && (
           <div className="mb-8 neu-dark-panel rounded-[2rem] p-5 md:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">

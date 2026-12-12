@@ -178,6 +178,7 @@ export default function Admin() {
   const [isEditingSlide, setIsEditingSlide] = useState(false);
   const [currentSlideItem, setCurrentSlideItem] = useState<Partial<HeroSlide> | null>(null);
   const [isUploadingSlideImage, setIsUploadingSlideImage] = useState(false);
+  const [extraSlideImageUrl, setExtraSlideImageUrl] = useState('');
   const [viewingDocument, setViewingDocument] = useState<{ url: string, title: string } | null>(null);
   
   const [isEditingBlog, setIsEditingBlog] = useState(false);
@@ -843,18 +844,26 @@ export default function Admin() {
     e.preventDefault();
     if (!currentSlideItem) return;
     
-    const { tagline, title, description, image, actionText, href, order } = currentSlideItem;
+    const { tagline, title, description, image, images, actionText, href, order } = currentSlideItem;
     if (!tagline || !title || !description || !image || !actionText || !href) {
       toast.error("Please fill in all required fields including image");
       return;
     }
     
     try {
+      const cleanedExtras = Array.from(
+        new Set(
+          (Array.isArray(images) ? images : [])
+            .map((u) => (typeof u === 'string' ? u.trim() : ''))
+            .filter((u) => u && u !== image.trim())
+        )
+      );
       const slideData = {
         tagline,
         title,
         description,
-        image,
+        image: image.trim(),
+        images: cleanedExtras,
         actionText,
         href,
         order: Number(order) || 0
@@ -918,6 +927,46 @@ export default function Admin() {
       toast.error("Failed to upload slide image asset.");
     } finally {
       setIsUploadingSlideImage(false);
+    }
+  };
+
+  const handleExtraSlideImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingSlideImage(true);
+    try {
+      const seoPath = buildWebsiteUploadPath({
+        section: 'sliders',
+        pillar: inferPillarFromPackageType(undefined, currentSlideItem?.title || currentSlideItem?.tagline),
+        city: inferCityFromText(`${currentSlideItem?.title || ''} ${currentSlideItem?.description || ''}`),
+        subject: `${currentSlideItem?.title || currentSlideItem?.tagline || file.name} extra`,
+        fileName: file.name,
+        mimeType: file.type,
+      });
+      const storageRef = ref(storage, seoPath.storagePath);
+      const snapshot = await uploadBytes(storageRef, file, {
+        contentType: file.type || 'image/jpeg',
+        cacheControl: 'public, max-age=31536000, immutable',
+        customMetadata: {
+          altText: seoPath.altText,
+          seoFileName: seoPath.seoFileName,
+          section: 'sliders',
+        },
+      });
+      const url = await getDownloadURL(snapshot.ref);
+      setCurrentSlideItem((prev) => {
+        if (!prev) return { images: [url] } as Partial<HeroSlide>;
+        const nextExtras = Array.from(new Set([...(prev.images || []), url]));
+        return { ...prev, images: nextExtras };
+      });
+      toast.success("Additional floating slide asset uploaded!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to upload additional slide image.");
+    } finally {
+      setIsUploadingSlideImage(false);
+      e.target.value = '';
     }
   };
 
@@ -2980,6 +3029,7 @@ export default function Admin() {
                             title: pkg.title,
                             description: pkg.description.substring(0, 160) + '...',
                             image: pkg.images?.[0] || 'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?q=80&w=2070&auto=format&fit=crop',
+                            images: pkg.images && pkg.images.length > 1 ? pkg.images.slice(1) : [],
                             actionText: 'Book This Package Now',
                             href: `/package/${pkg.id}`
                           }));
@@ -3126,6 +3176,89 @@ export default function Admin() {
                           </div>
                         </div>
                       </div>
+                    </div>
+
+                    {/* Optional Extra Floating Background Images */}
+                    <div className="md:col-span-2 p-6 bg-slate-50 border border-slate-100 rounded-2xl space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-800 uppercase tracking-widest">
+                            Extra Floating Background Images (Optional)
+                          </label>
+                          <p className="text-[11px] text-slate-500 mt-1">
+                            Leave empty to float only 1 main image. Add 1 or more extra images to float multiple photos randomly in the hero background.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById('slide-extra-image-file-picker')?.click()}
+                          className="px-4 py-2.5 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-orange-500 transition-colors flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Upload size={12} />
+                          <span>Upload Extra Image</span>
+                        </button>
+                        <input
+                          type="file"
+                          id="slide-extra-image-file-picker"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleExtraSlideImageUpload}
+                        />
+                      </div>
+
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={extraSlideImageUrl}
+                          onChange={(e) => setExtraSlideImageUrl(e.target.value)}
+                          className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 outline-none text-xs font-medium text-slate-800 focus:border-orange-500"
+                          placeholder="Paste another image URL to float alongside the main slide image"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const trimmed = extraSlideImageUrl.trim();
+                            if (!trimmed) return;
+                            const nextExtras = Array.from(new Set([...(currentSlideItem.images || []), trimmed]));
+                            setCurrentSlideItem({ ...currentSlideItem, images: nextExtras });
+                            setExtraSlideImageUrl('');
+                          }}
+                          className="px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          Add URL
+                        </button>
+                      </div>
+
+                      {currentSlideItem.images && currentSlideItem.images.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                          {currentSlideItem.images.map((extraUrl, eIdx) => (
+                            <div
+                              key={`${extraUrl}-${eIdx}`}
+                              className="relative h-20 rounded-xl overflow-hidden border border-slate-200 bg-white group"
+                            >
+                              <img
+                                src={extraUrl}
+                                alt={`Floating slide asset ${eIdx + 2}`}
+                                className="w-full h-full object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCurrentSlideItem({
+                                    ...currentSlideItem,
+                                    images: (currentSlideItem.images || []).filter((_, i) => i !== eIdx),
+                                  })
+                                }
+                                aria-label="Remove extra floating image"
+                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center opacity-90 hover:opacity-100 cursor-pointer"
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Actions */}

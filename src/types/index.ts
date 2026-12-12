@@ -166,6 +166,7 @@ export interface HeroSlide {
   title: string;
   description: string;
   image: string;
+  images?: string[];
   actionText: string;
   href: string;
   order?: number;

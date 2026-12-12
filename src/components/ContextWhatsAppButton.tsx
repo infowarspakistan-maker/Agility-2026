@@ -103,6 +103,9 @@ export default function ContextWhatsAppButton() {
     if (pathname === '/dubai-via-umrah-visa') {
       return 'Hi, I need details and PKR pricing for a 2026 Dubai via Umrah Visa & Combo Package from Pakistan.';
     }
+    if (pathname === '/skardu-tour-packages') {
+      return 'Hi, I want details and PKR rates for the 7-Day Skardu Tour & Private Prado TZ Package (Deosai, Shigar Fort, Shangrila & Manthoka).';
+    }
     if (pathname === '/umrah-golden-visa') {
       return 'Hi, I need details on the 1-Year Multiple-Entry Umrah Golden Visa (365-day Umrah visa Pakistan, PKR 45,000) from Lahore.';
     }
@@ -181,6 +184,8 @@ export default function ContextWhatsAppButton() {
       ? 'Hajj 2026–27'
       : pathname === '/dubai-via-umrah-visa'
       ? 'Dubai+Umrah Quote'
+      : pathname === '/skardu-tour-packages'
+      ? 'Skardu Prado Quote'
       : pathname === '/umrah-golden-visa'
       ? '1-Year Visa Help'
       : pathname === '/nusuk-umrah-2026'

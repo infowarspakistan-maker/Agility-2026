@@ -3,7 +3,7 @@ import { Facebook, Instagram, MessageCircle, Phone, Mail, MapPin, Compass } from
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0F172A] text-slate-300 pt-16 pb-10 border-t border-slate-800/80">
+    <footer className="relative z-20 bg-[#0F172A] text-slate-300 pt-16 pb-10 border-t border-slate-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand Info */}

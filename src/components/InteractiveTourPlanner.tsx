@@ -115,9 +115,9 @@ export default function InteractiveTourPlanner() {
 
   return (
     <section className="bg-[#E6ECF2] py-20 md:py-24 relative overflow-hidden" id="section-interactive-planner">
-      <NeumorphicCornerContours />
+      <NeumorphicCornerContours className="z-[1]" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
         {/* Title & Subtitle */}
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-14">
           <div className="inline-flex items-center gap-2 neu-surface-sm px-4 py-2 rounded-full text-[#111827] font-extrabold text-[11px] uppercase tracking-wider mb-4">

@@ -70,9 +70,26 @@ function getResend() {
 
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 
+function resolveServerPort(): number {
+  const portFlagIdx = process.argv.indexOf("--port");
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
+    const cliPort = parseInt(process.argv[portFlagIdx + 1], 10);
+    if (!Number.isNaN(cliPort) && cliPort > 0) return cliPort;
+  }
+  if (process.env.NODE_ENV === "production" && process.env.PORT) {
+    const prodPort = parseInt(process.env.PORT, 10);
+    if (!Number.isNaN(prodPort) && prodPort > 0) return prodPort;
+  }
+  if (process.env.PORT && process.env.PORT !== "8080") {
+    const envPort = parseInt(process.env.PORT, 10);
+    if (!Number.isNaN(envPort) && envPort > 0) return envPort;
+  }
+  return 3000;
+}
+
 async function startServer() {
   const app = express();
-  const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+  const PORT = resolveServerPort();
 
   // Compress all responses for GTmetrix / speed optimization
   app.use(compression());
@@ -1565,6 +1582,12 @@ REQUIREMENTS:
 - [Umrah Packages Without Ticket & Visa Only](${origin}/umrah-without-ticket)
 - [Nusuk App Requirements 2026](${origin}/nusuk-umrah-2026)
 - [Dubai & Saudi Visit Visas](${origin}/packages/visa)
+- [Skardu (Gilgit-Baltistan): Boating, Paragliding & 7-Day Prado Packages](${origin}/skardu-tour-packages)
+
+## Skardu 7-Day Prado & Group Expeditions (Gilgit-Baltistan)
+- 7-Day Private Prado TZ (With Fuel): 145,000 PKR total (29,000–36,000 PKR per person for 4–5 travelers); or 7,000–15,000 PKR/day without fuel.
+- 7-Day Per-Person Budgets (Group of 4): 65,000–75,000 PKR (Economy) or 110,000–130,000 PKR (Premium, including Serena Shigar Fort or Shangrila Resort).
+- Routes: Daily PIA flights from Islamabad (ISB) or Karachi (KHI) ($80–$200 one-way, add 1-day weather buffer on both ends) or road via Gilgit.
 
 ## All-Inclusive Umrah Packages (Flights, Visa, Hotels, Transport) — 12 Regional Hubs Across Pakistan & AJK
 - 7-Day Budget / Group: ~PKR 235,000 to PKR 265,000 per person (quad sharing or 3-star hotels).
@@ -1745,7 +1768,7 @@ REQUIREMENTS:
 
   // Vite middleware for development & preview with Universal SSR HTML injection
   if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
+    const vitePromise = createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
@@ -1767,6 +1790,7 @@ REQUIREMENTS:
       }
 
       try {
+        const vite = await vitePromise;
         const indexPath = path.join(process.cwd(), 'index.html');
         const template = fs.readFileSync(indexPath, 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, template);
@@ -1778,12 +1802,24 @@ REQUIREMENTS:
           .setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
           .send(html);
       } catch (err) {
-        vite.ssrFixStacktrace(err as Error);
+        try {
+          const vite = await vitePromise;
+          vite.ssrFixStacktrace(err as Error);
+        } catch {
+          // ignore if vite failed to initialize
+        }
         return next(err);
       }
     });
 
-    app.use(vite.middlewares);
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await vitePromise;
+        return vite.middlewares(req, res, next);
+      } catch (err) {
+        return next(err);
+      }
+    });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     // Serve static assets with index: false so "/" also passes through dynamic SSR meta & schema injection
@@ -1816,9 +1852,15 @@ REQUIREMENTS:
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
+  });
+  server.on('error', (err) => {
+    console.error(`Failed to bind server on port ${PORT}:`, err);
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error("Fatal server startup error:", err);
+  process.exit(1);
+});

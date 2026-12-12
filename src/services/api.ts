@@ -112,15 +112,19 @@ export const seedDatabase = async () => {
       featured: true
     },
     {
-      title: 'Skardu & Deosai Plains Expedition',
-      description: 'A breathtaking journey to the land of giants. Explore the highest plateaus and scenic Shangrila Resort.',
+      title: 'Skardu & Deosai Plains 7-Day Prado Expedition',
+      description: '7-day Gilgit-Baltistan expedition combining Kharpocho Fort, Deosai & Sheosar Lake (Jun–mid-Oct), Shigar Fort, Sarfaranga & Katpana Cold Deserts, Upper/Lower Kachura (Shangrila) boating, Khaplu Palace, Manthoka Waterfall paragliding, Satpara Lake stone Buddhas & Basho Meadow. Economy PKR 65k–75k · Premium (Serena Shigar Fort / Shangrila) PKR 110k–130k · Private Prado TZ w/ fuel PKR 145k.',
       type: 'domestic-group',
-      price: 75000,
+      price: 65000,
       currency: 'PKR',
       category: 'Adventure',
       duration: '7 Days',
-      itinerary: ['Day 1: Flight to Skardu', 'Day 2: Shangrila & Upper Kachura', 'Day 3-4: Deosai Plains Camping', 'Day 5: Shigar Valley', 'Day 6: Mantokha Waterfalls', 'Day 7: Return'],
-      images: ['https://images.unsplash.com/photo-1624522851253-ab05608823f6?auto=format&fit=crop&w=800&q=80'],
+      itinerary: [
+        'Day 1–2: Arrive via PIA (ISB/KHI + 1-day weather buffer) or Gilgit road, hike Kharpocho Fort (20 min) & drive 2h to Deosai National Park & Sheosar Lake (Jun–mid-Oct)',
+        'Day 3–4: Explore Shigar Valley, Shigar Fort & Sarfaranga Cold Desert; boat Upper & Lower Kachura Lakes (Shangrila) + Katpana Cold Desert sunset',
+        'Day 5–7: Khaplu Palace (3h east), Kharmang Valley & Manthoka Waterfall (hiking + seasonal paragliding), Satpara Lake boat ride to carved stone Buddhas & Basho Meadow trekking'
+      ],
+      images: ['https://images.unsplash.com/photo-1624522851253-ab05608823f6?auto=format&fit=crop&w=1200&q=85'],
       inventoryCount: 12,
       featured: true,
       isTrending: true

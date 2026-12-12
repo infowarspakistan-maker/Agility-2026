@@ -340,6 +340,7 @@ export default function PricingComparisonTable({
             {[
               { label: 'PKR Price List', to: '/umrah-packages-prices' },
               { label: 'Dubai via Umrah', to: '/dubai-via-umrah-visa' },
+              { label: 'Skardu 7-Day Prado', to: '/skardu-tour-packages' },
               { label: 'Lahore', to: '/umrah-packages-lahore' },
               { label: 'Islamabad', to: '/umrah-packages-islamabad' },
               { label: 'Karachi', to: '/umrah-packages-karachi' },

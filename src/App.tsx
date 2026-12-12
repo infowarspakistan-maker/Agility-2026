@@ -43,6 +43,7 @@ const UmrahPackagesPrices = lazy(() => import('@/src/pages/UmrahPackagesPrices')
 const CityUmrahLanding = lazy(() => import('@/src/pages/CityUmrahLanding'));
 const SeasonalUmrahCluster = lazy(() => import('@/src/pages/SeasonalUmrahCluster'));
 const DubaiViaUmrahVisa = lazy(() => import('@/src/pages/DubaiViaUmrahVisa'));
+const SkarduTourPackages = lazy(() => import('@/src/pages/SkarduTourPackages'));
 
 const RouteFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-[#E6ECF2]">
@@ -292,6 +293,7 @@ function AppShell({
             <Route path="/budget-umrah-packages" element={<SeasonalUmrahCluster cluster="budget" />} />
             <Route path="/hajj-packages-2026-2027" element={<SeasonalUmrahCluster cluster="hajj-2026-2027" />} />
             <Route path="/dubai-via-umrah-visa" element={<DubaiViaUmrahVisa />} />
+            <Route path="/skardu-tour-packages" element={<SkarduTourPackages />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route
               path="/profile"

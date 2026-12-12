@@ -692,15 +692,34 @@ export const ROUTE_SEO_MAP: Record<string, RouteSEOConfig> = {
   },
   '/packages/domestic-group': {
     title: 'Northern Pakistan & Group Tours | Agility Travels',
-    description: 'Explore Hunza, Skardu, Swat, and international group holidays with experienced guides and verified hotels. Book your trip at 0315 425 6263.',
-    keywords: 'Northern Pakistan tours, Hunza tour packages, Skardu group tours, family holiday packages Lahore',
+    description: 'Explore Hunza, Skardu 7-Day Prado tours, Deosai Sheosar Lake, Shigar Fort, Shangrila boating, and Swat holidays with verified hotels. Call 0315 425 6263.',
+    keywords: 'Northern Pakistan tours, Skardu 7-day Prado package, Deosai Sheosar Lake tour, Serena Shigar Fort, Shangrila Kachura boating, Manthoka Waterfall paragliding, Hunza tour packages',
     ogType: 'website',
     ogImage: DEFAULT_SEO_IMAGES.northernPakistan,
     sitemap: {
       changefreq: 'weekly',
-      priority: '0.8',
+      priority: '0.85',
       section: 'Directory & Info',
     },
+  },
+  '/skardu-tour-packages': {
+    title: 'Skardu (Gilgit-Baltistan): Boating, Paragliding & 7-Day Prado Packages',
+    description: 'Complete 7-day Skardu itinerary covering Kharpocho Fort, Deosai Sheosar Lake, Shigar Fort, Sarfaranga & Katpana Cold Deserts, Kachura boating, Khaplu Palace, Manthoka paragliding & Prado TZ PKR packages.',
+    keywords: 'Skardu tour packages 7 days, Skardu Prado TZ rental PKR 145000, Deosai National Park Sheosar Lake, Shangrila Kachura boating, Manthoka Waterfall paragliding, Serena Shigar Fort package, Satpara Lake Basho Meadow',
+    ogType: 'product',
+    ogImage: DEFAULT_SEO_IMAGES.northernPakistan,
+    sitemap: {
+      changefreq: 'weekly',
+      priority: '0.9',
+      section: 'Pillar & Pricing',
+      imageTitle: 'Turquoise alpine lake and mountain peaks in Skardu, Gilgit-Baltistan, Pakistan',
+      imageCaption: 'Skardu 7-Day Prado TZ, Boating & Paragliding Tour Packages',
+    },
+    products: [
+      { id: 'skardu-7-day-prado-tz-fuel', name: '7-Day Private Skardu Prado TZ Charter (With Fuel)', description: 'Private 4x4 Prado TZ with driver and fuel for Kharpocho, Deosai, Shigar, Kachura, Khaplu & Basho (29,000-36,000 PKR/person for 4-5 travelers).', price: 145000, url: '/skardu-tour-packages', duration: '7 Days' },
+      { id: 'skardu-7-day-economy-group', name: '7-Day Economy Skardu Tour (Group of 4)', description: '7-day Economy Skardu expedition covering Deosai, Shigar, Kachura & Manthoka Waterfall.', price: 65000, url: '/skardu-tour-packages', duration: '7 Days' },
+      { id: 'skardu-7-day-premium-resort', name: '7-Day Premium Skardu Resort Package (Group of 4)', description: '7-day Premium Skardu package featuring Serena Shigar Fort or Shangrila Resort stays.', price: 110000, url: '/skardu-tour-packages', duration: '7 Days' },
+    ],
   },
   '/contact': {
     title: 'Contact Agility Travels Johar Town Lahore | 24/7 Desk',

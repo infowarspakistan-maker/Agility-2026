@@ -1,10 +1,10 @@
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect, useRef } from "react";
 import PackageCard from '@/src/components/PackageCard';
 import QuoteEstimator from '@/src/components/QuoteEstimator';
 import Testimonials from "@/src/components/Testimonials";
 import InteractiveTourPlanner from "@/src/components/InteractiveTourPlanner";
 import PricingComparisonTable from "@/src/components/PricingComparisonTable";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform, useSpring } from "motion/react";
 import {
   Search,
   ArrowRight,
@@ -37,6 +37,7 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { useToast } from "@/src/components/layout/ToastContext";
 import { NeumorphicCornerContours } from '@/src/components/ui/NeumorphicDecor';
 import { getVisaConfig, VISA_DOCUMENT_SPECS } from '@/src/lib/visaRequirements';
+import { buildSlideImageAlt } from '@/src/lib/storageSeo';
 
 const CATEGORIES = [
   { id: "umrah", title: "Umrah Visa", icon: Landmark, href: "/packages/umrah" },
@@ -234,6 +235,119 @@ function KaabaIcon({ className = "w-8 h-8" }: { className?: string }) {
   );
 }
 
+function NeumorphicAeroplane({ className = "w-16 h-16" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 96 96" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <filter id="neuToyPlaneRelief" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#334155" floodOpacity="0.32" />
+          <feDropShadow dx="-1.5" dy="-1.5" stdDeviation="2" floodColor="#FFFFFF" floodOpacity="0.88" />
+        </filter>
+        <linearGradient id="neuToyFuselage" x1="18" y1="30" x2="84" y2="66" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="48%" stopColor="#E8EEF4" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </linearGradient>
+        <linearGradient id="neuToyWings" x1="40" y1="10" x2="54" y2="86" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="50%" stopColor="#E2E8F0" />
+          <stop offset="100%" stopColor="#B8C4D4" />
+        </linearGradient>
+        <linearGradient id="neuToyAccent" x1="12" y1="36" x2="88" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FB923C" />
+          <stop offset="100%" stopColor="#EA580C" />
+        </linearGradient>
+      </defs>
+
+      {/* Top-down rounded neumorphic toy aeroplane pointing right (+X / 0deg) */}
+      <g filter="url(#neuToyPlaneRelief)">
+        {/* Rounded Toy Main Wings */}
+        <path
+          d="M54 41L43 13C41.8 10 37.5 10.2 36.2 13.4L34.5 18L42 44L54 41Z"
+          fill="url(#neuToyWings)"
+        />
+        <path
+          d="M54 55L43 83C41.8 86 37.5 85.8 36.2 82.6L34.5 78L42 52L54 55Z"
+          fill="url(#neuToyWings)"
+        />
+
+        {/* Twin Soft-Rounded Toy Wing Pods */}
+        <rect x="44" y="25" width="11" height="5.5" rx="2.75" fill="#1E293B" />
+        <rect x="44" y="65.5" width="11" height="5.5" rx="2.75" fill="#1E293B" />
+
+        {/* Rear Toy Stabilizers */}
+        <path
+          d="M27 44L17 31C15.8 29.4 13.2 30.2 13 32.4L15.5 46L27 44Z"
+          fill="url(#neuToyAccent)"
+        />
+        <path
+          d="M27 52L17 65C15.8 66.6 13.2 65.8 13 63.6L15.5 50L27 52Z"
+          fill="url(#neuToyAccent)"
+        />
+
+        {/* Chunky Molded Toy Fuselage */}
+        <path
+          d="M15 48C15 43.2 21 40.5 34 40.2L69 40.6C79 41 85 44.2 85 48C85 51.8 79 55 69 55.4L34 55.8C21 55.5 15 52.8 15 48Z"
+          fill="url(#neuToyFuselage)"
+        />
+
+        {/* Playful Toy Nose Cone */}
+        <path
+          d="M78 42.4C82.6 43.8 85 45.8 85 48C85 50.2 82.6 52.2 78 53.6V42.4Z"
+          fill="url(#neuToyAccent)"
+        />
+
+        {/* Rounded Bubble Canopy Visor */}
+        <rect x="57" y="43.5" width="13" height="9" rx="4.5" fill="#1E293B" />
+        <rect x="60" y="45" width="6.5" height="2.4" rx="1.2" fill="#94A3B8" opacity="0.55" />
+
+        {/* Molded Vertical Toy Tail Fin */}
+        <rect x="16" y="46.2" width="13" height="3.6" rx="1.8" fill="url(#neuToyAccent)" />
+      </g>
+    </svg>
+  );
+}
+
+// Precompute beetle-like circular trajectory from top to bottom across page sections
+const PLANE_BEETLE_PATH = (() => {
+  const steps = 48;
+  const rawPts: Array<{ xVw: number; yVh: number }> = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const theta = t * Math.PI * 2 * 3.25;
+    const driftVw = 50 + 18 * Math.sin(t * Math.PI * 2.15);
+    const xVw = driftVw + 14.5 * Math.cos(theta);
+    const yVh = 14 + t * 66 + 9 * Math.sin(theta);
+    rawPts.push({ xVw, yVh });
+  }
+
+  const input: number[] = [];
+  const xStops: string[] = [];
+  const yStops: string[] = [];
+  const rotateStops: number[] = [];
+  let prevDeg: number | null = null;
+
+  for (let i = 0; i <= steps; i++) {
+    input.push(i / steps);
+    xStops.push(`${rawPts[i].xVw.toFixed(2)}vw`);
+    yStops.push(`${rawPts[i].yVh.toFixed(2)}vh`);
+
+    const prev = rawPts[Math.max(0, i - 1)];
+    const next = rawPts[Math.min(steps, i + 1)];
+    const dx = (next.xVw - prev.xVw) * 1.25;
+    const dy = next.yVh - prev.yVh;
+    let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    if (prevDeg !== null) {
+      while (deg - prevDeg > 180) deg -= 360;
+      while (deg - prevDeg < -180) deg += 360;
+    }
+    prevDeg = deg;
+    rotateStops.push(Number(deg.toFixed(2)));
+  }
+
+  return { input, xStops, yStops, rotateStops };
+})();
+
 export default function Home() {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState("packages");
@@ -256,9 +370,27 @@ export default function Home() {
   const [allPackages, setAllPackages] = useState<TravelPackage[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  // Hero Slider States
+  // Hero Slider & Full-Page Circular Toy Aeroplane States
+  const mainRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const [isPlaying, setIsPlaying] = useState(true);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [slideImgFailed, setSlideImgFailed] = useState(false);
+
+  const { scrollYProgress: pageScrollProgress } = useScroll({
+    target: mainRef,
+    offset: ["start start", "end end"],
+  });
+  const smoothPlaneProgress = useSpring(pageScrollProgress, {
+    stiffness: 95,
+    damping: 22,
+    mass: 0.45,
+  });
+  const planeX = useTransform(smoothPlaneProgress, PLANE_BEETLE_PATH.input, PLANE_BEETLE_PATH.xStops);
+  const planeY = useTransform(smoothPlaneProgress, PLANE_BEETLE_PATH.input, PLANE_BEETLE_PATH.yStops);
+  const planeRotate = useTransform(smoothPlaneProgress, PLANE_BEETLE_PATH.input, PLANE_BEETLE_PATH.rotateStops);
+  const planeOpacity = useTransform(smoothPlaneProgress, [0, 0.05, 0.92, 1], [0.88, 0.96, 0.92, 0]);
 
   useEffect(() => {
     const q = collection(db, "slides");
@@ -282,6 +414,11 @@ export default function Home() {
   }, []);
 
   const activeSlides = dbSlides.length > 0 ? dbSlides : HERO_SLIDES;
+  const currentHeroSlide = activeSlides[currentSlide] as HeroSlide | undefined;
+
+  useEffect(() => {
+    setSlideImgFailed(false);
+  }, [currentSlide, currentHeroSlide?.image]);
 
   const handlePrevSlide = React.useCallback(() => {
     if (activeSlides.length === 0) return;
@@ -349,16 +486,113 @@ export default function Home() {
   };
 
   return (
-    <main className="relative bg-[#E6ECF2] text-[#1E293B]" aria-label="Home page content">
+    <main ref={mainRef} className="relative bg-[#E6ECF2] text-[#1E293B]" aria-label="Home page content">
+      {/* Scroll-Driven Toy Aeroplane Moving in Beetle Circles Top-to-Bottom Behind Content */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none fixed inset-0 z-[15] overflow-hidden"
+      >
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? { x: "72vw", y: "18vh", opacity: 0.85 }
+              : {
+                  x: planeX,
+                  y: planeY,
+                  opacity: planeOpacity,
+                }
+          }
+          className="absolute left-0 top-0 -ml-9 -mt-9 sm:-ml-11 sm:-mt-11 will-change-transform"
+        >
+          {/* Detached Cast Floor Shadow Underneath Toy Plane */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-4 w-12 h-5 sm:w-14 sm:h-6 rounded-full bg-slate-900/30 blur-md" />
+          <motion.div
+            style={prefersReducedMotion ? undefined : { rotate: planeRotate }}
+            className="will-change-transform drop-shadow-[0_10px_14px_rgba(15,23,42,0.34)]"
+          >
+            <NeumorphicAeroplane className="w-[72px] h-[72px] sm:w-[88px] sm:h-[88px]" />
+          </motion.div>
+        </motion.div>
+      </div>
+
       {/* 1. SOFT NEUMORPHIC HERO SECTION */}
       <section
+        ref={heroRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         aria-roledescription="carousel"
         aria-label="Promotional highlights carousel"
         className="relative pt-24 sm:pt-28 md:pt-32 pb-14 md:pb-16 overflow-hidden select-none"
       >
-        <NeumorphicCornerContours />
+        <NeumorphicCornerContours className="absolute inset-0 z-[1]" />
+
+        {/* Hero Slide Background Image: Pure 0% Center to 100% Right Opacity Fade (No Overlay) */}
+        {currentHeroSlide && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-y-0 right-0 w-full sm:w-[68%] lg:w-[54%] z-[5] overflow-hidden"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.06) 14%, rgba(0,0,0,0.28) 32%, rgba(0,0,0,0.68) 54%, rgba(0,0,0,0.94) 74%, rgba(0,0,0,1) 88%, rgba(0,0,0,1) 100%)",
+              maskImage:
+                "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.06) 14%, rgba(0,0,0,0.28) 32%, rgba(0,0,0,0.68) 54%, rgba(0,0,0,0.94) 74%, rgba(0,0,0,1) 88%, rgba(0,0,0,1) 100%)",
+            }}
+          >
+            <AnimatePresence mode="sync">
+              <motion.div
+                key={`hero-clean-bg-${currentSlide}`}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: 42, scale: 1.08, filter: "blur(10px)" }
+                }
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 1, x: 0, scale: 1.01, filter: "blur(0px)" }
+                }
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: -24, scale: 0.985, filter: "blur(6px)" }
+                }
+                transition={{
+                  duration: 1.05,
+                  ease: [0.22, 1, 0.36, 1],
+                  opacity: { duration: 0.9, ease: "easeInOut" },
+                }}
+                className="absolute inset-0 will-change-[transform,opacity,filter]"
+              >
+                {!slideImgFailed && currentHeroSlide.image ? (
+                  <motion.img
+                    src={optimizeImageUrl(currentHeroSlide.image, 1600, 92)}
+                    alt={buildSlideImageAlt(currentHeroSlide.title, currentHeroSlide.tagline)}
+                    loading="eager"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={() => setSlideImgFailed(true)}
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : { scale: [1, 1.055], x: [0, -14] }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? undefined
+                        : { duration: 8.5, ease: "easeOut" }
+                    }
+                    className="w-full h-full object-cover object-center contrast-[1.05] saturate-[1.06]"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-l from-slate-700/50 via-slate-400/25 to-transparent" />
+                )}
+
+                {/* Subtle mobile-only left readability feather; desktop remains crisp 0% -> 100% */}
+                <div className="sm:hidden absolute inset-0 bg-gradient-to-r from-[#E6ECF2]/80 via-[#E6ECF2]/20 to-transparent" />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -507,7 +741,7 @@ export default function Home() {
                   Northern Pakistan Tours
                 </h3>
                 <p className="text-xs text-slate-600 font-medium mt-1.5 line-clamp-2">
-                  Curated family & group trips across Hunza, Skardu, and northern lakes.
+                  Skardu 7-day Prado charters, Deosai, Shangrila boating &amp; Hunza tours.
                 </p>
                 <span className="inline-flex items-center gap-1.5 mt-3 text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C] group-hover:translate-x-1 transition-transform">
                   <span>Explore North Tours</span>
@@ -659,15 +893,15 @@ export default function Home() {
       </div>
 
       {/* 3. SPECIALTIES: WRAPPED GRID ON MOBILE + MARQUEE ON DESKTOP */}
-      <section className="py-4 bg-[#E6ECF2]">
-        <div className="max-w-7xl mx-auto px-4 mb-3">
+      <section className="py-4 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 mb-3 relative z-20">
           <h2 className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest text-center">
             Explore Our Specialties
           </h2>
         </div>
 
         {/* Clean Wrapped Grid on Mobile/Tablet (Zero Horizontal Scroller) */}
-        <div className="md:hidden max-w-7xl mx-auto px-4">
+        <div className="md:hidden max-w-7xl mx-auto px-4 relative z-20">
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2.5">
             {CATEGORIES.map((cat) => (
               <Link
@@ -684,7 +918,7 @@ export default function Home() {
         </div>
 
         {/* Smooth Marquee on Desktop */}
-        <div className="hidden md:flex relative overflow-x-hidden group py-2">
+        <div className="hidden md:flex relative z-20 overflow-x-hidden group py-2">
           <div className="py-1 animate-marquee whitespace-nowrap flex items-center min-w-full justify-around">
             {CATEGORIES.map((cat, idx) => (
               <Link
@@ -716,7 +950,7 @@ export default function Home() {
 
       {/* 4. UMRAH & HAJ EXCLUSIVE REGISTRY */}
       <section className="py-20 bg-[#E6ECF2] relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
             <div>
               <span className="inline-block px-4 py-1.5 neu-surface-sm text-emerald-700 rounded-full text-[10px] font-extrabold uppercase tracking-widest">
@@ -760,7 +994,7 @@ export default function Home() {
 
       {/* 5. STUDY ABROAD & INSTANT QUOTE ESTIMATOR (DARK NEUMORPHIC SECTION) */}
       <section className="py-20 bg-[#0F172A] text-white relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-20">
             {/* Left Info Column */}
             <div className="lg:col-span-5 space-y-7">
@@ -856,7 +1090,7 @@ export default function Home() {
 
       {/* 6. EXPO PASSES & TRADE SHOWS */}
       <section className="py-20 bg-[#E6ECF2] relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
             <div>
               <span className="inline-block px-4 py-1.5 neu-surface-sm text-amber-700 rounded-full text-[10px] font-extrabold uppercase tracking-widest">
@@ -897,9 +1131,9 @@ export default function Home() {
 
       {/* 7. VISA PROCESSING HUB (Matches reference image_cf1e9bd5_0911c72f.jpeg) */}
       <section className="py-24 bg-[#E6ECF2] relative overflow-hidden">
-        <NeumorphicCornerContours />
+        <NeumorphicCornerContours className="z-[1]" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <span className="inline-block px-5 py-2 neu-surface-sm text-[#111827] rounded-full text-[11px] font-extrabold uppercase tracking-widest">
               E-Visa Hub Core
@@ -1115,7 +1349,7 @@ export default function Home() {
 
       {/* 8. KEY SERVICES 4-CARD GRID */}
       <section className="py-20 bg-[#E6ECF2] relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <h2 className="text-3xl md:text-5xl font-black text-[#111827] tracking-tight mb-5 uppercase">
               Premium <span className="text-[#F97316]">Visa & Umrah</span> Services Lahore
@@ -1180,15 +1414,15 @@ export default function Home() {
       </section>
 
       {/* 8B. TRANSPARENT 2026 PKR PRICING MATRIX (AI PRICING CONCIERGE) */}
-      <section className="py-12 bg-[#E6ECF2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-12 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <PricingComparisonTable variant="all" />
         </div>
       </section>
 
       {/* 9. TRENDING PACKAGES */}
-      <section className="py-20 bg-[#E6ECF2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-20 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="text-center mb-14">
             <span className="inline-block px-4 py-1.5 neu-surface-sm text-[#EA580C] font-extrabold text-[10px] uppercase tracking-widest rounded-full mb-3">
               Hand-Picked
@@ -1228,7 +1462,7 @@ export default function Home() {
         <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
           <Map className="w-full h-full" />
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
               <span className="px-4 py-1.5 neu-dark-card text-orange-400 font-extrabold text-[10px] uppercase tracking-widest rounded-full inline-block">
@@ -1322,8 +1556,8 @@ export default function Home() {
       </Suspense>
 
       {/* 13. NEWSLETTER */}
-      <section className="py-20 bg-[#E6ECF2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-20 bg-[#E6ECF2] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           <div className="neu-surface-lg rounded-[2.5rem] px-8 py-14 md:px-14 text-center relative overflow-hidden">
             <div className="relative z-10 max-w-2xl mx-auto">
               <span className="inline-block px-4 py-1.5 neu-inset-sm rounded-full text-[10px] font-extrabold uppercase tracking-widest text-[#EA580C] mb-4">
